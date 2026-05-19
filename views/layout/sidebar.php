@@ -1,0 +1,140 @@
+<?php
+$currentPage = $_GET['page'] ?? 'dashboard';
+$unreadNotifs = 0;
+try {
+    $pdo  = Database::getInstance();
+    $stmt = $pdo->prepare("SELECT COUNT(*) FROM notifications WHERE (user_id = :uid OR user_id IS NULL) AND is_read = 0");
+    $stmt->execute([':uid' => $_SESSION['user_id'] ?? 0]);
+    $unreadNotifs = (int)$stmt->fetchColumn();
+} catch (Exception $e) { $unreadNotifs = 0; }
+?>
+
+<!-- ========== SIDEBAR ========== -->
+<aside class="sidebar" id="sidebar">
+
+    <!-- Logo -->
+    <div class="sidebar-logo">
+        <img src="<?= APP_URL ?>/assets/images/logo.png" alt="FuelMind AI">
+    </div>
+
+    <!-- Navigation -->
+    <nav class="sidebar-nav">
+
+        <!-- Principal -->
+        <div class="nav-section-label">Principal</div>
+
+        <a href="<?= APP_URL ?>/index.php?page=dashboard"
+           class="nav-item <?= $currentPage === 'dashboard' ? 'active' : '' ?>">
+            <i class="fa fa-chart-pie nav-icon"></i>
+            Dashboard
+        </a>
+
+        <a href="<?= APP_URL ?>/index.php?page=sales"
+           class="nav-item <?= $currentPage === 'sales' ? 'active' : '' ?>">
+            <i class="fa fa-receipt nav-icon"></i>
+            Ventes
+        </a>
+
+        <a href="<?= APP_URL ?>/index.php?page=sales_new"
+           class="nav-item <?= $currentPage === 'sales_new' ? 'active' : '' ?>">
+            <i class="fa fa-plus-circle nav-icon"></i>
+            Nouvelle Vente
+        </a>
+
+        <!-- Gestion -->
+        <div class="nav-section-label">Gestion</div>
+
+        <a href="<?= APP_URL ?>/index.php?page=stock"
+           class="nav-item <?= $currentPage === 'stock' ? 'active' : '' ?>">
+            <i class="fa fa-gas-pump nav-icon"></i>
+            Stock Carburant
+        </a>
+
+        <a href="<?= APP_URL ?>/index.php?page=fuels"
+           class="nav-item <?= $currentPage === 'fuels' ? 'active' : '' ?>">
+            <i class="fa fa-droplet nav-icon"></i>
+            Carburants
+        </a>
+
+        <a href="<?= APP_URL ?>/index.php?page=pumps"
+           class="nav-item <?= $currentPage === 'pumps' ? 'active' : '' ?>">
+            <i class="fa fa-plug nav-icon"></i>
+            Pompes
+        </a>
+
+        <!-- Clients & Fournisseurs -->
+        <div class="nav-section-label">Relationnel</div>
+
+        <a href="<?= APP_URL ?>/index.php?page=clients"
+           class="nav-item <?= $currentPage === 'clients' ? 'active' : '' ?>">
+            <i class="fa fa-users nav-icon"></i>
+            Clients
+        </a>
+
+        <a href="<?= APP_URL ?>/index.php?page=suppliers"
+           class="nav-item <?= $currentPage === 'suppliers' ? 'active' : '' ?>">
+            <i class="fa fa-truck nav-icon"></i>
+            Fournisseurs
+        </a>
+
+        <!-- Analytique -->
+        <div class="nav-section-label">Analytique</div>
+
+        <a href="<?= APP_URL ?>/index.php?page=reports"
+           class="nav-item <?= $currentPage === 'reports' ? 'active' : '' ?>">
+            <i class="fa fa-file-lines nav-icon"></i>
+            Rapports
+        </a>
+
+
+        <a href="<?= APP_URL ?>/index.php?page=notifications"
+           class="nav-item <?= $currentPage === 'notifications' ? 'active' : '' ?>">
+            <i class="fa fa-bell nav-icon"></i>
+            Notifications
+            <?php if (!empty($unreadNotifs) && $unreadNotifs > 0): ?>
+            <span class="nav-badge"><?= $unreadNotifs ?></span>
+            <?php endif; ?>
+        </a>
+
+        <!-- Assistance -->
+        <div class="nav-section-label">Assistance</div>
+
+        <a href="<?= APP_URL ?>/index.php?page=chatbot"
+           class="nav-item <?= $currentPage === 'chatbot' ? 'active' : '' ?>">
+            <i class="fa fa-comment-dots nav-icon"></i>
+            Chatbot IA
+            <span class="nav-badge">Nouveau</span>
+        </a>
+
+        <!-- Administration -->
+        <div class="nav-section-label">Administration</div>
+
+        <a href="<?= APP_URL ?>/index.php?page=admin&action=users"
+           class="nav-item <?= $currentPage === 'admin' && ($_GET['action']??'users') === 'users' ? 'active' : '' ?>">
+            <i class="fa fa-user-gear nav-icon"></i>
+            Utilisateurs
+        </a>
+
+        <a href="<?= APP_URL ?>/index.php?page=admin&action=logs"
+           class="nav-item <?= $currentPage === 'admin' && ($_GET['action']??'') === 'logs' ? 'active' : '' ?>">
+            <i class="fa fa-clock-rotate-left nav-icon"></i>
+            Journal
+        </a>
+
+    </nav>
+
+    <!-- Footer sidebar -->
+    <div class="sidebar-footer">
+        <a href="<?= APP_URL ?>/index.php?page=profile"
+           class="nav-item <?= $currentPage === 'profile' ? 'active' : '' ?>">
+            <i class="fa fa-gear nav-icon"></i>
+            Paramètres
+        </a>
+        <a href="<?= APP_URL ?>/index.php?page=logout" class="nav-item"
+           onclick="return confirm('Voulez-vous vous déconnecter ?')">
+            <i class="fa fa-right-from-bracket nav-icon"></i>
+            Déconnexion
+        </a>
+    </div>
+
+</aside>

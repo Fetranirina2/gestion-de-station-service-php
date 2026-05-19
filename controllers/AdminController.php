@@ -1,0 +1,111 @@
+<?php
+class AdminController {
+    private PDO $pdo;
+
+    public function __construct() {
+        requireAuth();
+        require_once APP_ROOT . '/models/User.php';
+        $this->pdo = Database::getInstance();
+    }
+
+    public function index(): void {
+        $action = $_GET['action'] ?? 'users';
+        switch ($action) {
+            case 'users': $this->usersList(); break;
+            case 'user_create': $this->userForm(); break;
+            case 'user_edit': $this->userForm((int)($_GET['id']??0)); break;
+            case 'user_delete': $this->userDelete(); break;
+            case 'logs': $this->logsList(); break;
+            default: $this->usersList(); break;
+        }
+    }
+
+    private function usersList(): void {
+        if ($_SESSION['user_role'] !== 'admin') { redirect('index.php?page=dashboard'); }
+        $users = (new User())->getAll();
+        $pageTitle = 'Gestion des utilisateurs';
+        $this->render('admin_users', compact('users','pageTitle'));
+    }
+
+    private function userForm(?int $id = null): void {
+        if ($_SESSION['user_role'] !== 'admin') { redirect('index.php?page=dashboard'); }
+        $isEdit = $id && $id > 0;
+        $userModel = new User();
+        $user = $isEdit ? $userModel->findById($id) : null;
+        $errors = []; $old = [];
+        $roles = $this->pdo->query("SELECT * FROM roles ORDER BY id")->fetchAll();
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $data = [
+                'name' => trim($_POST['name']??''),
+                'email' => trim($_POST['email']??''),
+                'phone' => trim($_POST['phone']??''),
+                'role_id' => (int)($_POST['role_id']??3),
+                'is_active' => isset($_POST['is_active'])?1:0,
+            ];
+            $errors = [];
+            if (empty($data['name'])) $errors['name'] = 'Le nom est obligatoire.';
+            if (empty($data['email']) || !filter_var($data['email'], FILTER_VALIDATE_EMAIL)) $errors['email'] = 'Email valide requis.';
+            if (!$isEdit && empty($_POST['password'])) $errors['password'] = 'Le mot de passe est obligatoire.';
+            if (!empty($_POST['password']) && strlen($_POST['password']) < 6) $errors['password'] = '6 caractères minimum.';
+
+            if (empty($errors)) {
+                if ($isEdit) {
+                    $stmt = $this->pdo->prepare("UPDATE users SET name=?, email=?, phone=?, role_id=?, is_active=? WHERE id=?");
+                    $stmt->execute([$data['name'], $data['email'], $data['phone'], $data['role_id'], $data['is_active'], $id]);
+                    if (!empty($_POST['password'])) {
+                        $hash = password_hash($_POST['password'], PASSWORD_BCRYPT, ['cost' => BCRYPT_COST]);
+                        $this->pdo->prepare("UPDATE users SET password=? WHERE id=?")->execute([$hash, $id]);
+                    }
+                    $_SESSION['flash'] = ['type'=>'success','message'=>'Utilisateur mis à jour.'];
+                } else {
+                    $hash = password_hash($_POST['password'], PASSWORD_BCRYPT, ['cost' => BCRYPT_COST]);
+                    $stmt = $this->pdo->prepare("INSERT INTO users (name, email, phone, password, role_id, is_active, created_at) VALUES (?,?,?,?,?,1,NOW())");
+                    $stmt->execute([$data['name'], $data['email'], $data['phone'], $hash, $data['role_id']]);
+                    $_SESSION['flash'] = ['type'=>'success','message'=>'Utilisateur créé.'];
+                }
+                logAction('admin_user_'.($isEdit?'update':'create'), 'admin', ($isEdit?"User #{$id}":"Nouvel utilisateur")." mis à jour : {$data['email']}");
+                redirect('index.php?page=admin&action=users');
+            }
+            $old = $data;
+        } elseif ($isEdit && $user) {
+            $old = $user;
+        }
+
+        $pageTitle = $isEdit ? 'Modifier utilisateur' : 'Nouvel utilisateur';
+        $this->render('admin_user_form', compact('isEdit','user','errors','old','roles','pageTitle'));
+    }
+
+    private function userDelete(): void {
+        $id = (int)($_GET['id']??0);
+        if ($id === (int)$_SESSION['user_id']) { $_SESSION['flash']=['type'=>'danger','message'=>'Vous ne pouvez pas vous supprimer vous-même.']; redirect('index.php?page=admin&action=users'); }
+        $this->pdo->prepare("DELETE FROM users WHERE id=?")->execute([$id]);
+        $_SESSION['flash']=['type'=>'success','message'=>'Utilisateur supprimé.'];
+        redirect('index.php?page=admin&action=users');
+    }
+
+    private function logsList(): void {
+        require_once APP_ROOT . '/models/Log.php';
+        $page = max(1, (int)($_GET['p']??1));
+        $perPage = 30;
+        $filters = ['action'=>$_GET['action_filter']??'', 'date_from'=>$_GET['date_from']??'', 'date_to'=>$_GET['date_to']??''];
+        $logModel = new Log();
+        $logs = $logModel->getAll($page, $perPage, $filters);
+        $total = $logModel->countAll($filters);
+        $totalPages = (int)ceil($total/$perPage);
+        $actions = $logModel->getDistinctActions();
+        $pageTitle = 'Journal d\'activité';
+        $this->render('admin_logs', compact('logs','total','totalPages','page','filters','actions','pageTitle'));
+    }
+
+    private function render(string $view, array $vars = []): void {
+        extract($vars);
+        require_once APP_ROOT . '/views/layout/header.php';
+        require_once APP_ROOT . '/views/layout/sidebar.php';
+        echo '<div class="main-content">';
+        require_once APP_ROOT . '/views/layout/navbar.php';
+        require_once APP_ROOT . '/views/pages/' . $view . '.php';
+        require_once APP_ROOT . '/views/layout/footer.php';
+        echo '</div>';
+    }
+}

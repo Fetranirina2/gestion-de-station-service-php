@@ -36,7 +36,7 @@ if (isLoggedIn()) {
 
         <!-- Logo -->
         <div class="login-visual-logo">
-            <img src="<?= APP_URL ?>/assets/images/logo.png" alt="FuelMind AI" style="height:48px;width:auto;">
+            <img src="<?= APP_URL ?>/assets/images/logo.png" alt="FuelMind AI" style="height:150px;width:auto;">
         </div>
 
         <!-- Titre -->
@@ -78,7 +78,7 @@ if (isLoggedIn()) {
     <div class="login-form-panel">
 
         <div class="login-form-header">
-            <h1>Bon retour ! 👋</h1>
+            <h1>Bon retour ! </h1>
             <p>Connectez-vous à votre espace de gestion</p>
         </div>
 
@@ -140,15 +140,7 @@ if (isLoggedIn()) {
                 </div>
             </div>
 
-            <!-- Se souvenir / Mot de passe oublié -->
-            <div class="login-options">
-                <label class="remember-me">
-                    <input type="checkbox" name="remember" value="1">
-                    Se souvenir de moi
-                </label>
-                <a href="#" class="forgot-link">Mot de passe oublié ?</a>
-            </div>
-
+        
             <!-- Bouton connexion -->
             <button type="submit" class="btn-login" id="btnLogin">
                 <i class="fa fa-right-to-bracket"></i>

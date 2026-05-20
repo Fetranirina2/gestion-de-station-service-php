@@ -162,7 +162,7 @@ body::after {
 }
 
 .login-visual-logo img {
-    height: 52px;
+    height: 250px;
     width: auto;
     object-fit: contain;
 }

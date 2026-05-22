@@ -461,16 +461,16 @@ ul {
 }
 
 .navbar-user .user-avatar {
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
     background: linear-gradient(135deg, var(--primary), var(--accent-cyan));
     display: flex;
     align-items: center;
     justify-content: center;
     color: white;
     font-weight: 700;
-    font-size: 13px;
+    font-size: 15px;
     flex-shrink: 0;
     overflow: hidden;
 }
@@ -492,6 +492,106 @@ ul {
 .navbar-user .user-info span {
     font-size: 11px;
     color: var(--text-muted);
+}
+
+/* ============================================================
+   LANGUAGE SWITCHER — Toggle à glissière drapeaux
+   ============================================================ */
+.lang-switcher {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 72px;
+    height: 34px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+    padding: 3px;
+    cursor: pointer;
+    transition: all var(--transition);
+    flex-shrink: 0;
+}
+
+.lang-switcher:hover {
+    border-color: rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.08);
+}
+
+.lang-option {
+    position: relative;
+    z-index: 2;
+    flex: 1;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    border-radius: 17px;
+    transition: all var(--transition);
+}
+
+.lang-option .lang-flag {
+    opacity: 0.45;
+    filter: grayscale(0.4);
+    transition: all var(--transition);
+}
+
+.lang-option.active .lang-flag {
+    opacity: 1;
+    filter: grayscale(0);
+}
+
+.lang-flag {
+    width: 22px;
+    height: 16px;
+    border-radius: 3px;
+    display: block;
+    pointer-events: none;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+}
+
+.lang-slider {
+    position: absolute;
+    z-index: 1;
+    top: 3px;
+    left: 3px;
+    width: calc(50% - 3px);
+    height: calc(100% - 6px);
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 17px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.4), inset 0 1px 1px rgba(255,255,255,0.08);
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    pointer-events: none;
+}
+
+.lang-option[data-lang="en"].active ~ .lang-slider {
+    transform: translateX(100%);
+}
+
+/* Light theme */
+[data-theme="light"] .lang-switcher {
+    background: rgba(0,0,0,0.04);
+    border-color: rgba(0,0,0,0.08);
+}
+
+[data-theme="light"] .lang-switcher:hover {
+    background: rgba(0,0,0,0.06);
+    border-color: rgba(0,0,0,0.12);
+}
+
+[data-theme="light"] .lang-slider {
+    background: #fff;
+    border-color: rgba(0,0,0,0.1);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+[data-theme="light"] .lang-option .lang-flag {
+    opacity: 0.5;
+}
+
+[data-theme="light"] .lang-option.active .lang-flag {
+    opacity: 1;
 }
 
 /* ============================================================
@@ -1000,6 +1100,16 @@ select.form-control {
     background-repeat: no-repeat;
     background-position: right 12px center;
     padding-right: 32px;
+}
+
+select.form-control option {
+    background: #1e1e2e;
+    color: #e2e8f0;
+}
+
+[data-theme="light"] select.form-control option {
+    background: #ffffff;
+    color: #1e293b;
 }
 
 .form-hint {
@@ -1970,9 +2080,9 @@ select.form-control {
         padding: 3px 6px 3px 3px;
     }
     .navbar-user .user-avatar {
-        width: 28px;
-        height: 28px;
-        font-size: 11px;
+        width: 34px;
+        height: 34px;
+        font-size: 13px;
     }
     .stat-value,
     .stat-info h3 {

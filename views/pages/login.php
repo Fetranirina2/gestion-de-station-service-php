@@ -1,10 +1,5 @@
 <?php
-// ============================================================
-// FuelMind AI - Page de connexion
-// Fichier : views/pages/login.php
-// ============================================================
-
-// Rediriger si déjà connecté
+// Page de connexion — redirige vers le tableau de bord si déjà connecté
 if (isLoggedIn()) {
     redirect('index.php?page=dashboard');
 }
@@ -14,7 +9,7 @@ if (isLoggedIn()) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Connexion — FuelMind AI</title>
+    <title><?= __('Connexion — FuelMind AI') ?></title>
     <link rel="stylesheet" href="<?= APP_URL ?>/assets/css/login.css?v=2.1">
     <!-- Icônes -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
@@ -26,60 +21,40 @@ if (isLoggedIn()) {
 
 <div class="login-wrapper">
 
-    <!-- Theme toggle (login) -->
-    <button id="loginThemeToggle" class="login-theme-toggle" title="Changer le thème">
-        <i class="fa-solid fa-moon" id="loginThemeIcon"></i>
-    </button>
-
-    <!-- ========== PANNEAU GAUCHE - VISUEL ========== -->
     <div class="login-visual">
-
-        <!-- Logo -->
-        <div class="login-visual-logo">
-            <img src="<?= APP_URL ?>/assets/images/logo.png" alt="FuelMind AI" style="height:150px;width:auto;">
-        </div>
-
-        <!-- Titre -->
-        <div class="login-visual-title">
-            Gestion Intelligente<br>de Station-Service
-        </div>
-        <div class="login-visual-sub">
-            Pilotez vos ventes, stocks et pompes<br>avec la puissance de l'IA
-        </div>
-
-        <!-- Cartes flottantes décoratives -->
-        <div class="float-cards">
-            <div class="float-card">
-                <div class="float-card-icon">📊</div>
-                <div class="float-card-info">
-                    <strong>Ventes du jour</strong>
-                    <span>Suivi en temps réel</span>
-                </div>
+        <div class="brand-header">
+            <div class="brand-logo-box">
+                <i class="fa-solid fa-gas-pump"></i>
             </div>
-            <div class="float-card">
-                <div class="float-card-icon">🛢️</div>
-                <div class="float-card-info">
-                    <strong>Stock carburant</strong>
-                    <span>Alertes automatiques</span>
-                </div>
-            </div>
-            <div class="float-card">
-                <div class="float-card-icon">🤖</div>
-                <div class="float-card-info">
-                    <strong>Assistant IA</strong>
-                    <span>Rapports intelligents</span>
-                </div>
-            </div>
+            <span class="brand-text">STATION MANAGER</span>
         </div>
 
+        <div class="visual-content">
+            <h1 class="visual-title">
+                Fueling <span class="highlight-blue">Efficiency.</span><br>
+                Driving Results.
+            </h1>
+            <p class="visual-subtitle">
+                Access your centralized station management hub. Monitor inventory, shop performance, and compliance reports in real-time.
+            </p>
+        </div>
+
+        <div class="visual-badges">
+            <span class="badge"><span class="badge-dot blue"></span>Inventory Ready</span>
+            <span class="badge"><span class="badge-dot blue"></span>PCI Compliant</span>
+        </div>
     </div>
 
-    <!-- ========== PANNEAU DROIT - FORMULAIRE ========== -->
     <div class="login-form-panel">
+        
+        <!-- Theme toggle placed inside form panel for high visibility -->
+        <button id="loginThemeToggle" class="login-theme-toggle" title="<?= e(__('Changer le thème')) ?>">
+            <i class="fa-solid fa-moon" id="loginThemeIcon"></i>
+        </button>
 
         <div class="login-form-header">
-            <h1>Bon retour ! </h1>
-            <p>Connectez-vous à votre espace de gestion</p>
+            <h2>Operator Login</h2>
+            <p>Please enter your credentials to access the terminal.</p>
         </div>
 
         <!-- Message d'erreur -->
@@ -104,13 +79,13 @@ if (isLoggedIn()) {
             <!-- Token CSRF -->
             <input type="hidden" name="csrf_token" value="<?= e($_SESSION['csrf_token'] ?? '') ?>">
 
-            <!-- Email -->
+            <!-- Email (Username) -->
             <div class="form-group">
-                <label for="email">Adresse Email</label>
+                <label for="email">EMAIL <span class="required-star">*</span></label>
                 <div class="input-wrapper">
-                    <i class="fa fa-envelope input-icon"></i>
+                    <i class="fa-regular fa-user input-icon"></i>
                     <input
-                        type="email"
+                        type="text"
                         id="email"
                         name="email"
                         placeholder="admin@fuelmind.local"
@@ -123,9 +98,9 @@ if (isLoggedIn()) {
 
             <!-- Mot de passe -->
             <div class="form-group">
-                <label for="password">Mot de passe</label>
+                <label for="password">PASSWORD <span class="required-star">*</span></label>
                 <div class="input-wrapper">
-                    <i class="fa fa-lock input-icon"></i>
+                    <i class="fa-solid fa-lock input-icon"></i>
                     <input
                         type="password"
                         id="password"
@@ -135,27 +110,29 @@ if (isLoggedIn()) {
                         autocomplete="current-password"
                     >
                     <button type="button" class="toggle-password" onclick="togglePassword()">
-                        <i class="fa fa-eye" id="eyeIcon"></i>
+                        <i class="fa-regular fa-eye" id="eyeIcon"></i>
                     </button>
                 </div>
             </div>
 
-        
-            <!-- Bouton connexion -->
+            <!-- Boutons actions -->
             <button type="submit" class="btn-login" id="btnLogin">
-                <i class="fa fa-right-to-bracket"></i>
-                Se connecter
+                Secure Sign In <i class="fa-solid fa-arrow-right"></i>
             </button>
 
+            <button type="button" class="btn-register" id="btnRegister" onclick="window.location.href='index.php?page=register'">
+                Register
+            </button>
         </form>
 
         <!-- Footer -->
         <div class="login-footer">
-            <p>FuelMind AI v1.0 — <strong>Gestion Station-Service</strong></p>
-            <p style="margin-top:6px; font-size:12px;">
-                Compte démo : admin@fuelmind.local / Admin@1234
-            </p>
+            <a href="#" class="footer-link" onclick="alert('<?= e(__('Veuillez contacter l\'administrateur système (admin@fuelmind.local)')) ?>')">
+                <i class="fa-regular fa-circle-question"></i> Contact Support
+            </a>
+            <span class="footer-version">System Version v0.0.1</span>
         </div>
+        <!-- Compte démo supprimé pour sécurité -->
 
     </div>
 </div>
@@ -174,10 +151,9 @@ function togglePassword() {
 document.getElementById('loginForm').addEventListener('submit', function() {
     const btn = document.getElementById('btnLogin');
     btn.classList.add('loading');
-    btn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Connexion...';
+    btn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> <?= __('Connexion...') ?>';
 });
 
-// ── Theme Toggle (login page) ──
 (function() {
     const KEY = 'fuelmind_theme';
     const html = document.documentElement;

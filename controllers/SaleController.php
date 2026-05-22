@@ -1,9 +1,12 @@
 <?php
-// controllers/SaleController.php
+// Gère la création et le listing des ventes de carburant.
+// Permet aussi d'annuler une vente, de récupérer le prix d'un
+// carburant en AJAX, et les statistiques pour le tableau de bord.
 
 require_once APP_ROOT . '/models/Sale.php';
 require_once APP_ROOT . '/models/FuelProduct.php';
 require_once APP_ROOT . '/models/Pump.php';
+require_once APP_ROOT . '/models/Notification.php';
 
 class SaleController {
 
@@ -18,10 +21,10 @@ class SaleController {
         $this->pump = new Pump();
     }
 
-    // ─────────────────────────────────────────
-    //  GET /index.php?page=sales
-    // ─────────────────────────────────────────
     public function index(): void {
+        $action = trim($_GET['action'] ?? '');
+        if ($action === 'cancel') { $this->cancel(); return; }
+
         $page    = max(1, (int)($_GET['p'] ?? 1));
         $perPage = 20;
 
@@ -50,10 +53,6 @@ class SaleController {
         echo '</div>';
     }
 
-    // ─────────────────────────────────────────
-    //  GET  /index.php?page=sales_new
-    //  POST /index.php?page=sales_new  (création)
-    // ─────────────────────────────────────────
     public function newSale(): void {
         $fuels      = $this->fuel->getAllActive();
         $pumps      = $this->pump->getAllActive();
@@ -73,7 +72,6 @@ class SaleController {
                 'user_id'          => $_SESSION['user_id'],
             ];
 
-            // Calcul automatique du total
             $data['total_amount'] = round($data['volume_liters'] * $data['unit_price'], 2);
             $data['reference']    = 'SALE-' . date('Ymd') . '-' . strtoupper(substr(uniqid(), -6));
 
@@ -85,6 +83,7 @@ class SaleController {
 
                 if ($saleId) {
                     logAction('sale_create', "Vente #{$saleId} créée — ref: " . ($this->sale->getById($saleId)['reference'] ?? ''));
+                    (new Notification())->checkAndCreateStockAlerts();
                     $_SESSION['flash'] = [
                         'type'    => 'success',
                         'message' => 'Vente enregistrée avec succès.'
@@ -106,10 +105,6 @@ class SaleController {
         echo '</div>';
     }
 
-    // ─────────────────────────────────────────
-    //  POST /index.php?page=sales&action=cancel
-    //  AJAX ou form — annule une vente
-    // ─────────────────────────────────────────
     public function cancel(): void {
         $this->verifyCsrf();
 
@@ -150,10 +145,6 @@ class SaleController {
         redirect('index.php?page=sales');
     }
 
-    // ─────────────────────────────────────────
-    //  AJAX GET  ?page=sales&action=get_price
-    //  Retourne le prix unitaire d'un carburant
-    // ─────────────────────────────────────────
     public function getPrice(): void {
         header('Content-Type: application/json');
 
@@ -169,27 +160,18 @@ class SaleController {
         exit;
     }
 
-    // ─────────────────────────────────────────
-    //  AJAX GET  ?page=sales&action=get_pumps_by_fuel
-    //  Retourne les pompes actives d'un carburant
-    // ─────────────────────────────────────────
     public function getPumpsByFuel(): void {
         header('Content-Type: application/json');
 
         $fuelId = (int)($_GET['fuel_product_id'] ?? 0);
         $pumps  = $this->pump->getByFuelProduct($fuelId);
 
-        // Filtrer uniquement les pompes actives
         $active = array_filter($pumps, fn($p) => $p['status'] === 'active');
 
         echo json_encode(['success' => true, 'pumps' => array_values($active)]);
         exit;
     }
 
-    // ─────────────────────────────────────────
-    //  AJAX GET  ?page=sales&action=stats
-    //  Stats today + graphes (pour dashboard refresh)
-    // ─────────────────────────────────────────
     public function stats(): void {
         header('Content-Type: application/json');
 
@@ -207,10 +189,6 @@ class SaleController {
         ]);
         exit;
     }
-
-    // ─────────────────────────────────────────
-    //  Helpers internes
-    // ─────────────────────────────────────────
 
     private function verifyCsrf(): void {
         if (

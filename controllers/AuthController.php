@@ -1,8 +1,7 @@
 <?php
-// ============================================================
-// FuelMind AI - Contrôleur Authentification
-// Fichier : controllers/AuthController.php
-// ============================================================
+// Gère la connexion, l'inscription, la déconnexion et le profil
+// des utilisateurs. Vérifie aussi les mots de passe et protège
+// contre les tentatives de connexion répétées.
 
 class AuthController {
 
@@ -11,41 +10,50 @@ class AuthController {
     public function __construct() {
         require_once APP_ROOT . '/models/User.php';
         $this->userModel = new User();
-        // Générer CSRF si absent
         if (empty($_SESSION['csrf_token'])) {
             $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
         }
     }
 
-    // -------------------------------------------------------
-    // Page + traitement Login
-    // -------------------------------------------------------
     public function login(): void {
         $error   = '';
         $success = '';
 
+        if (isset($_SESSION['success_flash'])) {
+            $success = $_SESSION['success_flash'];
+            unset($_SESSION['success_flash']);
+        }
+
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            // Vérification CSRF
-            if (!isset($_POST['csrf_token']) || $_POST['csrf_token'] !== $_SESSION['csrf_token']) {
+            $rateKey = 'login_attempts';
+            $attempts = $_SESSION[$rateKey]['count'] ?? 0;
+            $blockUntil = $_SESSION[$rateKey]['block_until'] ?? 0;
+
+            if ($blockUntil > time()) {
+                $remaining = ceil(($blockUntil - time()) / 60);
+                $error = "Trop de tentatives. Réessayez dans $remaining min.";
+            } elseif ($attempts >= 5) {
+                $_SESSION[$rateKey]['block_until'] = time() + 900;
+                $error = 'Trop de tentatives. Compte bloqué 15 min.';
+            } elseif (!isset($_POST['csrf_token']) || $_POST['csrf_token'] !== $_SESSION['csrf_token']) {
                 $error = 'Requête invalide. Veuillez réessayer.';
             } else {
                 $email    = trim($_POST['email']    ?? '');
                 $password = trim($_POST['password'] ?? '');
 
-                // Validation basique
                 if (empty($email) || empty($password)) {
                     $error = 'Veuillez remplir tous les champs.';
                 } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
                     $error = 'Adresse email invalide.';
                 } else {
-                    // Recherche utilisateur
                     $user = $this->userModel->findByEmail($email);
 
                     if (!$user || !$this->userModel->verifyPassword($password, $user['password'])) {
+                        $_SESSION[$rateKey]['count'] = ($_SESSION[$rateKey]['count'] ?? 0) + 1;
                         $error = 'Email ou mot de passe incorrect.';
                         logAction('login_failed', 'auth', "Tentative échouée pour : $email");
                     } else {
-                        // Connexion réussie
+                        unset($_SESSION[$rateKey]);
                         $this->userModel->createSession($user);
                         $this->userModel->updateLastLogin($user['id']);
                         logAction('login', 'auth', "Connexion réussie : {$user['email']}");
@@ -55,13 +63,108 @@ class AuthController {
             }
         }
 
-        // Affichage vue login
         require_once APP_ROOT . '/views/pages/login.php';
     }
 
-    // -------------------------------------------------------
-    // Déconnexion
-    // -------------------------------------------------------
+    public function register(): void {
+        if (isLoggedIn()) {
+            redirect('index.php?page=dashboard');
+        }
+
+        $error = '';
+        $success = '';
+        
+        $action = $_GET['action'] ?? '';
+
+        if ($action === 'cancel') {
+            unset($_SESSION['admin_register_verified']);
+            redirect('index.php?page=login');
+        }
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            if (!isset($_POST['csrf_token']) || $_POST['csrf_token'] !== $_SESSION['csrf_token']) {
+                $error = 'Requête invalide. Veuillez réessayer.';
+            } else {
+                $formAction = $_POST['action'] ?? '';
+
+                if ($formAction === 'verify_admin') {
+                    $adminPassword = trim($_POST['admin_password'] ?? '');
+
+                    if (empty($adminPassword)) {
+                        $error = 'Veuillez saisir le mot de passe administrateur.';
+                    } else {
+                        $admin = $this->userModel->findByEmail('admin@fuelmind.local');
+
+                        if (!$admin || !$this->userModel->verifyPassword($adminPassword, $admin['password'])) {
+                            $error = 'Mot de passe administrateur incorrect.';
+                            logAction('admin_verification_failed', 'auth', "Échec vérification admin pour inscription");
+                        } else {
+                            $_SESSION['admin_register_verified'] = true;
+                            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+                            redirect('index.php?page=register');
+                        }
+                    }
+                } elseif ($formAction === 'register_user') {
+                    if (empty($_SESSION['admin_register_verified'])) {
+                        redirect('index.php?page=register');
+                    }
+
+                    $name     = trim($_POST['name'] ?? '');
+                    $email    = trim($_POST['email'] ?? '');
+                    $phone    = trim($_POST['phone'] ?? '');
+                    $password = $_POST['password'] ?? '';
+                    $roleId   = (int)($_POST['role_id'] ?? 3);
+
+                    if (empty($name) || empty($email) || empty($password)) {
+                        $error = 'Veuillez remplir tous les champs obligatoires.';
+                    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                        $error = 'Adresse email invalide.';
+                    } elseif (strlen($password) < 6) {
+                        $error = 'Le mot de passe doit faire au moins 6 caractères.';
+                    } else {
+                        if ($this->userModel->findByEmail($email)) {
+                            $error = 'Cette adresse email est déjà utilisée.';
+                        } else {
+                            $db = Database::getInstance();
+                            $hash = password_hash($password, PASSWORD_BCRYPT, ['cost' => BCRYPT_COST]);
+                            $avatar = handleAvatarUpload();
+
+                            $stmt = $db->prepare("
+                                INSERT INTO users (name, email, phone, password, role_id, is_active, avatar, created_at)
+                                VALUES (:name, :email, :phone, :password, :role_id, 1, :avatar, NOW())
+                            ");
+
+                            $successInsert = $stmt->execute([
+                                ':name'     => $name,
+                                ':email'    => $email,
+                                ':phone'    => $phone ? $phone : null,
+                                ':password' => $hash,
+                                ':role_id'  => $roleId,
+                                ':avatar'   => $avatar
+                            ]);
+
+                            if ($successInsert) {
+                                logAction('user_registered', 'auth', "Nouvel opérateur créé après validation admin : $email");
+                                unset($_SESSION['admin_register_verified']);
+
+                                $_SESSION['success_flash'] = "Compte opérateur créé avec succès !";
+                                redirect('index.php?page=login');
+                            } else {
+                                $error = 'Une erreur est survenue lors de la création du compte.';
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (!empty($_SESSION['admin_register_verified'])) {
+            require_once APP_ROOT . '/views/pages/register.php';
+        } else {
+            require_once APP_ROOT . '/views/pages/register_verify.php';
+        }
+    }
+
     public function logout(): void {
         if (isLoggedIn()) {
             logAction('logout', 'auth', "Déconnexion : {$_SESSION['user_email']}");
@@ -70,9 +173,6 @@ class AuthController {
         redirect('index.php?page=login');
     }
 
-    // -------------------------------------------------------
-    // Profil utilisateur
-    // -------------------------------------------------------
     public function profile(): void {
         requireAuth();
 
@@ -104,6 +204,16 @@ class AuthController {
                         redirect('index.php?page=profile');
                     }
                 }
+            } elseif ($action === 'update_avatar') {
+                $avatar = handleAvatarUpload();
+                if ($avatar !== null) {
+                    $this->userModel->updateAvatar($_SESSION['user_id'], $avatar);
+                    $_SESSION['user_avatar'] = $avatar;
+                    $_SESSION['flash'] = ['type' => 'success', 'message' => 'Avatar mis à jour.'];
+                } else {
+                    $_SESSION['flash'] = ['type' => 'info', 'message' => 'Aucune modification apportée à l\'avatar.'];
+                }
+                redirect('index.php?page=profile');
             } elseif ($action === 'change_password') {
                 $current     = $_POST['current_password'] ?? '';
                 $new         = $_POST['new_password']     ?? '';

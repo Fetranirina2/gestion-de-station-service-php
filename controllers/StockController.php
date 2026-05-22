@@ -1,8 +1,11 @@
 <?php
-// controllers/StockController.php
+// Suit les niveaux de stock de chaque carburant et enregistre les
+// mouvements (entrées, sorties, ajustements). Déclenche des alertes
+// quand un stock passe sous le seuil minimum.
 
 require_once APP_ROOT . '/models/Stock.php';
 require_once APP_ROOT . '/models/FuelProduct.php';
+require_once APP_ROOT . '/models/Notification.php';
 
 class StockController {
     private Stock $stock;
@@ -36,6 +39,7 @@ class StockController {
                     $id = $this->stock->addMovement($data);
                     if ($id) {
                         logAction('stock_movement', 'stock', "Mouvement #{$id} — type:{$data['type']} qty:{$data['quantity']}L");
+                        (new Notification())->checkAndCreateStockAlerts();
                         $_SESSION['flash'] = ['type' => 'success', 'message' => 'Mouvement enregistré avec succès.'];
                     } else {
                         $_SESSION['flash'] = ['type' => 'danger', 'message' => 'Erreur lors de l\'enregistrement.'];

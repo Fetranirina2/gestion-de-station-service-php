@@ -1,34 +1,30 @@
 <?php
-// ============================================================
-// FuelMind AI - Router Principal
-// Fichier : index.php
-// Description : Point d'entrée unique de l'application
-// ============================================================
+// Ce fichier est le point d'entrée de l'application. Toutes les requêtes
+// passent par ici. Il charge la configuration, puis regarde dans l'URL
+// quelle page est demandée (page=login, page=dashboard, etc.) pour
+// appeler le bon contrôleur.
 
-// Chargement configuration générale
 require_once __DIR__ . '/config/config.php';
+require_once __DIR__ . '/lang/lang_config.php';
 
-// Récupération de la page demandée (défaut : dashboard)
 $page = isset($_GET['page']) ? trim($_GET['page']) : 'dashboard';
 
-// Nettoyage anti-injection dans l'URL
 $page = preg_replace('/[^a-zA-Z0-9_]/', '', $page);
 
-// ============================================================
-// ROUTES PUBLIQUES (sans authentification)
-// ============================================================
-$publicRoutes = ['login', 'logout'];
+$publicRoutes = ['login', 'logout', 'register'];
 
 if (!in_array($page, $publicRoutes)) {
-    requireAuth(); // Redirige vers login si non connecté
+    requireAuth();
 }
 
-// ============================================================
-// DISPATCH DES PAGES
-// ============================================================
+$adminProtectedActions = ['users', 'user_create', 'user_edit', 'user_delete'];
+$currentAdminAction = trim($_GET['action'] ?? 'users');
+if ($page !== 'admin' || !in_array($currentAdminAction, $adminProtectedActions)) {
+    unset($_SESSION['admin_users_verified']);
+}
+
 switch ($page) {
 
-    // --- Authentification ---
     case 'login':
         require_once __DIR__ . '/controllers/AuthController.php';
         $controller = new AuthController();
@@ -41,27 +37,29 @@ switch ($page) {
         $controller->logout();
         break;
 
-    // --- Dashboard ---
+    case 'register':
+        require_once __DIR__ . '/controllers/AuthController.php';
+        $controller = new AuthController();
+        $controller->register();
+        break;
+
     case 'dashboard':
         require_once __DIR__ . '/controllers/DashboardController.php';
         $controller = new DashboardController();
         $controller->index();
         break;
 
-    // --- Carburants ---
     case 'fuels':
         require_once __DIR__ . '/models/FuelProduct.php';
         require_once __DIR__ . '/controllers/FuelController.php';
         break;
 
-    // --- Pompes ---
     case 'pumps':
         require_once __DIR__ . '/controllers/PumpController.php';
         $controller = new PumpController();
         $controller->index();
         break;
 
-    // --- Ventes ---
     case 'sales':
         require_once __DIR__ . '/controllers/SaleController.php';
         $controller = new SaleController();
@@ -74,14 +72,12 @@ switch ($page) {
         $controller->newSale();
         break;
 
-    // --- Stock ---
     case 'stock':
         require_once __DIR__ . '/controllers/StockController.php';
         $controller = new StockController();
         $controller->index();
         break;
 
-    // --- Rapports ---
     case 'reports':
         require_once __DIR__ . '/controllers/ReportController.php';
         $controller = new ReportController();
@@ -92,42 +88,36 @@ switch ($page) {
         };
         break;
 
-    // --- Notifications ---
     case 'notifications':
         require_once __DIR__ . '/controllers/NotificationController.php';
         $controller = new NotificationController();
         $controller->index();
         break;
 
-    // --- Clients ---
     case 'clients':
         require_once __DIR__ . '/controllers/ClientController.php';
         $controller = new ClientController();
         $controller->index();
         break;
 
-    // --- Fournisseurs ---
     case 'suppliers':
         require_once __DIR__ . '/controllers/SupplierController.php';
         $controller = new SupplierController();
         $controller->index();
         break;
 
-    // --- Administration ---
     case 'admin':
         require_once __DIR__ . '/controllers/AdminController.php';
         $controller = new AdminController();
         $controller->index();
         break;
 
-    // --- Chatbot IA ---
     case 'chatbot':
         require_once __DIR__ . '/controllers/ChatbotController.php';
         $controller = new ChatbotController();
         $controller->index();
         break;
 
-    // --- Profil ---
     case 'profile':
         require_once __DIR__ . '/controllers/AuthController.php';
         $controller = new AuthController();
@@ -139,7 +129,6 @@ switch ($page) {
         };
         break;
 
-    // --- Page introuvable ---
     default:
         http_response_code(404);
         require_once __DIR__ . '/controllers/DashboardController.php';

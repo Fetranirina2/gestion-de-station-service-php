@@ -1,5 +1,6 @@
 <?php
-// models/FuelProduct.php
+// Gère les carburants (SP95, SP98, Gasoil, GPL…) : liste, ajout,
+// modification, activation/désactivation, prix et validation.
 
 class FuelProduct {
 
@@ -9,13 +10,6 @@ class FuelProduct {
         $this->db = Database::getInstance();
     }
 
-    // ──────────────────────────────────────────
-    // LECTURE
-    // ──────────────────────────────────────────
-
-    /**
-     * Tous les carburants (actifs ou non), ordonnés par nom.
-     */
     public function getAll(): array {
         $stmt = $this->db->prepare("
             SELECT * FROM fuel_products
@@ -25,9 +19,6 @@ class FuelProduct {
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    /**
-     * Uniquement les carburants actifs (pour les selects, pompes, ventes…).
-     */
     public function getAllActive(): array {
         $stmt = $this->db->prepare("
             SELECT * FROM fuel_products
@@ -38,9 +29,6 @@ class FuelProduct {
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    /**
-     * Un carburant par son ID.
-     */
     public function getById(int $id): array|false {
         $stmt = $this->db->prepare("
             SELECT * FROM fuel_products
@@ -51,9 +39,6 @@ class FuelProduct {
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
-    /**
-     * Recherche par nom (LIKE, insensible à la casse).
-     */
     public function searchByName(string $term): array {
         $stmt = $this->db->prepare("
             SELECT * FROM fuel_products
@@ -64,18 +49,12 @@ class FuelProduct {
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    /**
-     * Nombre total de carburants.
-     */
     public function countAll(): int {
         $stmt = $this->db->prepare("SELECT COUNT(*) FROM fuel_products");
         $stmt->execute();
         return (int) $stmt->fetchColumn();
     }
 
-    /**
-     * Nombre de carburants actifs.
-     */
     public function countActive(): int {
         $stmt = $this->db->prepare("
             SELECT COUNT(*) FROM fuel_products WHERE is_active = 1
@@ -84,14 +63,6 @@ class FuelProduct {
         return (int) $stmt->fetchColumn();
     }
 
-    // ──────────────────────────────────────────
-    // ÉCRITURE
-    // ──────────────────────────────────────────
-
-    /**
-     * Créer un nouveau carburant.
-     * Retourne l'ID inséré ou false en cas d'erreur.
-     */
     public function create(array $data): int|false {
         $stmt = $this->db->prepare("
             INSERT INTO fuel_products
@@ -113,9 +84,6 @@ class FuelProduct {
         return $ok ? (int) $this->db->lastInsertId() : false;
     }
 
-    /**
-     * Mettre à jour un carburant existant.
-     */
     public function update(int $id, array $data): bool {
         $stmt = $this->db->prepare("
             UPDATE fuel_products SET
@@ -142,9 +110,6 @@ class FuelProduct {
         ]);
     }
 
-    /**
-     * Activer / désactiver un carburant (soft toggle).
-     */
     public function toggleActive(int $id): bool {
         $stmt = $this->db->prepare("
             UPDATE fuel_products
@@ -155,12 +120,7 @@ class FuelProduct {
         return $stmt->execute([':id' => $id]);
     }
 
-    /**
-     * Supprimer un carburant — uniquement s'il n'est lié à aucune vente.
-     * Retourne true si supprimé, 'linked' si des ventes existent.
-     */
     public function delete(int $id): bool|string {
-        // Vérifier les dépendances
         $stmt = $this->db->prepare("
             SELECT COUNT(*) FROM sales WHERE fuel_product_id = :id
         ");
@@ -175,13 +135,6 @@ class FuelProduct {
         return $stmt->execute([':id' => $id]);
     }
 
-    // ──────────────────────────────────────────
-    // PRIX
-    // ──────────────────────────────────────────
-
-    /**
-     * Mettre à jour uniquement le prix de vente unitaire.
-     */
     public function updatePrice(int $id, float $newPrice): bool {
         $stmt = $this->db->prepare("
             UPDATE fuel_products
@@ -195,9 +148,6 @@ class FuelProduct {
         ]);
     }
 
-    /**
-     * Récupérer uniquement le prix d'un carburant (utile dans SaleController).
-     */
     public function getPriceById(int $id): float|false {
         $stmt = $this->db->prepare("
             SELECT unit_price FROM fuel_products
@@ -209,25 +159,15 @@ class FuelProduct {
         return $val !== false ? (float) $val : false;
     }
 
-    // ──────────────────────────────────────────
-    // VALIDATION
-    // ──────────────────────────────────────────
-
-    /**
-     * Valider les données du formulaire.
-     * Retourne un tableau d'erreurs (vide = OK).
-     */
     public function validate(array $data, ?int $excludeId = null): array {
         $errors = [];
 
-        // Nom
         if (empty(trim($data['name'] ?? ''))) {
             $errors['name'] = 'Le nom du carburant est obligatoire.';
         } elseif (mb_strlen(trim($data['name'])) > 100) {
             $errors['name'] = 'Le nom ne doit pas dépasser 100 caractères.';
         }
 
-        // Code unique
         if (empty(trim($data['code'] ?? ''))) {
             $errors['code'] = 'Le code est obligatoire.';
         } else {
@@ -245,14 +185,12 @@ class FuelProduct {
             }
         }
 
-        // Prix de vente
         if (!isset($data['unit_price']) || $data['unit_price'] === '') {
             $errors['unit_price'] = 'Le prix de vente est obligatoire.';
         } elseif (!is_numeric($data['unit_price']) || (float) $data['unit_price'] <= 0) {
             $errors['unit_price'] = 'Le prix de vente doit être un nombre positif.';
         }
 
-        // Prix de revient (optionnel mais doit être positif si renseigné)
         if (isset($data['cost_price']) && $data['cost_price'] !== '') {
             if (!is_numeric($data['cost_price']) || (float) $data['cost_price'] < 0) {
                 $errors['cost_price'] = 'Le prix de revient doit être un nombre positif ou nul.';

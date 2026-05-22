@@ -1,4 +1,8 @@
 <?php
+// Gère les fournisseurs et leurs livraisons : liste, ajout,
+// modification, suppression, et enregistrement des livraisons
+// avec mise à jour atomique du stock.
+
 class Supplier {
     private PDO $db;
 

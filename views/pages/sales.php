@@ -5,7 +5,6 @@
 ?>
 
 <?php
-// Flash message
 if (!empty($_SESSION['flash'])):
     $flash = $_SESSION['flash'];
     unset($_SESSION['flash']);
@@ -19,22 +18,22 @@ if (!empty($_SESSION['flash'])):
 
 <div class="page-header">
     <div>
-        <h1 class="page-title"><i class="fa-solid fa-receipt"></i> Ventes</h1>
-        <p class="page-subtitle">Historique et gestion des transactions</p>
+        <h1 class="page-title"><i class="fa-solid fa-receipt"></i> <?= __('Ventes') ?></h1>
+        <p class="page-subtitle"><?= __('Historique et gestion des transactions') ?></p>
     </div>
     <a href="index.php?page=sales_new" class="btn btn-primary" style="flex-shrink:0;">
-        <i class="fa-solid fa-plus"></i> Nouvelle vente
+        <i class="fa-solid fa-plus"></i> <?= __('Nouvelle vente') ?>
     </a>
 </div>
 
-<!-- ── Stats today ─────────────────────────────── -->
+<!-- Statistiques du jour -->
 <div class="stats-grid stats-grid-3" style="margin-bottom:24px;">
     <div class="stat-card">
         <div class="stat-icon" style="background:rgba(59,130,246,.12);color:#4880FF">
             <i class="fa-solid fa-receipt"></i>
         </div>
         <div class="stat-info">
-            <p class="stat-label">Ventes aujourd'hui</p>
+            <p class="stat-label"><?= __("Ventes aujourd'hui") ?></p>
             <h3 class="stat-value"><?= (int)($todayStats['count'] ?? 0) ?></h3>
         </div>
     </div>
@@ -43,7 +42,7 @@ if (!empty($_SESSION['flash'])):
             <i class="fa-solid fa-coins"></i>
         </div>
         <div class="stat-info">
-            <p class="stat-label">CA aujourd'hui</p>
+            <p class="stat-label"><?= __("CA aujourd'hui") ?></p>
             <h3 class="stat-value"><?= formatMoney($todayStats['revenue'] ?? 0) ?></h3>
         </div>
     </div>
@@ -52,28 +51,28 @@ if (!empty($_SESSION['flash'])):
             <i class="fa-solid fa-droplet"></i>
         </div>
         <div class="stat-info">
-            <p class="stat-label">Volume aujourd'hui</p>
+            <p class="stat-label"><?= __("Volume aujourd'hui") ?></p>
             <h3 class="stat-value"><?= formatVolume($todayStats['volume'] ?? 0) ?></h3>
         </div>
     </div>
 </div>
 
-<!-- ── Filtres ──────────────────────────────────── -->
+<!-- Filtres de recherche -->
 <div class="card" style="margin-bottom:20px;">
     <div class="card-body" style="padding:16px 20px;">
         <form method="GET" action="index.php" class="filter-form">
             <input type="hidden" name="page" value="sales">
             <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;">
                 <div style="flex:1;min-width:180px;">
-                    <label class="form-label">Recherche</label>
+                    <label class="form-label"><?= __('Recherche') ?></label>
                     <input type="text" name="search" class="form-control"
-                           placeholder="Référence, carburant…"
+                           placeholder="<?= e(__("Référence, carburant…")) ?>"
                            value="<?= e($filters['search']) ?>">
                 </div>
                 <div style="min-width:150px;">
-                    <label class="form-label">Carburant</label>
+                    <label class="form-label"><?= __('Carburant') ?></label>
                     <select name="fuel_product_id" class="form-control">
-                        <option value="">Tous</option>
+                        <option value=""><?= __('Tous') ?></option>
                         <?php foreach ($fuels as $f): ?>
                         <option value="<?= $f['id'] ?>" <?= $filters['fuel_product_id'] == $f['id'] ? 'selected' : '' ?>>
                             <?= e($f['name']) ?>
@@ -82,34 +81,34 @@ if (!empty($_SESSION['flash'])):
                     </select>
                 </div>
                 <div style="min-width:140px;">
-                    <label class="form-label">Paiement</label>
+                    <label class="form-label"><?= __('Paiement') ?></label>
                     <select name="payment_method" class="form-control">
-                        <option value="">Tous</option>
-                        <option value="cash"     <?= $filters['payment_method'] === 'cash'     ? 'selected' : '' ?>>Espèces</option>
-                        <option value="card"     <?= $filters['payment_method'] === 'card'     ? 'selected' : '' ?>>Carte</option>
-                        <option value="transfer" <?= $filters['payment_method'] === 'transfer' ? 'selected' : '' ?>>Virement</option>
-                        <option value="credit"   <?= $filters['payment_method'] === 'credit'   ? 'selected' : '' ?>>Crédit</option>
+                        <option value=""><?= __('Tous') ?></option>
+                        <option value="cash"     <?= $filters['payment_method'] === 'cash'     ? 'selected' : '' ?>><?= __('Espèces') ?></option>
+                        <option value="card"     <?= $filters['payment_method'] === 'card'     ? 'selected' : '' ?>><?= __('Carte') ?></option>
+                        <option value="transfer" <?= $filters['payment_method'] === 'transfer' ? 'selected' : '' ?>><?= __('Virement') ?></option>
+                        <option value="credit"   <?= $filters['payment_method'] === 'credit'   ? 'selected' : '' ?>><?= __('Crédit') ?></option>
                     </select>
                 </div>
                 <div style="min-width:120px;">
-                    <label class="form-label">Statut</label>
+                    <label class="form-label"><?= __('Statut') ?></label>
                     <select name="status" class="form-control">
-                        <option value="">Tous</option>
-                        <option value="completed" <?= $filters['status'] === 'completed' ? 'selected' : '' ?>>Complétée</option>
-                        <option value="cancelled" <?= $filters['status'] === 'cancelled' ? 'selected' : '' ?>>Annulée</option>
+                        <option value=""><?= __('Tous') ?></option>
+                        <option value="completed" <?= $filters['status'] === 'completed' ? 'selected' : '' ?>><?= __('Complétée') ?></option>
+                        <option value="cancelled" <?= $filters['status'] === 'cancelled' ? 'selected' : '' ?>><?= __('Annulée') ?></option>
                     </select>
                 </div>
                 <div style="min-width:130px;">
-                    <label class="form-label">Date début</label>
+                    <label class="form-label"><?= __('Date début') ?></label>
                     <input type="date" name="date_from" class="form-control" value="<?= e($filters['date_from']) ?>">
                 </div>
                 <div style="min-width:130px;">
-                    <label class="form-label">Date fin</label>
+                    <label class="form-label"><?= __('Date fin') ?></label>
                     <input type="date" name="date_to" class="form-control" value="<?= e($filters['date_to']) ?>">
                 </div>
                 <div style="display:flex;gap:8px;">
                     <button type="submit" class="btn btn-primary">
-                        <i class="fa-solid fa-magnifying-glass"></i> Filtrer
+                        <i class="fa-solid fa-magnifying-glass"></i> <?= __('Filtrer') ?>
                     </button>
                     <a href="index.php?page=sales" class="btn btn-outline">
                         <i class="fa-solid fa-rotate-left"></i>
@@ -120,27 +119,27 @@ if (!empty($_SESSION['flash'])):
     </div>
 </div>
 
-<!-- ── Tableau ──────────────────────────────────── -->
+<!-- Tableau des ventes -->
 <div class="card">
     <div class="card-header">
-        <h3 class="card-title">Liste des ventes</h3>
-        <span class="badge badge-primary"><?= number_format($totalSales) ?> transaction<?= $totalSales > 1 ? 's' : '' ?></span>
+        <h3 class="card-title"><?= __('Liste des ventes') ?></h3>
+        <span class="badge badge-primary"><?= number_format($totalSales) ?> <?= __('transaction') ?><?= $totalSales > 1 ? 's' : '' ?></span>
     </div>
     <div class="table-responsive">
         <table class="table">
             <thead>
                 <tr>
-                    <th>Référence</th>
-                    <th>Date</th>
-                    <th>Carburant</th>
-                    <th class="col-hide-mobile">Pompe</th>
-                    <th class="col-hide-mobile">Volume</th>
-                    <th class="col-hide-mobile">Prix unit.</th>
-                    <th>Total</th>
-                    <th>Paiement</th>
-                    <th class="col-hide-mobile">Caissier</th>
-                    <th>Statut</th>
-                    <th>Actions</th>
+                    <th><?= __('Référence') ?></th>
+                    <th><?= __('Date') ?></th>
+                    <th><?= __('Carburant') ?></th>
+                    <th class="col-hide-mobile"><?= __('Pompe') ?></th>
+                    <th class="col-hide-mobile"><?= __('Volume') ?></th>
+                    <th class="col-hide-mobile"><?= __('Prix unit.') ?></th>
+                    <th><?= __('Total') ?></th>
+                    <th><?= __('Paiement') ?></th>
+                    <th class="col-hide-mobile"><?= __('Caissier') ?></th>
+                    <th><?= __('Statut') ?></th>
+                    <th><?= __('Actions') ?></th>
                 </tr>
             </thead>
             <tbody>
@@ -148,7 +147,7 @@ if (!empty($_SESSION['flash'])):
                 <tr>
                     <td colspan="11" style="text-align:center;padding:40px;color:#9ca3af;">
                         <i class="fa-solid fa-inbox" style="font-size:2rem;display:block;margin-bottom:8px;"></i>
-                        Aucune vente trouvée
+                        <?= __('Aucune vente trouvée') ?>
                     </td>
                 </tr>
             <?php else: ?>
@@ -188,9 +187,9 @@ if (!empty($_SESSION['flash'])):
                     <td class="col-hide-mobile" style="font-size:.85rem;"><?= e($s['user_name'] ?? '—') ?></td>
                     <td>
                         <?php if (($s['status'] ?? 'completed') === 'completed'): ?>
-                            <span class="badge badge-success"><i class="fa-solid fa-circle-check"></i> Complétée</span>
+                            <span class="badge badge-success"><i class="fa-solid fa-circle-check"></i> <?= __('Complétée') ?></span>
                         <?php else: ?>
-                            <span class="badge badge-danger"><i class="fa-solid fa-ban"></i> Annulée</span>
+                            <span class="badge badge-danger"><i class="fa-solid fa-ban"></i> <?= __('Annulée') ?></span>
                         <?php endif; ?>
                     </td>
                     <td>
@@ -198,7 +197,7 @@ if (!empty($_SESSION['flash'])):
                         <button class="btn btn-sm btn-danger btn-cancel-sale"
                                 data-id="<?= $s['id'] ?>"
                                 data-ref="<?= e($s['reference']) ?>"
-                                title="Annuler">
+                                title="<?= e(__('Annuler')) ?>">
                             <i class="fa-solid fa-ban"></i>
                         </button>
                         <?php else: ?>
@@ -212,11 +211,10 @@ if (!empty($_SESSION['flash'])):
         </table>
     </div>
 
-    <!-- Pagination -->
     <?php if ($totalPages > 1): ?>
     <div class="card-footer">
         <span style="font-size:.85rem;color:#9ca3af;">
-            Page <?= $page ?> / <?= $totalPages ?> — <?= number_format($totalSales) ?> résultat<?= $totalSales > 1 ? 's' : '' ?>
+            <?= __('Page') ?> <?= $page ?> / <?= $totalPages ?> — <?= number_format($totalSales) ?> <?= __('résultat') ?><?= $totalSales > 1 ? 's' : '' ?>
         </span>
         <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;">
             <?php
@@ -253,29 +251,29 @@ if (!empty($_SESSION['flash'])):
     <?php endif; ?>
 </div>
 
-<!-- ── Modal confirmation annulation ───────────── -->
+<!-- Modal de confirmation d'annulation -->
 <div class="modal-overlay" id="modal-cancel" style="display:none;">
     <div class="modal" style="max-width:440px;">
         <div class="modal-header">
-            <h3><i class="fa-solid fa-triangle-exclamation" style="color:#ef4444"></i> Annuler la vente</h3>
+            <h3><i class="fa-solid fa-triangle-exclamation" style="color:#ef4444"></i> <?= __('Annuler la vente') ?></h3>
             <button class="modal-close" onclick="closeModal('modal-cancel')">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
         <div class="modal-body">
-            <p>Voulez-vous annuler la vente <strong id="cancel-ref"></strong> ?</p>
+            <p><?= __('Voulez-vous annuler la vente') ?> <strong id="cancel-ref"></strong> ?</p>
             <p style="color:#9ca3af;font-size:.9rem;margin-top:8px;">
                 <i class="fa-solid fa-info-circle"></i>
-                Le stock sera automatiquement remis à jour.
+                <?= __('Le stock sera automatiquement remis à jour.') ?>
             </p>
         </div>
         <div class="modal-footer">
-            <button class="btn btn-outline" onclick="closeModal('modal-cancel')">Annuler</button>
+            <button class="btn btn-outline" onclick="closeModal('modal-cancel')"><?= __('Annuler') ?></button>
             <form method="POST" action="index.php?page=sales&action=cancel" id="form-cancel">
                 <input type="hidden" name="csrf_token" value="<?= e($_SESSION['csrf_token'] ?? '') ?>">
                 <input type="hidden" name="id" id="cancel-id">
                 <button type="submit" class="btn btn-danger">
-                    <i class="fa-solid fa-ban"></i> Confirmer l'annulation
+                    <i class="fa-solid fa-ban"></i> <?= __("Confirmer l'annulation") ?>
                 </button>
             </form>
         </div>

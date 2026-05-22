@@ -1,5 +1,6 @@
 <?php
-// models/Pump.php
+// Gère les pompes à carburant : liste, création, mise à jour,
+// changement de statut, suppression (protégée) et validation.
 
 class Pump {
 
@@ -9,13 +10,6 @@ class Pump {
         $this->db = Database::getInstance();
     }
 
-    // ──────────────────────────────────────────
-    // LECTURE
-    // ──────────────────────────────────────────
-
-    /**
-     * Toutes les pompes avec le nom du carburant associé.
-     */
     public function getAll(): array {
         $stmt = $this->db->prepare("
             SELECT p.*, fp.name AS fuel_name, fp.color_hex AS fuel_color, fp.unit AS fuel_unit
@@ -27,9 +21,6 @@ class Pump {
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    /**
-     * Pompes actives uniquement (pour formulaire de vente).
-     */
     public function getAllActive(): array {
         $stmt = $this->db->prepare("
             SELECT p.*, fp.name AS fuel_name, fp.color_hex AS fuel_color,
@@ -43,9 +34,6 @@ class Pump {
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    /**
-     * Une pompe par son ID.
-     */
     public function getById(int $id): array|false {
         $stmt = $this->db->prepare("
             SELECT p.*, fp.name AS fuel_name, fp.color_hex AS fuel_color, fp.unit AS fuel_unit
@@ -58,9 +46,6 @@ class Pump {
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
-    /**
-     * Pompes liées à un carburant donné.
-     */
     public function getByFuelProduct(int $fuelProductId): array {
         $stmt = $this->db->prepare("
             SELECT * FROM pumps
@@ -71,27 +56,18 @@ class Pump {
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    /**
-     * Nombre total de pompes.
-     */
     public function countAll(): int {
         $stmt = $this->db->prepare("SELECT COUNT(*) FROM pumps");
         $stmt->execute();
         return (int) $stmt->fetchColumn();
     }
 
-    /**
-     * Nombre de pompes actives.
-     */
     public function countActive(): int {
         $stmt = $this->db->prepare("SELECT COUNT(*) FROM pumps WHERE status = 'active'");
         $stmt->execute();
         return (int) $stmt->fetchColumn();
     }
 
-    /**
-     * Stats par statut (pour le dashboard).
-     */
     public function getStatusStats(): array {
         $stmt = $this->db->prepare("
             SELECT status, COUNT(*) AS total
@@ -107,13 +83,6 @@ class Pump {
         return $stats;
     }
 
-    // ──────────────────────────────────────────
-    // ÉCRITURE
-    // ──────────────────────────────────────────
-
-    /**
-     * Créer une pompe.
-     */
     public function create(array $data): int|false {
         $stmt = $this->db->prepare("
             INSERT INTO pumps
@@ -133,9 +102,6 @@ class Pump {
         return $ok ? (int) $this->db->lastInsertId() : false;
     }
 
-    /**
-     * Mettre à jour une pompe.
-     */
     public function update(int $id, array $data): bool {
         $stmt = $this->db->prepare("
             UPDATE pumps SET
@@ -158,9 +124,6 @@ class Pump {
         ]);
     }
 
-    /**
-     * Changer uniquement le statut d'une pompe.
-     */
     public function updateStatus(int $id, string $status): bool {
         $allowed = ['active', 'maintenance', 'inactive'];
         if (!in_array($status, $allowed, true)) return false;
@@ -172,9 +135,6 @@ class Pump {
         return $stmt->execute([':status' => $status, ':id' => $id]);
     }
 
-    /**
-     * Supprimer une pompe — uniquement si aucune vente liée.
-     */
     public function delete(int $id): bool|string {
         $stmt = $this->db->prepare("SELECT COUNT(*) FROM sales WHERE pump_id = :id");
         $stmt->execute([':id' => $id]);
@@ -184,14 +144,9 @@ class Pump {
         return $stmt->execute([':id' => $id]);
     }
 
-    // ──────────────────────────────────────────
-    // VALIDATION
-    // ──────────────────────────────────────────
-
     public function validate(array $data, ?int $excludeId = null): array {
         $errors = [];
 
-        // Numéro
         if (empty($data['number']) || (int)$data['number'] <= 0) {
             $errors['number'] = 'Le numéro de pompe est obligatoire et doit être positif.';
         } else {
@@ -205,17 +160,14 @@ class Pump {
             }
         }
 
-        // Label
         if (empty(trim($data['label'] ?? ''))) {
             $errors['label'] = 'Le libellé est obligatoire.';
         }
 
-        // Carburant
         if (empty($data['fuel_product_id']) || (int)$data['fuel_product_id'] <= 0) {
             $errors['fuel_product_id'] = 'Veuillez associer un carburant.';
         }
 
-        // Statut
         $allowed = ['active', 'maintenance', 'inactive'];
         if (!in_array($data['status'] ?? '', $allowed, true)) {
             $errors['status'] = 'Statut invalide.';

@@ -1,9 +1,6 @@
 <?php
 // views/pages/fuels.php
 
-// ──────────────────────────────────────────────────────────────────
-// FLASH MESSAGE
-// ──────────────────────────────────────────────────────────────────
 $flash = $_SESSION['flash'] ?? null;
 unset($_SESSION['flash']);
 ?>
@@ -19,21 +16,18 @@ unset($_SESSION['flash']);
 <?php endif; ?>
 
 <?php
-// ──────────────────────────────────────────────────────────────────
-// VUE : LISTE
-// ──────────────────────────────────────────────────────────────────
 if ($action === 'list'):
     $search = trim($_GET['q'] ?? '');
 ?>
 
 <div class="page-header">
     <div class="page-header-left">
-        <h1 class="page-title"><i class="fa-solid fa-gas-pump"></i> Carburants</h1>
-        <p class="page-subtitle">Gestion des produits carburants et tarifs</p>
+        <h1 class="page-title"><i class="fa-solid fa-gas-pump"></i> <?= __('Carburants') ?></h1>
+        <p class="page-subtitle"><?= __('Gestion des produits carburants et tarifs') ?></p>
     </div>
     <div class="page-header-right">
         <a href="index.php?page=fuels&action=create" class="btn btn-primary">
-            <i class="fa-solid fa-plus"></i> Nouveau carburant
+            <i class="fa-solid fa-plus"></i> <?= __('Nouveau carburant') ?>
         </a>
     </div>
 </div>
@@ -50,16 +44,16 @@ if ($action === 'list'):
                     type="text"
                     name="q"
                     class="form-control"
-                    placeholder="Rechercher un carburant…"
+                    placeholder="<?= e(__('Rechercher un carburant…')) ?>"
                     value="<?= e($search) ?>"
                     autocomplete="off"
                 >
                 <?php if ($search): ?>
                     <a href="index.php?page=fuels&action=list" class="btn btn-secondary btn-sm">
-                        <i class="fa-solid fa-xmark"></i> Effacer
+                        <i class="fa-solid fa-xmark"></i> <?= __('Effacer') ?>
                     </a>
                 <?php endif; ?>
-                <button type="submit" class="btn btn-primary btn-sm">Rechercher</button>
+                <button type="submit" class="btn btn-primary btn-sm"><?= __('Rechercher') ?></button>
             </div>
         </form>
     </div>
@@ -70,9 +64,9 @@ if ($action === 'list'):
     <div class="card-header">
         <h3 class="card-title">
             <?php if ($search): ?>
-                Résultats pour « <?= e($search) ?> » — <?= count($fuels) ?> trouvé(s)
+                <?= __('Résultats pour « ') ?><?= e($search) ?><?= __(' » — ') ?><?= count($fuels) ?><?= __(' trouvé(s)') ?>
             <?php else: ?>
-                Tous les carburants (<?= count($fuels) ?>)
+                <?= __('Tous les carburants (') ?><?= count($fuels) ?><?= __(')') ?>
             <?php endif; ?>
         </h3>
     </div>
@@ -80,11 +74,11 @@ if ($action === 'list'):
         <?php if (empty($fuels)): ?>
             <div class="empty-state">
                 <i class="fa-solid fa-gas-pump empty-icon"></i>
-                <p>Aucun carburant trouvé.</p>
+                <p><?= __('Aucun carburant trouvé.') ?></p>
                 <?php if ($search): ?>
-                    <a href="index.php?page=fuels&action=list" class="btn btn-secondary btn-sm">Voir tous les carburants</a>
+                    <a href="index.php?page=fuels&action=list" class="btn btn-secondary btn-sm"><?= __('Voir tous les carburants') ?></a>
                 <?php else: ?>
-                    <a href="index.php?page=fuels&action=create" class="btn btn-primary btn-sm">Créer le premier</a>
+                    <a href="index.php?page=fuels&action=create" class="btn btn-primary btn-sm"><?= __('Créer le premier') ?></a>
                 <?php endif; ?>
             </div>
         <?php else: ?>
@@ -92,14 +86,14 @@ if ($action === 'list'):
             <table class="table">
                 <thead>
                     <tr>
-                        <th>Couleur</th>
-                        <th>Nom</th>
-                        <th>Code</th>
-                        <th>Prix de vente</th>
-                        <th>Prix de revient</th>
-                        <th>Unité</th>
-                        <th>Statut</th>
-                        <th class="text-right">Actions</th>
+                        <th><?= __('Couleur') ?></th>
+                        <th><?= __('Nom') ?></th>
+                        <th><?= __('Code') ?></th>
+                        <th><?= __('Prix de vente') ?></th>
+                        <th><?= __('Prix de revient') ?></th>
+                        <th><?= __('Unité') ?></th>
+                        <th><?= __('Statut') ?></th>
+                        <th class="text-right"><?= __('Actions') ?></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -120,7 +114,7 @@ if ($action === 'list'):
                             <!-- Édition rapide du prix -->
                             <button
                                 class="btn-icon btn-icon-sm text-muted ml-1"
-                                title="Modifier le prix"
+                                title="<?= e(__('Modifier le prix')) ?>"
                                 onclick="openPriceModal(<?= (int)$fuel['id'] ?>, '<?= e($fuel['name']) ?>', <?= (float)$fuel['unit_price'] ?>)"
                             ><i class="fa-solid fa-pencil"></i></button>
                         </td>
@@ -135,28 +129,34 @@ if ($action === 'list'):
                         <td><?= e($fuel['unit']) ?></td>
                         <td>
                             <?php if ($fuel['is_active']): ?>
-                                <span class="badge badge-success"><i class="fa-solid fa-circle-check"></i> Actif</span>
+                                <span class="badge badge-success"><i class="fa-solid fa-circle-check"></i> <?= __('Actif') ?></span>
                             <?php else: ?>
-                                <span class="badge badge-danger"><i class="fa-solid fa-circle-xmark"></i> Inactif</span>
+                                <span class="badge badge-danger"><i class="fa-solid fa-circle-xmark"></i> <?= __('Inactif') ?></span>
                             <?php endif; ?>
                         </td>
                         <td class="text-right">
                             <div class="actions-group">
                                 <a href="index.php?page=fuels&action=edit&id=<?= (int)$fuel['id'] ?>"
-                                   class="btn-icon" title="Modifier">
+                                   class="btn-icon" title="<?= e(__('Modifier')) ?>">
                                     <i class="fa-solid fa-pen-to-square"></i>
                                 </a>
-                                <a href="index.php?page=fuels&action=toggle&id=<?= (int)$fuel['id'] ?>"
-                                   class="btn-icon <?= $fuel['is_active'] ? 'text-warning' : 'text-success' ?>"
-                                   title="<?= $fuel['is_active'] ? 'Désactiver' : 'Activer' ?>"
-                                   onclick="return confirm('<?= $fuel['is_active'] ? 'Désactiver' : 'Activer' ?> ce carburant ?')">
-                                    <i class="fa-solid fa-<?= $fuel['is_active'] ? 'toggle-on' : 'toggle-off' ?>"></i>
-                                </a>
-                                <a href="index.php?page=fuels&action=delete&id=<?= (int)$fuel['id'] ?>"
-                                   class="btn-icon text-danger" title="Supprimer"
-                                   onclick="return confirm('Supprimer définitivement « <?= e($fuel['name']) ?> » ?')">
-                                    <i class="fa-solid fa-trash"></i>
-                                </a>
+                                <form method="POST" action="index.php?page=fuels&action=toggle" style="display:inline">
+                                    <input type="hidden" name="csrf_token" value="<?= e($_SESSION['csrf_token']??'') ?>">
+                                    <input type="hidden" name="id" value="<?= (int)$fuel['id'] ?>">
+                                    <button type="submit" class="btn-icon <?= $fuel['is_active'] ? 'text-warning' : 'text-success' ?>"
+                                       title="<?= $fuel['is_active'] ? e(__('Désactiver')) : e(__('Activer')) ?>"
+                                       onclick="return confirm('<?= $fuel['is_active'] ? e(__('Désactiver ce carburant ?')) : e(__('Activer ce carburant ?')) ?>')">
+                                        <i class="fa-solid fa-<?= $fuel['is_active'] ? 'toggle-on' : 'toggle-off' ?>"></i>
+                                    </button>
+                                </form>
+                                <form method="POST" action="index.php?page=fuels&action=delete" style="display:inline">
+                                    <input type="hidden" name="csrf_token" value="<?= e($_SESSION['csrf_token']??'') ?>">
+                                    <input type="hidden" name="id" value="<?= (int)$fuel['id'] ?>">
+                                    <button type="submit" class="btn-icon text-danger" title="<?= e(__('Supprimer')) ?>"
+                                       onclick="return confirm('<?= e(__('Supprimer définitivement « ')) ?><?= e($fuel['name']) ?><?= e(__(' » ?')) ?>')">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </form>
                             </div>
                         </td>
                     </tr>
@@ -168,26 +168,26 @@ if ($action === 'list'):
     </div>
 </div>
 
-<!-- ── MODAL : Mise à jour rapide du prix ────────────────────────── -->
+<!-- Modal : mise à jour rapide du prix -->
 <div id="priceModal" class="modal-overlay" style="display:none;">
     <div class="modal-box">
         <div class="modal-header">
-            <h4 class="modal-title"><i class="fa-solid fa-tag"></i> Modifier le prix</h4>
+            <h4 class="modal-title"><i class="fa-solid fa-tag"></i> <?= __('Modifier le prix') ?></h4>
             <button class="modal-close" onclick="closePriceModal()"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <div class="modal-body">
-            <p class="text-muted mb-3">Carburant : <strong id="modalFuelName">—</strong></p>
+            <p class="text-muted mb-3"><?= __('Carburant :') ?> <strong id="modalFuelName">—</strong></p>
             <div class="form-group">
-                <label class="form-label">Nouveau prix unitaire (Ar / L)</label>
+                <label class="form-label"><?= __('Nouveau prix unitaire (Ar / L)') ?></label>
                 <input type="number" id="modalNewPrice" class="form-control"
                        step="0.01" min="0.01" placeholder="0.00">
             </div>
             <div id="modalFeedback" class="mt-2" style="display:none;"></div>
         </div>
         <div class="modal-footer">
-            <button class="btn btn-secondary" onclick="closePriceModal()">Annuler</button>
+            <button class="btn btn-secondary" onclick="closePriceModal()"><?= __('Annuler') ?></button>
             <button class="btn btn-primary" onclick="submitPrice()">
-                <i class="fa-solid fa-floppy-disk"></i> Enregistrer
+                <i class="fa-solid fa-floppy-disk"></i> <?= __('Enregistrer') ?>
             </button>
         </div>
     </div>
@@ -215,7 +215,7 @@ async function submitPrice() {
     const feedback = document.getElementById('modalFeedback');
 
     if (!_priceModalId || isNaN(price) || price <= 0) {
-        feedback.innerHTML = '<span class="text-danger"><i class="fa-solid fa-triangle-exclamation"></i> Prix invalide.</span>';
+        feedback.innerHTML = '<span class="text-danger"><i class="fa-solid fa-triangle-exclamation"></i> <?= e(__('Prix invalide.')) ?></span>';
         feedback.style.display = 'block';
         return;
     }
@@ -230,28 +230,24 @@ async function submitPrice() {
 
         if (data.success) {
             closePriceModal();
-            // Recharge la page pour refléter le nouveau prix
             window.location.reload();
         } else {
             feedback.innerHTML = `<span class="text-danger"><i class="fa-solid fa-circle-xmark"></i> ${data.message}</span>`;
             feedback.style.display = 'block';
         }
     } catch (e) {
-        feedback.innerHTML = '<span class="text-danger">Erreur réseau. Veuillez réessayer.</span>';
+        feedback.innerHTML = '<span class="text-danger"><?= e(__('Erreur réseau. Veuillez réessayer.')) ?></span>';
         feedback.style.display = 'block';
     }
 }
 
-// Fermer le modal en cliquant en dehors
+// Fermeture du modal en cliquant à l'extérieur
 document.getElementById('priceModal').addEventListener('click', function(e) {
     if (e.target === this) closePriceModal();
 });
 </script>
 
 <?php
-// ──────────────────────────────────────────────────────────────────
-// VUE : FORMULAIRE (CREATE / EDIT)
-// ──────────────────────────────────────────────────────────────────
 elseif ($action === 'create' || $action === 'edit'):
     $isEdit    = ($action === 'edit');
     $formAction = 'index.php?page=fuels&action=' . $action . ($isEdit ? '&id=' . (int)$fuel['id'] : '');
@@ -275,15 +271,15 @@ elseif ($action === 'create' || $action === 'edit'):
     <div class="page-header-left">
         <h1 class="page-title">
             <i class="fa-solid fa-<?= $isEdit ? 'pen-to-square' : 'plus-circle' ?>"></i>
-            <?= $isEdit ? 'Modifier le carburant' : 'Nouveau carburant' ?>
+            <?= $isEdit ? __('Modifier le carburant') : __('Nouveau carburant') ?>
         </h1>
         <p class="page-subtitle">
-            <?= $isEdit ? 'Modification de « ' . e($fuel['name']) . ' »' : 'Ajouter un produit carburant' ?>
+            <?= $isEdit ? __('Modification de « ') . e($fuel['name']) . __(' »') : __('Ajouter un produit carburant') ?>
         </p>
     </div>
     <div class="page-header-right">
         <a href="index.php?page=fuels&action=list" class="btn btn-secondary">
-            <i class="fa-solid fa-arrow-left"></i> Retour à la liste
+            <i class="fa-solid fa-arrow-left"></i> <?= __('Retour à la liste') ?>
         </a>
     </div>
 </div>
@@ -303,7 +299,7 @@ elseif ($action === 'create' || $action === 'edit'):
                 <div class="form-row">
                     <div class="form-group form-col-2">
                         <label class="form-label" for="name">
-                            Nom du carburant <span class="required">*</span>
+                            <?= __('Nom du carburant') ?> <span class="required">*</span>
                         </label>
                         <input
                             type="text"
@@ -322,7 +318,7 @@ elseif ($action === 'create' || $action === 'edit'):
 
                     <div class="form-group form-col-2">
                         <label class="form-label" for="code">
-                            Code <span class="required">*</span>
+                            <?= __('Code') ?> <span class="required">*</span>
                         </label>
                         <input
                             type="text"
@@ -346,7 +342,7 @@ elseif ($action === 'create' || $action === 'edit'):
                 <div class="form-row">
                     <div class="form-group form-col-2">
                         <label class="form-label" for="unit_price">
-                            Prix de vente (Ar) <span class="required">*</span>
+                            <?= __('Prix de vente (Ar)') ?> <span class="required">*</span>
                         </label>
                         <div class="input-group">
                             <input
@@ -369,7 +365,7 @@ elseif ($action === 'create' || $action === 'edit'):
 
                     <div class="form-group form-col-2">
                         <label class="form-label" for="cost_price">
-                            Prix de revient (Ar)
+                            <?= __('Prix de revient (Ar)') ?>
                         </label>
                         <div class="input-group">
                             <input
@@ -387,14 +383,14 @@ elseif ($action === 'create' || $action === 'edit'):
                         <?php if (isset($errors['cost_price'])): ?>
                             <div class="invalid-feedback"><?= e($errors['cost_price']) ?></div>
                         <?php endif; ?>
-                        <small class="form-hint">Optionnel — sert au calcul de la marge.</small>
+                        <small class="form-hint"><?= __('Optionnel — sert au calcul de la marge.') ?></small>
                     </div>
                 </div>
 
                 <!-- Unité + Couleur + Statut -->
                 <div class="form-row">
                     <div class="form-group form-col-3">
-                        <label class="form-label" for="unit">Unité</label>
+                        <label class="form-label" for="unit"><?= __('Unité') ?></label>
                         <select id="unit" name="unit" class="form-control">
                             <?php foreach ($units as $key => $label): ?>
                                 <option value="<?= e($key) ?>" <?= $v['unit'] === $key ? 'selected' : '' ?>>
@@ -405,7 +401,7 @@ elseif ($action === 'create' || $action === 'edit'):
                     </div>
 
                     <div class="form-group form-col-3">
-                        <label class="form-label" for="color">Couleur d'identification</label>
+                        <label class="form-label" for="color"><?= __('Couleur d\'identification') ?></label>
                         <div class="color-picker-group">
                             <input
                                 type="color"
@@ -416,11 +412,11 @@ elseif ($action === 'create' || $action === 'edit'):
                             >
                             <span id="colorHexDisplay" class="color-hex-label"><?= e($v['color']) ?></span>
                         </div>
-                        <small class="form-hint">Identifie visuellement le carburant.</small>
+                        <small class="form-hint"><?= __('Identifie visuellement le carburant.') ?></small>
                     </div>
 
                     <div class="form-group form-col-3">
-                        <label class="form-label">Statut</label>
+                        <label class="form-label"><?= __('Statut') ?></label>
                         <label class="toggle-switch">
                             <input
                                 type="checkbox"
@@ -431,20 +427,20 @@ elseif ($action === 'create' || $action === 'edit'):
                             >
                             <span class="toggle-slider"></span>
                             <span class="toggle-label" id="toggleLabel">
-                                <?= $v['is_active'] ? 'Actif' : 'Inactif' ?>
+                                <?= $v['is_active'] ? __('Actif') : __('Inactif') ?>
                             </span>
                         </label>
-                        <small class="form-hint">Un carburant inactif n'apparaît pas dans les ventes.</small>
+                        <small class="form-hint"><?= __('Un carburant inactif n\'apparaît pas dans les ventes.') ?></small>
                     </div>
                 </div>
 
                 <!-- Boutons -->
                 <div class="form-actions">
                     <a href="index.php?page=fuels&action=list" class="btn btn-secondary">
-                        <i class="fa-solid fa-xmark"></i> Annuler
+                        <i class="fa-solid fa-xmark"></i> <?= __('Annuler') ?>
                     </a>
                     <button type="submit" class="btn btn-primary">
-                        <i class="fa-solid fa-floppy-disk"></i> <?= $submitLabel ?>
+                        <i class="fa-solid fa-floppy-disk"></i> <?= __($submitLabel) ?>
                     </button>
                 </div>
 
@@ -455,14 +451,14 @@ elseif ($action === 'create' || $action === 'edit'):
     <!-- Aperçu en temps réel -->
     <div class="card form-card-aside">
         <div class="card-header">
-            <h4 class="card-title"><i class="fa-solid fa-eye"></i> Aperçu</h4>
+            <h4 class="card-title"><i class="fa-solid fa-eye"></i> <?= __('Aperçu') ?></h4>
         </div>
         <div class="card-body">
             <div class="fuel-preview-card" id="previewCard">
                 <div class="fuel-preview-color" id="previewColor" style="background:<?= e($v['color']) ?>;"></div>
                 <div class="fuel-preview-body">
                     <div class="fuel-preview-name" id="previewName">
-                        <?= $v['name'] !== '' ? e($v['name']) : 'Nom du carburant' ?>
+                        <?= $v['name'] !== '' ? e($v['name']) : __('Nom du carburant') ?>
                     </div>
                     <div class="fuel-preview-code" id="previewCode">
                         <?= $v['code'] !== '' ? e($v['code']) : 'CODE' ?>
@@ -471,7 +467,7 @@ elseif ($action === 'create' || $action === 'edit'):
                         <?= $v['unit_price'] !== '' ? e(number_format((float)$v['unit_price'], 2, ',', ' ')) . ' Ar' : '— Ar' ?>
                     </div>
                     <div class="fuel-preview-unit text-muted" id="previewUnit">
-                        par <?= e($v['unit']) ?>
+                        <?= __('par ') ?><?= e($v['unit']) ?>
                     </div>
                 </div>
             </div>

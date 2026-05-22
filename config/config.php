@@ -1,59 +1,55 @@
 <?php
-// ============================================================
-// FuelMind AI - Configuration générale
-// Fichier : config/config.php
-// ============================================================
+// Ce fichier contient tous les réglages généraux de l'application :
+// le nom, la base de données, la session, la sécurité, l'IA et les
+// fonctions utiles utilisées partout dans le code.
 
-// --- Informations application ---
 define('APP_NAME',    'FuelMind AI');
 define('APP_VERSION', '1.0.0');
 define('APP_URL', 'http://localhost/projet');
-define('APP_ROOT',    dirname(__DIR__)); // Chemin absolu racine du projet
+define('APP_ROOT',    dirname(__DIR__));
 
-// --- Session ---
 define('SESSION_NAME',    'fuelmind_session');
-define('SESSION_TIMEOUT', 3600); // 1 heure en secondes
+define('SESSION_TIMEOUT', 3600);
 
-// --- Sécurité ---
-define('BCRYPT_COST', 12); // Coût de hashage bcrypt
+define('BCRYPT_COST', 12);
 
-// --- Pagination ---
 define('ITEMS_PER_PAGE', 15);
 
-// --- Stock ---
-define('STOCK_LOW_THRESHOLD', 500); // Seuil alerte stock bas (litres)
+define('STOCK_LOW_THRESHOLD', 500);
 
-// --- IA (Groq API) ---
-define('AI_API_KEY',   'YOUR_GROQ_API_KEY');
+define('AI_API_KEY',   getenv('GROQ_API_KEY') ?: die('Clé API Groq manquante. Définissez GROQ_API_KEY dans .htaccess ou les variables d\'environnement.'));
 define('AI_API_URL',   'https://api.groq.com/openai/v1/chat/completions');
 define('AI_MODEL',     'llama-3.3-70b-versatile');
 define('AI_MAX_TOKENS', 2048);
 define('AI_TEMPERATURE', 0.7);
 define('AI_RETRY_MAX', 2);
 define('AI_TIMEOUT', 25);
-define('AI_CACHE_TTL', 300); // 5 min de cache pour les réponses fréquentes
+define('AI_CACHE_TTL', 300);
 
-// --- Upload ---
 define('UPLOAD_DIR',      APP_ROOT . '/assets/uploads/');
-define('UPLOAD_MAX_SIZE', 2 * 1024 * 1024); // 2 Mo
+define('UPLOAD_MAX_SIZE', 2 * 1024 * 1024);
 
-// --- Fuseau horaire ---
-date_default_timezone_set('Africa/Casablanca'); // Adapter selon votre pays
+date_default_timezone_set('Africa/Casablanca');
 
-// --- Démarrage session sécurisée ---
 if (session_status() === PHP_SESSION_NONE) {
     session_name(SESSION_NAME);
     session_set_cookie_params([
         'lifetime' => SESSION_TIMEOUT,
         'path'     => '/',
-        'secure'   => false,        // Mettre true en production HTTPS
-        'httponly' => true,         // Inaccessible en JavaScript
+        'secure'   => false,
+        'httponly' => true,
         'samesite' => 'Strict'
     ]);
     session_start();
+
+    if (!empty($_SESSION['_last_activity']) && (time() - $_SESSION['_last_activity']) > SESSION_TIMEOUT) {
+        $_SESSION = [];
+        session_destroy();
+        redirect('index.php?page=login');
+    }
+    $_SESSION['_last_activity'] = time();
 }
 
-// --- Autoload simple des classes ---
 spl_autoload_register(function (string $class): void {
     $paths = [
         APP_ROOT . '/models/',
@@ -70,67 +66,52 @@ spl_autoload_register(function (string $class): void {
     }
 });
 
-// --- Chargement connexion DB ---
 require_once APP_ROOT . '/config/database.php';
 
-// --- Helpers globaux ---
-
-/**
- * Nettoie une valeur pour affichage sécurisé (anti-XSS)
- */
 function e(mixed $value): string {
     return htmlspecialchars((string)$value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
 }
 
-/**
- * Redirige vers une URL
- */
 function redirect(string $url): void {
     header('Location: ' . APP_URL . '/' . ltrim($url, '/'));
     exit;
 }
 
-/**
- * Vérifie si l'utilisateur est connecté
- */
 function isLoggedIn(): bool {
     return isset($_SESSION['user_id']) && !empty($_SESSION['user_id']);
 }
 
-/**
- * Vérifie le rôle de l'utilisateur connecté
- */
 function hasRole(string $role): bool {
-    return isset($_SESSION['user_role']) && $_SESSION['user_role'] === $role;
+    $hierarchy = ['admin' => 1, 'manager' => 2, 'employee' => 3, 'cashier' => 3];
+    $userRole  = $_SESSION['user_role'] ?? 'employee';
+    return ($hierarchy[$userRole] ?? 3) <= ($hierarchy[$role] ?? 3);
 }
 
-/**
- * Protège une page : redirige si non connecté
- */
 function requireAuth(): void {
     if (!isLoggedIn()) {
         redirect('index.php?page=login');
     }
 }
 
-/**
- * Formate un montant en devise
- */
+function requireRole(string $role): void {
+    requireAuth();
+    if (!hasRole($role)) {
+        $_SESSION['flash'] = [
+            'type'    => 'danger',
+            'message' => 'Accès refusé. Droits insuffisants.',
+        ];
+        redirect('index.php?page=dashboard');
+    }
+}
+
 function formatMoney(float $amount, string $currency = 'Ar'): string {
     return number_format($amount, 2, ',', ' ') . ' ' . $currency;
 }
 
-/**
- * Formate un volume en litres
- */
 function formatVolume(float $liters): string {
     return number_format($liters, 2, ',', ' ') . ' L';
 }
 
-/**
- * Génère une référence de vente unique
- * Format : VNT-YYYYMMDD-XXXX
- */
 function generateSaleRef(): string {
     $pdo  = Database::getInstance();
     $date = date('Ymd');
@@ -142,9 +123,38 @@ function generateSaleRef(): string {
     return sprintf('VNT-%s-%04d', $date, $count);
 }
 
-/**
- * Enregistre une action dans les logs
- */
+function validateDate(string $date, string $format = 'Y-m-d'): bool {
+    $d = \DateTime::createFromFormat($format, $date);
+    return $d && $d->format($format) === $date;
+}
+
+function handleAvatarUpload(): ?string {
+    if (!empty($_FILES['avatar_upload']) && $_FILES['avatar_upload']['error'] === UPLOAD_ERR_OK) {
+        $file = $_FILES['avatar_upload'];
+        $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+        $allowed = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+        if (!in_array($ext, $allowed)) return null;
+        if ($file['size'] > UPLOAD_MAX_SIZE) return null;
+        $finfo = finfo_open(FILEINFO_MIME_TYPE);
+        $mime = finfo_file($finfo, $file['tmp_name']);
+        finfo_close($finfo);
+        $allowedMime = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+        if (!in_array($mime, $allowedMime, true)) return null;
+        $avatarDir = APP_ROOT . '/assets/uploads/avatars/';
+        if (!is_dir($avatarDir)) mkdir($avatarDir, 0775, true);
+        $filename = 'avatar_' . bin2hex(random_bytes(8)) . '.' . $ext;
+        move_uploaded_file($file['tmp_name'], $avatarDir . $filename);
+        return 'assets/uploads/avatars/' . $filename;
+    }
+    if (!empty($_POST['avatar_preset'])) {
+        $preset = $_POST['avatar_preset'];
+        $allowedPresets = [];
+        for ($i = 1; $i <= 8; $i++) $allowedPresets[] = 'assets/images/avatars/avatar-' . $i . '.svg';
+        if (in_array($preset, $allowedPresets)) return $preset;
+    }
+    return null;
+}
+
 function logAction(string $action, string $module, string $description = '', $before = null, $after = null): void {
     try {
         $pdo  = Database::getInstance();
@@ -165,4 +175,20 @@ function logAction(string $action, string $module, string $description = '', $be
     } catch (PDOException $e) {
         error_log('[FuelMind] Log error: ' . $e->getMessage());
     }
+}
+
+function __(string $key, array $params = []): string {
+    static $strings = null;
+    if ($strings === null) {
+        $locale = $_SESSION['lang'] ?? 'fr';
+        $file = APP_ROOT . "/lang/{$locale}.php";
+        $strings = file_exists($file) ? require $file : [];
+    }
+    $str = $strings[$key] ?? $key;
+    if (!empty($params)) {
+        foreach ($params as $k => $v) {
+            $str = str_replace(":{$k}", $v, $str);
+        }
+    }
+    return $str;
 }

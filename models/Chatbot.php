@@ -1,4 +1,8 @@
 <?php
+// Interface entre l'assistant IA et la base de données :
+// historique des conversations, statistiques (ventes, stock,
+// pompes, clients), détection d'anomalies et résumé rapide.
+
 class Chatbot {
     private PDO $pdo;
 
@@ -65,13 +69,9 @@ class Chatbot {
         return $this->pdo->query("SELECT fp.name, SUM(s.volume_liters) as total_volume, SUM(s.total_amount) as total_revenue FROM sales s JOIN fuel_products fp ON fp.id = s.fuel_product_id WHERE s.status='completed' AND s.sold_at >= DATE_SUB(NOW(), INTERVAL 30 DAY) GROUP BY fp.id, fp.name ORDER BY total_revenue DESC LIMIT 5")->fetchAll();
     }
 
-    /**
-     * Détecte les anomalies simples
-     */
     public function getAnomalies(): array {
         $anomalies = [];
         try {
-            // Stock critique
             $low = $this->pdo->query("SELECT fp.name, sl.current_stock, sl.min_threshold FROM stock_levels sl JOIN fuel_products fp ON fp.id = sl.fuel_product_id WHERE sl.current_stock <= sl.min_threshold")->fetchAll();
             foreach ($low as $r) {
                 $anomalies[] = "🔴 Stock critique : {$r['name']} — " . number_format((float)$r['current_stock'], 1, ',', ' ') . " L (seuil : " . number_format((float)$r['min_threshold'], 1, ',', ' ') . " L)";
@@ -79,7 +79,6 @@ class Chatbot {
         } catch (\Exception $e) {}
 
         try {
-            // Aucune vente aujourd'hui
             $today = (int)$this->pdo->query("SELECT COUNT(*) FROM sales WHERE DATE(sold_at) = CURDATE()")->fetchColumn();
             if ($today === 0) {
                 $anomalies[] = "⚠️ Aucune vente enregistrée aujourd'hui.";
@@ -87,7 +86,6 @@ class Chatbot {
         } catch (\Exception $e) {}
 
         try {
-            // Caisses ouvertes depuis +24h
             $openLong = $this->pdo->query("SELECT COUNT(*) FROM cash_registers WHERE status='open' AND opened_at < DATE_SUB(NOW(), INTERVAL 24 HOUR)")->fetchColumn();
             if ((int)$openLong > 0) {
                 $anomalies[] = "⏰ Caisses ouvertes depuis +24h — pensez à clôturer.";
@@ -95,7 +93,6 @@ class Chatbot {
         } catch (\Exception $e) {}
 
         try {
-            // Pompes en maintenance
             $maintenance = (int)$this->pdo->query("SELECT COUNT(*) FROM pumps WHERE status='maintenance'")->fetchColumn();
             if ($maintenance > 0) {
                 $anomalies[] = "🔧 {$maintenance} pompe(s) en maintenance.";
@@ -105,9 +102,6 @@ class Chatbot {
         return $anomalies;
     }
 
-    /**
-     * Retourne un résumé rapide des stats du jour
-     */
     public function getQuickStats(): array {
         $stats = [];
         try {

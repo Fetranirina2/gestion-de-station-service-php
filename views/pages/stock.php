@@ -12,10 +12,10 @@
 <div class="page-header">
     <div>
         <h1 class="page-title"><i class="fa-solid fa-warehouse"></i> Stock</h1>
-        <p class="page-subtitle">Niveaux et mouvements de carburant</p>
+        <p class="page-subtitle"><?= __('Niveaux et mouvements de carburant') ?></p>
     </div>
     <button class="btn btn-primary" onclick="openModal('modal-add-movement')">
-        <i class="fa-solid fa-plus"></i> Ajouter un mouvement
+        <i class="fa-solid fa-plus"></i> <?= __('Ajouter un mouvement') ?>
     </button>
 </div>
 
@@ -23,7 +23,7 @@
 <?php if (!empty($lowAlerts)): ?>
 <div class="alert alert-warning" style="margin-bottom:20px;">
     <i class="fa-solid fa-triangle-exclamation"></i>
-    <strong><?= count($lowAlerts) ?> carburant(s) en stock bas :</strong>
+    <strong><?= sprintf(__('%d carburant(s) en stock bas :'), count($lowAlerts)) ?></strong>
     <?= implode(', ', array_map(fn($a) => e($a['fuel_name']), $lowAlerts)) ?>
 </div>
 <?php endif; ?>
@@ -57,33 +57,33 @@
             <input type="hidden" name="page" value="stock">
             <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;">
                 <div style="min-width:150px;">
-                    <label class="form-label">Carburant</label>
+                    <label class="form-label"><?= __('Carburant') ?></label>
                     <select name="fuel_product_id" class="form-control">
-                        <option value="">Tous</option>
+                        <option value=""><?= __('Tous') ?></option>
                         <?php foreach ($fuels as $f): ?>
                         <option value="<?= $f['id'] ?>" <?= $filters['fuel_product_id']==$f['id']?'selected':'' ?>><?= e($f['name']) ?></option>
                         <?php endforeach; ?>
                     </select>
                 </div>
                 <div style="min-width:130px;">
-                    <label class="form-label">Type</label>
+                    <label class="form-label"><?= __('Type') ?></label>
                     <select name="type" class="form-control">
-                        <option value="">Tous</option>
-                        <option value="in"         <?= $filters['type']==='in'?'selected':''?>>Entrée</option>
-                        <option value="out"        <?= $filters['type']==='out'?'selected':''?>>Sortie</option>
-                        <option value="adjustment" <?= $filters['type']==='adjustment'?'selected':''?>>Ajustement</option>
+                        <option value=""><?= __('Tous') ?></option>
+                        <option value="in"         <?= $filters['type']==='in'?'selected':''?>><?= __('Entrée') ?></option>
+                        <option value="out"        <?= $filters['type']==='out'?'selected':''?>><?= __('Sortie') ?></option>
+                        <option value="adjustment" <?= $filters['type']==='adjustment'?'selected':''?>><?= __('Ajustement') ?></option>
                     </select>
                 </div>
                 <div style="min-width:130px;">
-                    <label class="form-label">Date début</label>
+                    <label class="form-label"><?= __('Date début') ?></label>
                     <input type="date" name="date_from" class="form-control" value="<?= e($filters['date_from']) ?>">
                 </div>
                 <div style="min-width:130px;">
-                    <label class="form-label">Date fin</label>
+                    <label class="form-label"><?= __('Date fin') ?></label>
                     <input type="date" name="date_to" class="form-control" value="<?= e($filters['date_to']) ?>">
                 </div>
                 <div style="display:flex;gap:8px;">
-                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-magnifying-glass"></i> Filtrer</button>
+                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-magnifying-glass"></i> <?= __('Filtrer') ?></button>
                     <a href="index.php?page=stock" class="btn btn-outline"><i class="fa-solid fa-rotate-left"></i></a>
                 </div>
             </div>
@@ -94,17 +94,17 @@
 <!-- Tableau mouvements -->
 <div class="card">
     <div class="card-header">
-        <h3 class="card-title">Mouvements de stock</h3>
-        <span class="badge badge-primary"><?= number_format($totalMov) ?> mouvement(s)</span>
+        <h3 class="card-title"><?= __('Mouvements de stock') ?></h3>
+        <span class="badge badge-primary"><?= sprintf(__('%d mouvement(s)'), $totalMov) ?></span>
     </div>
     <div class="table-responsive">
         <table class="table">
             <thead>
-                <tr><th>Date</th><th>Carburant</th><th>Type</th><th>Quantité</th><th class="col-hide-mobile">Référence</th><th class="col-hide-mobile">Notes</th><th class="col-hide-mobile">Utilisateur</th></tr>
+                <tr><th><?= __('Date') ?></th><th><?= __('Carburant') ?></th><th><?= __('Type') ?></th><th><?= __('Quantité') ?></th><th class="col-hide-mobile"><?= __('Référence') ?></th><th class="col-hide-mobile"><?= __('Notes') ?></th><th class="col-hide-mobile"><?= __('Utilisateur') ?></th></tr>
             </thead>
             <tbody>
             <?php if (empty($movements)): ?>
-                <tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text-muted);">Aucun mouvement trouvé</td></tr>
+                <tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text-muted);"><?= __('Aucun mouvement trouvé') ?></td></tr>
             <?php else: ?>
             <?php foreach ($movements as $m): ?>
             <tr>
@@ -112,11 +112,11 @@
                 <td><?= e($m['fuel_name']) ?></td>
                 <td>
                     <?php if ($m['type']==='in'): ?>
-                        <span class="badge badge-success"><i class="fa-solid fa-arrow-down"></i> Entrée</span>
+                        <span class="badge badge-success"><i class="fa-solid fa-arrow-down"></i> <?= __('Entrée') ?></span>
                     <?php elseif ($m['type']==='out'): ?>
-                        <span class="badge badge-danger"><i class="fa-solid fa-arrow-up"></i> Sortie</span>
+                        <span class="badge badge-danger"><i class="fa-solid fa-arrow-up"></i> <?= __('Sortie') ?></span>
                     <?php else: ?>
-                        <span class="badge badge-warning"><i class="fa-solid fa-sliders"></i> Ajustement</span>
+                        <span class="badge badge-warning"><i class="fa-solid fa-sliders"></i> <?= __('Ajustement') ?></span>
                     <?php endif; ?>
                 </td>
                 <td><strong><?= formatVolume($m['quantity_liters']) ?></strong></td>
@@ -143,45 +143,45 @@
 <div class="modal-overlay" id="modal-add-movement" style="display:none;">
     <div class="modal" style="max-width:480px;">
         <div class="modal-header">
-            <h3><i class="fa-solid fa-plus"></i> Nouveau mouvement de stock</h3>
+            <h3><i class="fa-solid fa-plus"></i> <?= __('Nouveau mouvement de stock') ?></h3>
             <button class="modal-close" onclick="closeModal('modal-add-movement')"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <form method="POST" action="index.php?page=stock&action=add_movement">
             <input type="hidden" name="csrf_token" value="<?= e($_SESSION['csrf_token'] ?? '') ?>">
             <div class="modal-body" style="display:flex;flex-direction:column;gap:16px;">
                 <div class="form-group">
-                    <label class="form-label">Carburant *</label>
+                    <label class="form-label"><?= __('Carburant *') ?></label>
                     <select name="fuel_product_id" class="form-control" required>
-                        <option value="">— Choisir —</option>
+                        <option value=""><?= __('— Choisir —') ?></option>
                         <?php foreach ($fuels as $f): ?>
                         <option value="<?= $f['id'] ?>"><?= e($f['name']) ?></option>
                         <?php endforeach; ?>
                     </select>
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Type *</label>
+                    <label class="form-label"><?= __('Type *') ?></label>
                     <select name="type" class="form-control" required>
-                        <option value="in">Entrée (approvisionnement)</option>
-                        <option value="out">Sortie (perte/correction)</option>
-                        <option value="adjustment">Ajustement</option>
+                        <option value="in"><?= __('Entrée (approvisionnement)') ?></option>
+                        <option value="out"><?= __('Sortie (perte/correction)') ?></option>
+                        <option value="adjustment"><?= __('Ajustement') ?></option>
                     </select>
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Quantité (L) *</label>
+                    <label class="form-label"><?= __('Quantité (L) *') ?></label>
                     <input type="number" name="quantity" class="form-control" step="0.01" min="0.01" required>
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Référence</label>
-                    <input type="text" name="reference" class="form-control" placeholder="N° bon de livraison…">
+                    <label class="form-label"><?= __('Référence') ?></label>
+                    <input type="text" name="reference" class="form-control" placeholder="<?= e(__('N° bon de livraison…')) ?>">
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Notes</label>
+                    <label class="form-label"><?= __('Notes') ?></label>
                     <textarea name="notes" class="form-control" rows="2"></textarea>
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-outline" onclick="closeModal('modal-add-movement')">Annuler</button>
-                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Enregistrer</button>
+                <button type="button" class="btn btn-outline" onclick="closeModal('modal-add-movement')"><?= __('Annuler') ?></button>
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> <?= __('Enregistrer') ?></button>
             </div>
         </form>
     </div>

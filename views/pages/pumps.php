@@ -20,20 +20,17 @@ $statusLabels = [
 <?php endif; ?>
 
 <?php
-// ──────────────────────────────────────────────────────────────────
-// VUE : LISTE
-// ──────────────────────────────────────────────────────────────────
 if ($action === 'list'):
 ?>
 
 <div class="page-header">
     <div class="page-header-left">
-        <h1 class="page-title"><i class="fa-solid fa-charging-station"></i> Pompes</h1>
-        <p class="page-subtitle">Gestion des pompes et états de service</p>
+        <h1 class="page-title"><i class="fa-solid fa-charging-station"></i> <?= __('Pompes') ?></h1>
+        <p class="page-subtitle"><?= __('Gestion des pompes et états de service') ?></p>
     </div>
     <div class="page-header-right">
         <a href="index.php?page=pumps&action=create" class="btn btn-primary">
-            <i class="fa-solid fa-plus"></i> Nouvelle pompe
+            <i class="fa-solid fa-plus"></i> <?= __('Nouvelle pompe') ?>
         </a>
     </div>
 </div>
@@ -44,28 +41,28 @@ if ($action === 'list'):
         <i class="fa-solid fa-circle-check"></i>
         <div>
             <span class="stat-mini-value"><?= $stats['active'] ?></span>
-            <span class="stat-mini-label">Actives</span>
+            <span class="stat-mini-label"><?= __('Actives') ?></span>
         </div>
     </div>
     <div class="stat-mini stat-mini-warning">
         <i class="fa-solid fa-wrench"></i>
         <div>
             <span class="stat-mini-value"><?= $stats['maintenance'] ?></span>
-            <span class="stat-mini-label">Maintenance</span>
+            <span class="stat-mini-label"><?= __('Maintenance') ?></span>
         </div>
     </div>
     <div class="stat-mini stat-mini-danger">
         <i class="fa-solid fa-circle-xmark"></i>
         <div>
             <span class="stat-mini-value"><?= $stats['inactive'] ?></span>
-            <span class="stat-mini-label">Inactives</span>
+            <span class="stat-mini-label"><?= __('Inactives') ?></span>
         </div>
     </div>
     <div class="stat-mini stat-mini-primary">
         <i class="fa-solid fa-charging-station"></i>
         <div>
             <span class="stat-mini-value"><?= array_sum($stats) ?></span>
-            <span class="stat-mini-label">Total</span>
+            <span class="stat-mini-label"><?= __('Total') ?></span>
         </div>
     </div>
 </div>
@@ -76,8 +73,8 @@ if ($action === 'list'):
     <div class="card-body">
         <div class="empty-state">
             <i class="fa-solid fa-charging-station empty-icon"></i>
-            <p>Aucune pompe configurée.</p>
-            <a href="index.php?page=pumps&action=create" class="btn btn-primary btn-sm">Créer la première pompe</a>
+            <p><?= __('Aucune pompe configurée.') ?></p>
+            <a href="index.php?page=pumps&action=create" class="btn btn-primary btn-sm"><?= __('Créer la première pompe') ?></a>
         </div>
     </div>
 </div>
@@ -117,24 +114,24 @@ if ($action === 'list'):
 
             <!-- Changement de statut rapide -->
             <div class="pump-status-actions">
-                <label class="pump-status-label">Statut :</label>
+                <label class="pump-status-label"><?= __('Statut :') ?></label>
                 <div class="pump-status-btns">
                     <button
                         class="btn-status <?= $pump['status'] === 'active' ? 'active' : '' ?>"
                         onclick="setStatus(<?= (int)$pump['id'] ?>, 'active')"
-                        title="Mettre en service">
+                        title="<?= e(__('Mettre en service')) ?>">
                         <i class="fa-solid fa-circle-check"></i>
                     </button>
                     <button
                         class="btn-status btn-status-warning <?= $pump['status'] === 'maintenance' ? 'active' : '' ?>"
                         onclick="setStatus(<?= (int)$pump['id'] ?>, 'maintenance')"
-                        title="Maintenance">
+                        title="<?= e(__('Maintenance')) ?>">
                         <i class="fa-solid fa-wrench"></i>
                     </button>
                     <button
                         class="btn-status btn-status-danger <?= $pump['status'] === 'inactive' ? 'active' : '' ?>"
                         onclick="setStatus(<?= (int)$pump['id'] ?>, 'inactive')"
-                        title="Désactiver">
+                        title="<?= e(__('Désactiver')) ?>">
                         <i class="fa-solid fa-circle-xmark"></i>
                     </button>
                 </div>
@@ -143,13 +140,16 @@ if ($action === 'list'):
             <!-- Actions -->
             <div class="pump-actions">
                 <a href="index.php?page=pumps&action=edit&id=<?= (int)$pump['id'] ?>" class="btn btn-sm btn-secondary">
-                    <i class="fa-solid fa-pen-to-square"></i> Modifier
+                    <i class="fa-solid fa-pen-to-square"></i> <?= __('Modifier') ?>
                 </a>
-                <a href="index.php?page=pumps&action=delete&id=<?= (int)$pump['id'] ?>"
-                   class="btn btn-sm btn-danger-outline"
-                   onclick="return confirm('Supprimer la pompe #<?= (int)$pump['number'] ?> ?')">
-                    <i class="fa-solid fa-trash"></i>
-                </a>
+                <form method="POST" action="index.php?page=pumps&action=delete" style="display:inline">
+                    <input type="hidden" name="csrf_token" value="<?= e($_SESSION['csrf_token']??'') ?>">
+                    <input type="hidden" name="id" value="<?= (int)$pump['id'] ?>">
+                    <button type="submit" class="btn btn-sm btn-danger-outline"
+                       onclick="return confirm('<?= e(__('Supprimer la pompe #')) ?><?= (int)$pump['number'] ?><?= e(__(' ?')) ?>')">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </form>
             </div>
         </div>
     </div>
@@ -164,25 +164,23 @@ async function setStatus(id, status) {
     const fd = new FormData();
     fd.append('id', id);
     fd.append('status', status);
+    fd.append('csrf_token', '<?= e($_SESSION['csrf_token']??'') ?>');
 
     try {
-        const res  = await fetch('index.php?page=pumps&action=set_status', { method: 'POST', body: fd });
+        const res  = await fetch('index.php?page=pumps&action=toggle_status', { method: 'POST', body: fd });
         const data = await res.json();
         if (data.success) {
             window.location.reload();
         } else {
-            alert(data.message || 'Erreur lors du changement de statut.');
+            alert(data.message || '<?= e(__('Erreur lors du changement de statut.')) ?>');
         }
     } catch(e) {
-        alert('Erreur réseau.');
+        alert('<?= e(__('Erreur réseau.')) ?>');
     }
 }
 </script>
 
 <?php
-// ──────────────────────────────────────────────────────────────────
-// VUE : FORMULAIRE CREATE / EDIT
-// ──────────────────────────────────────────────────────────────────
 elseif ($action === 'create' || $action === 'edit'):
     $isEdit     = ($action === 'edit');
     $formAction = 'index.php?page=pumps&action=' . $action . ($isEdit ? '&id=' . (int)$pump['id'] : '');
@@ -206,15 +204,15 @@ elseif ($action === 'create' || $action === 'edit'):
     <div class="page-header-left">
         <h1 class="page-title">
             <i class="fa-solid fa-<?= $isEdit ? 'pen-to-square' : 'plus-circle' ?>"></i>
-            <?= $isEdit ? 'Modifier la pompe' : 'Nouvelle pompe' ?>
+            <?= $isEdit ? __('Modifier la pompe') : __('Nouvelle pompe') ?>
         </h1>
         <p class="page-subtitle">
-            <?= $isEdit ? 'Modification de « ' . e($pump['label']) . ' »' : 'Ajouter une pompe à la station' ?>
+            <?= $isEdit ? __('Modification de « ') . e($pump['label']) . __(' »') : __('Ajouter une pompe à la station') ?>
         </p>
     </div>
     <div class="page-header-right">
         <a href="index.php?page=pumps&action=list" class="btn btn-secondary">
-            <i class="fa-solid fa-arrow-left"></i> Retour
+            <i class="fa-solid fa-arrow-left"></i> <?= __('Retour') ?>
         </a>
     </div>
 </div>
@@ -229,7 +227,7 @@ elseif ($action === 'create' || $action === 'edit'):
 
             <div class="form-row">
                 <div class="form-group form-col-sm">
-                    <label class="form-label" for="number">Numéro <span class="required">*</span></label>
+                    <label class="form-label" for="number"><?= __('Numéro') ?> <span class="required">*</span></label>
                     <input type="number" id="number" name="number" min="1"
                         class="form-control <?= isset($errors['number']) ? 'is-invalid' : '' ?>"
                         value="<?= e($v['number']) ?>" placeholder="1" required>
@@ -239,7 +237,7 @@ elseif ($action === 'create' || $action === 'edit'):
                 </div>
 
                 <div class="form-group form-col-lg">
-                    <label class="form-label" for="label">Libellé <span class="required">*</span></label>
+                    <label class="form-label" for="label"><?= __('Libellé') ?> <span class="required">*</span></label>
                     <input type="text" id="label" name="label"
                         class="form-control <?= isset($errors['label']) ? 'is-invalid' : '' ?>"
                         value="<?= e($v['label']) ?>" placeholder="Ex : Pompe 1 — SP95" required>
@@ -251,10 +249,10 @@ elseif ($action === 'create' || $action === 'edit'):
 
             <div class="form-row">
                 <div class="form-group form-col-2">
-                    <label class="form-label" for="fuel_product_id">Carburant associé <span class="required">*</span></label>
+                    <label class="form-label" for="fuel_product_id"><?= __('Carburant associé') ?> <span class="required">*</span></label>
                     <select id="fuel_product_id" name="fuel_product_id"
                         class="form-control <?= isset($errors['fuel_product_id']) ? 'is-invalid' : '' ?>" required>
-                        <option value="">— Sélectionner —</option>
+                        <option value=""><?= __('— Sélectionner —') ?></option>
                         <?php foreach ($fuels as $f): ?>
                             <option value="<?= (int)$f['id'] ?>"
                                 <?= (int)$v['fuel_product_id'] === (int)$f['id'] ? 'selected' : '' ?>>
@@ -268,7 +266,7 @@ elseif ($action === 'create' || $action === 'edit'):
                 </div>
 
                 <div class="form-group form-col-2">
-                    <label class="form-label" for="status">Statut</label>
+                    <label class="form-label" for="status"><?= __('Statut') ?></label>
                     <select id="status" name="status" class="form-control">
                         <?php foreach ($statusOptions as $val => $lbl): ?>
                             <option value="<?= $val ?>" <?= $v['status'] === $val ? 'selected' : '' ?>><?= $lbl ?></option>
@@ -278,18 +276,18 @@ elseif ($action === 'create' || $action === 'edit'):
             </div>
 
             <div class="form-group">
-                <label class="form-label" for="notes">Notes (optionnel)</label>
+                <label class="form-label" for="notes"><?= __('Notes (optionnel)') ?></label>
                 <textarea id="notes" name="notes" class="form-control" rows="3"
-                    placeholder="Observations, historique de maintenance…"><?= e($v['notes']) ?></textarea>
+                    placeholder="<?= e(__('Observations, historique de maintenance…')) ?>"><?= e($v['notes']) ?></textarea>
             </div>
 
             <div class="form-actions">
                 <a href="index.php?page=pumps&action=list" class="btn btn-secondary">
-                    <i class="fa-solid fa-xmark"></i> Annuler
+                    <i class="fa-solid fa-xmark"></i> <?= __('Annuler') ?>
                 </a>
                 <button type="submit" class="btn btn-primary">
                     <i class="fa-solid fa-floppy-disk"></i>
-                    <?= $isEdit ? 'Enregistrer les modifications' : 'Créer la pompe' ?>
+                    <?= $isEdit ? __('Enregistrer les modifications') : __('Créer la pompe') ?>
                 </button>
             </div>
         </form>

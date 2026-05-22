@@ -1,4 +1,8 @@
 <?php
+// Interface d'administration : gestion des utilisateurs (création,
+// modification, suppression), consultation du journal d'activité.
+// L'accès nécessite une vérification du mot de passe admin.
+
 class AdminController {
     private PDO $pdo;
 
@@ -10,6 +14,61 @@ class AdminController {
 
     public function index(): void {
         $action = $_GET['action'] ?? 'users';
+
+        $protectedActions = ['users', 'user_create', 'user_edit', 'user_delete'];
+        if (in_array($action, $protectedActions)) {
+            if (isset($_GET['cancel'])) {
+                unset($_SESSION['admin_users_verified']);
+                redirect('index.php?page=dashboard');
+            }
+
+            if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'verify_admin_users') {
+                $error = '';
+                if (!isset($_POST['csrf_token']) || $_POST['csrf_token'] !== $_SESSION['csrf_token']) {
+                    $error = 'Requête invalide.';
+                } else {
+                    $adminPassword = trim($_POST['admin_password'] ?? '');
+                    if (empty($adminPassword)) {
+                        $error = 'Veuillez saisir le mot de passe administrateur.';
+                    } else {
+                        $userModel = new User();
+                        $admin = $userModel->findByEmail('admin@fuelmind.local');
+                        if (!$admin || !$userModel->verifyPassword($adminPassword, $admin['password'])) {
+                            $error = 'Mot de passe administrateur incorrect.';
+                            logAction('admin_verification_failed', 'admin', "Échec vérification admin pour page utilisateurs");
+                        } else {
+                            $_SESSION['admin_users_verified'] = true;
+                            $_SESSION['admin_register_verified'] = true;
+                            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+                            redirect('index.php?page=admin&action=users');
+                        }
+                    }
+                }
+                $pageTitle = 'Vérification administrateur';
+                require_once APP_ROOT . '/views/layout/header.php';
+                require_once APP_ROOT . '/views/layout/sidebar.php';
+                echo '<div class="main-content">';
+                require_once APP_ROOT . '/views/layout/navbar.php';
+                require_once APP_ROOT . '/views/pages/admin_verify.php';
+                require_once APP_ROOT . '/views/layout/footer.php';
+                echo '</div>';
+                return;
+            }
+
+            if (empty($_SESSION['admin_users_verified'])) {
+                $error = '';
+                $pageTitle = 'Vérification administrateur';
+                require_once APP_ROOT . '/views/layout/header.php';
+                require_once APP_ROOT . '/views/layout/sidebar.php';
+                echo '<div class="main-content">';
+                require_once APP_ROOT . '/views/layout/navbar.php';
+                require_once APP_ROOT . '/views/pages/admin_verify.php';
+                require_once APP_ROOT . '/views/layout/footer.php';
+                echo '</div>';
+                return;
+            }
+        }
+
         switch ($action) {
             case 'users': $this->usersList(); break;
             case 'user_create': $this->userForm(); break;
@@ -50,6 +109,7 @@ class AdminController {
             if (!empty($_POST['password']) && strlen($_POST['password']) < 6) $errors['password'] = '6 caractères minimum.';
 
             if (empty($errors)) {
+                $avatar = handleAvatarUpload();
                 if ($isEdit) {
                     $stmt = $this->pdo->prepare("UPDATE users SET name=?, email=?, phone=?, role_id=?, is_active=? WHERE id=?");
                     $stmt->execute([$data['name'], $data['email'], $data['phone'], $data['role_id'], $data['is_active'], $id]);
@@ -57,11 +117,14 @@ class AdminController {
                         $hash = password_hash($_POST['password'], PASSWORD_BCRYPT, ['cost' => BCRYPT_COST]);
                         $this->pdo->prepare("UPDATE users SET password=? WHERE id=?")->execute([$hash, $id]);
                     }
+                    if ($avatar !== null) {
+                        $this->pdo->prepare("UPDATE users SET avatar=? WHERE id=?")->execute([$avatar, $id]);
+                    }
                     $_SESSION['flash'] = ['type'=>'success','message'=>'Utilisateur mis à jour.'];
                 } else {
                     $hash = password_hash($_POST['password'], PASSWORD_BCRYPT, ['cost' => BCRYPT_COST]);
-                    $stmt = $this->pdo->prepare("INSERT INTO users (name, email, phone, password, role_id, is_active, created_at) VALUES (?,?,?,?,?,1,NOW())");
-                    $stmt->execute([$data['name'], $data['email'], $data['phone'], $hash, $data['role_id']]);
+                    $stmt = $this->pdo->prepare("INSERT INTO users (name, email, phone, password, role_id, is_active, avatar, created_at) VALUES (?,?,?,?,?,1,?,NOW())");
+                    $stmt->execute([$data['name'], $data['email'], $data['phone'], $hash, $data['role_id'], $avatar]);
                     $_SESSION['flash'] = ['type'=>'success','message'=>'Utilisateur créé.'];
                 }
                 logAction('admin_user_'.($isEdit?'update':'create'), 'admin', ($isEdit?"User #{$id}":"Nouvel utilisateur")." mis à jour : {$data['email']}");

@@ -1,6 +1,5 @@
 <?php
-// views/pages/dashboard.php emplacement sod nisy nibata le fichier 
-// Vue du tableau de bord — utilise les variables préparées par DashboardController
+// Vue du tableau de bord — variables préparées par DashboardController
 
 $flash = $_SESSION['flash'] ?? null;
 unset($_SESSION['flash']);
@@ -19,7 +18,7 @@ unset($_SESSION['flash']);
 <div class="page-header">
     <div class="page-header-left">
         <h1 class="page-title"><i class="fa-solid fa-chart-line"></i> Dashboard</h1>
-        <p class="page-subtitle">Vue d'ensemble en temps réel</p>
+        <p class="page-subtitle"><?= __('Vue d\'ensemble en temps réel') ?></p>
     </div>
 </div>
 
@@ -30,10 +29,10 @@ unset($_SESSION['flash']);
             <i class="fa-solid fa-money-bill-wave" style="color:#4880FF"></i>
         </div>
         <div class="stat-body">
-            <div class="stat-label">CA aujourd'hui</div>
+            <div class="stat-label"><?= __('CA aujourd\'hui') ?></div>
             <div class="stat-value"><?= formatMoney($todaySales['revenue'] ?? 0) ?></div>
             <div class="stat-sub <?= ($revenueEvolution ?? 0) >= 0 ? 'text-success' : 'text-danger' ?>">
-                <?= ($revenueEvolution ?? 0) >= 0 ? '▲' : '▼' ?> <?= abs($revenueEvolution ?? 0) ?>% vs hier
+                <?= ($revenueEvolution ?? 0) >= 0 ? '▲' : '▼' ?> <?= abs($revenueEvolution ?? 0) ?>% <?= __('vs hier') ?>
             </div>
         </div>
     </div>
@@ -43,9 +42,9 @@ unset($_SESSION['flash']);
             <i class="fa-solid fa-receipt" style="color:#10B981"></i>
         </div>
         <div class="stat-body">
-            <div class="stat-label">Ventes du mois</div>
+            <div class="stat-label"><?= __('Ventes du mois') ?></div>
             <div class="stat-value"><?= formatMoney($monthSales['revenue'] ?? 0) ?></div>
-            <div class="stat-sub"><?= number_format($monthSales['count'] ?? 0) ?> transactions</div>
+            <div class="stat-sub"><?= number_format($monthSales['count'] ?? 0) ?> <?= __('transactions') ?></div>
         </div>
     </div>
 
@@ -54,9 +53,9 @@ unset($_SESSION['flash']);
             <i class="fa-solid fa-gas-pump" style="color:#f59e0b"></i>
         </div>
         <div class="stat-body">
-            <div class="stat-label">Pompes actives</div>
+            <div class="stat-label"><?= __('Pompes actives') ?></div>
             <div class="stat-value"><?= $pumpsInfo['active'] ?? 0 ?> / <?= $pumpsInfo['total'] ?? 0 ?></div>
-            <div class="stat-sub">en service</div>
+            <div class="stat-sub"><?= __('en service') ?></div>
         </div>
     </div>
 
@@ -65,9 +64,9 @@ unset($_SESSION['flash']);
             <i class="fa-solid fa-triangle-exclamation" style="color:#ef4444"></i>
         </div>
         <div class="stat-body">
-            <div class="stat-label">Stocks bas</div>
+            <div class="stat-label"><?= __('Stocks bas') ?></div>
             <div class="stat-value"><?= $lowStock['count'] ?? 0 ?></div>
-            <div class="stat-sub">carburant(s) sous le seuil</div>
+            <div class="stat-sub"><?= __('carburant(s) sous le seuil') ?></div>
         </div>
     </div>
 </div>
@@ -77,7 +76,7 @@ unset($_SESSION['flash']);
     <!-- Bar chart: CA 7 jours -->
     <div class="card" style="flex:2;min-width:300px">
         <div class="card-header">
-            <h3 class="card-title">Chiffre d'affaires — 7 derniers jours</h3>
+            <h3 class="card-title"><?= __('Chiffre d\'affaires — 7 derniers jours') ?></h3>
         </div>
         <div class="card-body">
             <canvas id="revenueChart" height="120"></canvas>
@@ -87,7 +86,7 @@ unset($_SESSION['flash']);
     <!-- Donut: par carburant -->
     <div class="card" style="flex:1;min-width:250px">
         <div class="card-header">
-            <h3 class="card-title">Ventes par carburant</h3>
+            <h3 class="card-title"><?= __('Ventes par carburant') ?></h3>
         </div>
         <div class="card-body" style="display:flex;align-items:center;justify-content:center">
             <canvas id="fuelDonut" height="180"></canvas>
@@ -100,11 +99,11 @@ unset($_SESSION['flash']);
     <!-- Stocks -->
     <div class="card" style="flex:1;min-width:280px">
         <div class="card-header">
-            <h3 class="card-title">Niveaux de stock</h3>
+            <h3 class="card-title"><?= __('Niveaux de stock') ?></h3>
         </div>
         <div class="card-body">
             <?php if (empty($stocks)): ?>
-                <p class="text-muted">Aucun stock enregistré.</p>
+                <p class="text-muted"><?= __('Aucun stock enregistré.') ?></p>
             <?php else: ?>
                 <?php foreach ($stocks as $s): ?>
                 <?php
@@ -128,23 +127,23 @@ unset($_SESSION['flash']);
     <!-- Recent sales -->
     <div class="card" style="flex:2;min-width:300px">
         <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-            <h3 class="card-title">Dernières ventes</h3>
-            <a href="index.php?page=sales" class="btn btn-sm btn-outline">Voir tout</a>
+            <h3 class="card-title"><?= __('Dernières ventes') ?></h3>
+            <a href="index.php?page=sales" class="btn btn-sm btn-outline"><?= __('Voir tout') ?></a>
         </div>
         <div class="card-body" style="padding:0">
             <?php if (empty($recentSales)): ?>
-                <p class="text-muted" style="padding:1rem">Aucune vente enregistrée.</p>
+                <p class="text-muted" style="padding:1rem"><?= __('Aucune vente enregistrée.') ?></p>
             <?php else: ?>
             <div class="table-responsive">
             <table class="table">
                 <thead>
                     <tr>
-                        <th>Réf.</th>
-                        <th>Carburant</th>
-                        <th>Pompe</th>
-                        <th>Montant</th>
-                        <th>Paiement</th>
-                        <th>Heure</th>
+                        <th><?= __('Réf.') ?></th>
+                        <th><?= __('Carburant') ?></th>
+                        <th><?= __('Pompe') ?></th>
+                        <th><?= __('Montant') ?></th>
+                        <th><?= __('Paiement') ?></th>
+                        <th><?= __('Heure') ?></th>
                     </tr>
                 </thead>
                 <tbody>

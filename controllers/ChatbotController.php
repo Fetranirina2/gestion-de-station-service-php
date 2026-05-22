@@ -1,4 +1,9 @@
 <?php
+// Assistant IA conversationnel. Les utilisateurs peuvent poser des
+// questions sur l'application (comment faire une vente, état des
+// stocks, etc.) et le chatbot répond via l'API Groq ou un fallback
+// local. L'historique des conversations est sauvegardé par session.
+
 require_once APP_ROOT . '/models/Chatbot.php';
 require_once APP_ROOT . '/services/AIService.php';
 require_once APP_ROOT . '/services/GroqProvider.php';
@@ -31,8 +36,6 @@ class ChatbotController {
         $this->render('chatbot', compact('history', 'sessionId', 'pageTitle'));
     }
 
-    // ── AJAX ───────────────────────────────────────────────────
-
     private function ask(): void {
         header('Content-Type: application/json');
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -50,7 +53,6 @@ class ChatbotController {
         $sessionId = $this->getSessionId();
         $pageContext = trim($_POST['page'] ?? '');
 
-        // Sauvegarder le message utilisateur
         $this->chatbot->saveMessage(
             (int)$_SESSION['user_id'],
             $sessionId,
@@ -59,11 +61,9 @@ class ChatbotController {
             $pageContext ? ['page' => $pageContext] : null
         );
 
-        // Obtenir la réponse via AIService (Groq + fallback)
         $result = $this->ai->ask($message, $sessionId, $pageContext);
         $response = $result['content'] ?? "🤖 Je n'ai pas pu générer de réponse.";
 
-        // Sauvegarder la réponse
         $this->chatbot->saveMessage((int)$_SESSION['user_id'], $sessionId, 'assistant', $response);
 
         echo json_encode(['success' => true, 'response' => $response]);
@@ -90,16 +90,12 @@ class ChatbotController {
         exit;
     }
 
-    // ── Session ────────────────────────────────────────────────
-
     private function getSessionId(): string {
         if (empty($_SESSION['chatbot_session'])) {
             $_SESSION['chatbot_session'] = bin2hex(random_bytes(16));
         }
         return $_SESSION['chatbot_session'];
     }
-
-    // ── Suggestions contextuelles ──────────────────────────────
 
     private function getSuggestionsForPage(string $page): array {
         $common = ['📊 Ventes du jour', '📦 État des stocks', '❓ Aide application'];
@@ -120,8 +116,6 @@ class ChatbotController {
         ];
         return $map[$page] ?? $common;
     }
-
-    // ── Render ─────────────────────────────────────────────────
 
     private function render(string $view, array $vars = []): void {
         extract($vars);

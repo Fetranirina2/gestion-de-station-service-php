@@ -9,131 +9,121 @@ try {
 } catch (Exception $e) { $unreadNotifs = 0; }
 ?>
 
-<!-- ========== SIDEBAR ========== -->
 <aside class="sidebar" id="sidebar">
 
-    <!-- Logo -->
     <div class="sidebar-logo">
         <img src="<?= APP_URL ?>/assets/images/logo.png" alt="FuelMind AI">
     </div>
 
-    <!-- Navigation -->
     <nav class="sidebar-nav">
 
-        <!-- Principal -->
-        <div class="nav-section-label">Principal</div>
+        <div class="nav-section-label"><?= __('Principal') ?></div>
 
         <a href="<?= APP_URL ?>/index.php?page=dashboard"
            class="nav-item <?= $currentPage === 'dashboard' ? 'active' : '' ?>">
             <i class="fa fa-chart-pie nav-icon"></i>
-            Dashboard
+            <?= __('Dashboard') ?>
         </a>
 
         <a href="<?= APP_URL ?>/index.php?page=sales"
            class="nav-item <?= $currentPage === 'sales' ? 'active' : '' ?>">
             <i class="fa fa-receipt nav-icon"></i>
-            Ventes
+            <?= __('Ventes') ?>
         </a>
 
         <a href="<?= APP_URL ?>/index.php?page=sales_new"
            class="nav-item <?= $currentPage === 'sales_new' ? 'active' : '' ?>">
             <i class="fa fa-plus-circle nav-icon"></i>
-            Nouvelle Vente
+            <?= __('Nouvelle Vente') ?>
         </a>
 
-        <!-- Gestion -->
-        <div class="nav-section-label">Gestion</div>
+        <div class="nav-section-label"><?= __('Gestion') ?></div>
 
         <a href="<?= APP_URL ?>/index.php?page=stock"
            class="nav-item <?= $currentPage === 'stock' ? 'active' : '' ?>">
             <i class="fa fa-gas-pump nav-icon"></i>
-            Stock Carburant
+            <?= __('Stock Carburant') ?>
         </a>
 
         <a href="<?= APP_URL ?>/index.php?page=fuels"
            class="nav-item <?= $currentPage === 'fuels' ? 'active' : '' ?>">
             <i class="fa fa-droplet nav-icon"></i>
-            Carburants
+            <?= __('Carburants') ?>
         </a>
 
         <a href="<?= APP_URL ?>/index.php?page=pumps"
            class="nav-item <?= $currentPage === 'pumps' ? 'active' : '' ?>">
             <i class="fa fa-plug nav-icon"></i>
-            Pompes
+            <?= __('Pompes') ?>
         </a>
 
-        <!-- Clients & Fournisseurs -->
-        <div class="nav-section-label">Relationnel</div>
+        <div class="nav-section-label"><?= __('Relationnel') ?></div>
 
         <a href="<?= APP_URL ?>/index.php?page=clients"
            class="nav-item <?= $currentPage === 'clients' ? 'active' : '' ?>">
             <i class="fa fa-users nav-icon"></i>
-            Clients
+            <?= __('Clients') ?>
         </a>
 
         <a href="<?= APP_URL ?>/index.php?page=suppliers"
            class="nav-item <?= $currentPage === 'suppliers' ? 'active' : '' ?>">
             <i class="fa fa-truck nav-icon"></i>
-            Fournisseurs
+            <?= __('Fournisseurs') ?>
         </a>
 
-        <!-- Analytique -->
-        <div class="nav-section-label">Analytique</div>
+        <div class="nav-section-label"><?= __('Analytique') ?></div>
 
         <a href="<?= APP_URL ?>/index.php?page=reports"
            class="nav-item <?= $currentPage === 'reports' ? 'active' : '' ?>">
             <i class="fa fa-file-lines nav-icon"></i>
-            Rapports
+            <?= __('Rapports') ?>
         </a>
 
 
         <a href="<?= APP_URL ?>/index.php?page=notifications"
            class="nav-item <?= $currentPage === 'notifications' ? 'active' : '' ?>">
             <i class="fa fa-bell nav-icon"></i>
-            Notifications
+            <?= __('Notifications') ?>
             <?php if (!empty($unreadNotifs) && $unreadNotifs > 0): ?>
             <span class="nav-badge"><?= $unreadNotifs ?></span>
             <?php endif; ?>
         </a>
 
-        <!-- Assistance -->
-        <div class="nav-section-label">Assistance</div>
+        <div class="nav-section-label"><?= __('Assistance') ?></div>
 
         <a href="<?= APP_URL ?>/index.php?page=chatbot"
            class="nav-item <?= $currentPage === 'chatbot' ? 'active' : '' ?>">
             <i class="fa fa-comment-dots nav-icon"></i>
-            Chatbot IA
-            <span class="nav-badge">Nouveau</span>
+            <?= __('Chatbot IA') ?>
+            <span class="nav-badge"><?= __('Nouveau') ?></span>
         </a>
 
-        <!-- Administration -->
-        <div class="nav-section-label">Administration</div>
+        <div class="nav-section-label"><?= __('Administration') ?></div>
 
         <a href="<?= APP_URL ?>/index.php?page=admin&action=users"
            class="nav-item <?= $currentPage === 'admin' && ($_GET['action']??'users') === 'users' ? 'active' : '' ?>">
             <i class="fa fa-user-gear nav-icon"></i>
-            Utilisateurs
+            <?= __('Utilisateurs') ?>
         </a>
 
         <a href="<?= APP_URL ?>/index.php?page=admin&action=logs"
            class="nav-item <?= $currentPage === 'admin' && ($_GET['action']??'') === 'logs' ? 'active' : '' ?>">
             <i class="fa fa-clock-rotate-left nav-icon"></i>
-            Journal
+            <?= __('Journal') ?>
         </a>
 
     </nav>
 
-    <!-- Footer sidebar -->
     <div class="sidebar-footer">
         <a href="<?= APP_URL ?>/index.php?page=profile"
            class="nav-item <?= $currentPage === 'profile' ? 'active' : '' ?>">
             <i class="fa fa-gear nav-icon"></i>
-            Paramètres
+            <?= __('Paramètres') ?>
         </a>
         <a href="<?= APP_URL ?>/index.php?page=logout" class="nav-item"
-           onclick="return confirm('Voulez-vous vous déconnecter ?')">
+           onclick="return confirm('<?= __('Voulez-vous vous déconnecter ?') ?>')">
             <i class="fa fa-right-from-bracket nav-icon"></i>
-            Déconnexion
+            <?= __('Déconnexion') ?>
         </a>
     </div>
 

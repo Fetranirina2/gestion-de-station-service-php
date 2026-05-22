@@ -2,13 +2,13 @@
 <div class="alert alert-<?= e($f['type']) ?> alert-dismissible" id="flash-alert"><i class="fa-solid <?= $f['type']==='success'?'fa-circle-check':'fa-circle-exclamation' ?>"></i> <?= e($f['message']) ?><button onclick="this.parentElement.remove()"><i class="fa-solid fa-xmark"></i></button></div>
 <?php endif; ?>
 <div class="page-header">
-    <div><h1 class="page-title"><i class="fa-solid fa-truck-fast"></i> Livraisons</h1><p class="page-subtitle">Historique des livraisons carburant</p></div>
-    <a href="index.php?page=suppliers" class="btn btn-outline" style="flex-shrink:0;"><i class="fa-solid fa-arrow-left"></i> Fournisseurs</a>
+    <div><h1 class="page-title"><i class="fa-solid fa-truck-fast"></i> <?= __('Livraisons') ?></h1><p class="page-subtitle"><?= __('Historique des livraisons carburant') ?></p></div>
+    <a href="index.php?page=suppliers" class="btn btn-outline" style="flex-shrink:0;"><i class="fa-solid fa-arrow-left"></i> <?= __('Fournisseurs') ?></a>
 </div>
-<div class="card"><div class="card-header"><h3 class="card-title">Toutes les livraisons</h3><span class="badge badge-primary"><?= number_format($total) ?> livraison(s)</span></div>
+<div class="card"><div class="card-header"><h3 class="card-title"><?= __('Toutes les livraisons') ?></h3><span class="badge badge-primary"><?= number_format($total) ?> <?= __('livraison(s)') ?></span></div>
     <div class="table-responsive">
-        <table class="table"><thead><tr><th>Date</th><th>Fournisseur</th><th>Carburant</th><th>Réf.</th><th>Qté</th><th>Coût unit.</th><th>Total</th><th>Facture</th><th>Par</th></tr></thead><tbody>
-        <?php if(empty($deliveries)): ?><tr><td colspan="9" style="text-align:center;padding:40px;color:var(--text-muted);"><i class="fa-solid fa-truck-fast" style="font-size:2rem;display:block;margin-bottom:8px;"></i>Aucune livraison</td></tr>
+        <table class="table"><thead><tr><th><?= __('Date') ?></th><th><?= __('Fournisseur') ?></th><th><?= __('Carburant') ?></th><th><?= __('Réf.') ?></th><th><?= __('Qté') ?></th><th><?= __('Coût unit.') ?></th><th><?= __('Total') ?></th><th><?= __('Facture') ?></th><th><?= __('Par') ?></th></tr></thead><tbody>
+        <?php if(empty($deliveries)): ?><tr><td colspan="9" style="text-align:center;padding:40px;color:var(--text-muted);"><i class="fa-solid fa-truck-fast" style="font-size:2rem;display:block;margin-bottom:8px;"></i><?= __('Aucune livraison') ?></td></tr>
         <?php else: foreach($deliveries as $d): ?>
         <tr><td style="font-size:.85rem;"><?= date('d/m/Y',strtotime($d['delivery_date'])) ?></td><td><a href="index.php?page=suppliers&action=view&id=<?= $d['supplier_id'] ?>" style="color:var(--primary);text-decoration:none;"><?= e($d['supplier_name']) ?></a></td><td><?= e($d['fuel_name']) ?></td><td style="font-family:monospace;font-size:.85rem;"><?= e($d['reference']) ?></td><td><strong><?= formatVolume($d['quantity_liters']) ?></strong></td><td><?= formatMoney($d['unit_cost']) ?>/L</td><td><?= formatMoney($d['total_cost']) ?></td><td><?= e($d['invoice_number']??'—') ?></td><td style="font-size:.85rem;"><?= e($d['user_name']??'—') ?></td></tr>
         <?php endforeach; endif; ?>

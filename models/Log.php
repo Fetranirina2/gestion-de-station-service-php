@@ -1,5 +1,7 @@
 <?php
-// models/Log.php
+// Journal d'activité de l'application : enregistre chaque
+// action utilisateur (connexion, vente, modification, etc.)
+// avec les détails et l'adresse IP, et permet le filtrage.
 
 class Log {
     private PDO $db;

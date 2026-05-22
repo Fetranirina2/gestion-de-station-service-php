@@ -5,11 +5,11 @@
 
 <div class="page-header">
     <div>
-        <h1 class="page-title"><i class="fa-solid fa-plus-circle"></i> Nouvelle vente</h1>
-        <p class="page-subtitle">Enregistrer une transaction carburant</p>
+        <h1 class="page-title"><i class="fa-solid fa-plus-circle"></i> <?= __('Nouvelle vente') ?></h1>
+        <p class="page-subtitle"><?= __('Enregistrer une transaction carburant') ?></p>
     </div>
     <a href="index.php?page=sales" class="btn btn-outline">
-        <i class="fa-solid fa-arrow-left"></i> Retour
+        <i class="fa-solid fa-arrow-left"></i> <?= __('Retour') ?>
     </a>
 </div>
 
@@ -28,10 +28,9 @@
 
 <div class="sale-form-grid" style="display:grid;grid-template-columns:1fr 360px;gap:24px;align-items:start;">
 
-    <!-- ── Formulaire ─────────────────────────────── -->
     <div class="card">
         <div class="card-header">
-            <h3 class="card-title">Détails de la vente</h3>
+            <h3 class="card-title"><?= __('Détails de la vente') ?></h3>
         </div>
         <div class="card-body">
             <form method="POST" action="index.php?page=sales_new" id="sale-form">
@@ -41,11 +40,11 @@
                 <div class="form-group">
                     <label class="form-label" for="fuel_product_id">
                         <i class="fa-solid fa-droplet" style="color:#4880FF"></i>
-                        Carburant <span style="color:#ef4444">*</span>
+                        <?= __('Carburant') ?> <span style="color:#ef4444">*</span>
                     </label>
                     <select id="fuel_product_id" name="fuel_product_id" class="form-control"
                             onchange="onFuelChange(this.value)" required>
-                        <option value="">— Choisir un carburant —</option>
+                        <option value=""><?= __('— Choisir un carburant —') ?></option>
                         <?php foreach ($fuels as $f): ?>
                         <option value="<?= $f['id'] ?>"
                                 data-price="<?= e($f['unit_price']) ?>"
@@ -60,10 +59,10 @@
                 <div class="form-group">
                     <label class="form-label" for="pump_id">
                         <i class="fa-solid fa-gas-pump" style="color:#8b5cf6"></i>
-                        Pompe <span style="color:#ef4444">*</span>
+                        <?= __('Pompe') ?> <span style="color:#ef4444">*</span>
                     </label>
                     <select id="pump_id" name="pump_id" class="form-control" required>
-                        <option value="">— Choisir une pompe —</option>
+                        <option value=""><?= __('— Choisir une pompe —') ?></option>
                         <?php foreach ($pumps as $p): ?>
                         <option value="<?= $p['id'] ?>"
                                 data-fuel="<?= $p['fuel_product_id'] ?>"
@@ -73,7 +72,7 @@
                         <?php endforeach; ?>
                     </select>
                     <small id="pump-hint" style="color:#9ca3af;font-size:.8rem;display:none;">
-                        Seules les pompes liées au carburant sélectionné sont affichées.
+                        <?= __('Seules les pompes liées au carburant sélectionné sont affichées.') ?>
                     </small>
                 </div>
 
@@ -81,7 +80,7 @@
                 <div class="form-group">
                     <label class="form-label" for="volume_liters">
                         <i class="fa-solid fa-flask" style="color:#10B981"></i>
-                        Volume distribué (L) <span style="color:#ef4444">*</span>
+                        <?= __('Volume distribué (L)') ?> <span style="color:#ef4444">*</span>
                     </label>
                     <input type="number" id="volume_liters" name="volume_liters"
                            class="form-control" step="0.01" min="0.01" placeholder="0,00"
@@ -93,7 +92,7 @@
                 <div class="form-group">
                     <label class="form-label" for="unit_price">
                         <i class="fa-solid fa-tag" style="color:#f59e0b"></i>
-                        Prix unitaire (Ar/L) <span style="color:#ef4444">*</span>
+                        <?= __('Prix unitaire (Ar/L)') ?> <span style="color:#ef4444">*</span>
                     </label>
                     <div style="position:relative;">
                         <input type="number" id="unit_price" name="unit_price"
@@ -109,7 +108,7 @@
                 <div class="form-group">
                     <label class="form-label">
                         <i class="fa-solid fa-wallet" style="color:#4880FF"></i>
-                        Mode de paiement <span style="color:#ef4444">*</span>
+                        <?= __('Mode de paiement') ?> <span style="color:#ef4444">*</span>
                     </label>
                     <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:6px;" id="payment-grid">
                         <?php
@@ -142,7 +141,7 @@
                 <div class="form-group">
                     <label class="form-label" for="notes">
                         <i class="fa-solid fa-note-sticky" style="color:#9ca3af"></i>
-                        Notes (optionnel)
+                        <?= __('Notes (optionnel)') ?>
                     </label>
                     <textarea id="notes" name="notes" class="form-control" rows="2"
                               placeholder="Observations, immatriculation…"><?= e($old['notes'] ?? '') ?></textarea>
@@ -150,39 +149,38 @@
 
                 <div style="display:flex;gap:12px;margin-top:8px;">
                     <button type="submit" class="btn btn-primary" style="flex:1;">
-                        <i class="fa-solid fa-floppy-disk"></i> Enregistrer la vente
+                        <i class="fa-solid fa-floppy-disk"></i> <?= __('Enregistrer la vente') ?>
                     </button>
                     <a href="index.php?page=sales" class="btn btn-outline">
-                        Annuler
+                        <?= __('Annuler') ?>
                     </a>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- ── Récapitulatif live ──────────────────────── -->
     <div style="position:sticky;top:20px;">
         <div class="card">
             <div class="card-header">
-                <h3 class="card-title"><i class="fa-solid fa-calculator"></i> Récapitulatif</h3>
+                <h3 class="card-title"><i class="fa-solid fa-calculator"></i> <?= __('Récapitulatif') ?></h3>
             </div>
             <div class="card-body">
                 <div style="display:flex;flex-direction:column;gap:12px;">
                     <div class="recap-row">
-                        <span style="color:#9ca3af;">Carburant</span>
+                        <span style="color:#9ca3af;"><?= __('Carburant') ?></span>
                         <span id="recap-fuel">—</span>
                     </div>
                     <div class="recap-row">
-                        <span style="color:#9ca3af;">Volume</span>
+                        <span style="color:#9ca3af;"><?= __('Volume') ?></span>
                         <span id="recap-volume">0,00 L</span>
                     </div>
                     <div class="recap-row">
-                        <span style="color:#9ca3af;">Prix unitaire</span>
+                        <span style="color:#9ca3af;"><?= __('Prix unitaire') ?></span>
                         <span id="recap-price">0,00 Ar/L</span>
                     </div>
                     <hr style="border:none;border-top:1px solid rgba(255,255,255,0.08);margin:4px 0;">
                     <div class="recap-row" style="font-size:1.4rem;font-weight:700;">
-                        <span>Total</span>
+                        <span><?= __('Total') ?></span>
                         <span id="recap-total" style="color:#4880FF;">0,00 Ar</span>
                     </div>
                 </div>
@@ -192,11 +190,11 @@
         <!-- Stock dispo -->
         <div class="card" style="margin-top:16px;">
             <div class="card-header">
-                <h3 class="card-title"><i class="fa-solid fa-warehouse"></i> Stock disponible</h3>
+                <h3 class="card-title"><i class="fa-solid fa-warehouse"></i> <?= __('Stock disponible') ?></h3>
             </div>
             <div class="card-body" id="stock-info">
                 <p style="color:#9ca3af;font-size:.9rem;text-align:center;">
-                    Sélectionnez un carburant
+                    <?= __('Sélectionnez un carburant') ?>
                 </p>
             </div>
         </div>
@@ -243,7 +241,7 @@ function onFuelChange(fuelId) {
 
     // Filtrer les pompes
     const pumpSel = document.getElementById('pump_id');
-    pumpSel.innerHTML = '<option value="">— Choisir une pompe —</option>';
+    pumpSel.innerHTML = '<option value=""><?= e(__("— Choisir une pompe —")) ?></option>';
     const filtered = fuelId ? allPumps.filter(p => p.fuel_product_id == fuelId) : allPumps;
     filtered.forEach(p => {
         const o = document.createElement('option');
@@ -259,7 +257,7 @@ function onFuelChange(fuelId) {
 
     // Récupérer le stock
     if (fuelId) fetchStock(fuelId);
-    else document.getElementById('stock-info').innerHTML = '<p style="color:#9ca3af;font-size:.9rem;text-align:center;">Sélectionnez un carburant</p>';
+    else document.getElementById('stock-info').innerHTML = '<p style="color:#9ca3af;font-size:.9rem;text-align:center;"><?= e(__("Sélectionnez un carburant")) ?></p>';
 
     calcTotal();
 }
@@ -285,7 +283,7 @@ function selectPayment(radio) {
 
 async function fetchStock(fuelId) {
     const box = document.getElementById('stock-info');
-    box.innerHTML = '<p style="color:#9ca3af;font-size:.9rem;text-align:center;"><i class="fa-solid fa-spinner fa-spin"></i> Chargement…</p>';
+    box.innerHTML = '<p style="color:#9ca3af;font-size:.9rem;text-align:center;"><i class="fa-solid fa-spinner fa-spin"></i> <?= e(__("Chargement…")) ?></p>';
     try {
         const resp = await fetch(`index.php?page=stock&action=get_level&fuel_product_id=${fuelId}`);
         const data = await resp.json();
@@ -295,7 +293,7 @@ async function fetchStock(fuelId) {
             box.innerHTML = `
                 <div style="text-align:center;margin-bottom:10px;">
                     <div style="font-size:1.5rem;font-weight:700;color:${color}">${fmtVolume(data.current_qty)}</div>
-                    <div style="font-size:.8rem;color:#9ca3af;">disponible sur ${fmtVolume(data.max_capacity)}</div>
+                    <div style="font-size:.8rem;color:#9ca3af;"><?= e(__("disponible sur")) ?> ${fmtVolume(data.max_capacity)}</div>
                 </div>
                 <div style="height:8px;background:rgba(255,255,255,0.08);border-radius:4px;overflow:hidden;">
                     <div style="height:100%;width:${pct}%;background:${color};border-radius:4px;transition:.4s;"></div>
@@ -303,10 +301,10 @@ async function fetchStock(fuelId) {
                 <div style="text-align:center;margin-top:6px;font-size:.8rem;color:#9ca3af;">${pct}%</div>
             `;
         } else {
-            box.innerHTML = '<p style="color:#9ca3af;font-size:.9rem;text-align:center;">Stock non configuré</p>';
+            box.innerHTML = '<p style="color:#9ca3af;font-size:.9rem;text-align:center;"><?= e(__("Stock non configuré")) ?></p>';
         }
     } catch {
-        box.innerHTML = '<p style="color:#ef4444;font-size:.9rem;text-align:center;">Erreur de chargement</p>';
+        box.innerHTML = '<p style="color:#ef4444;font-size:.9rem;text-align:center;"><?= e(__("Erreur de chargement")) ?></p>';
     }
 }
 

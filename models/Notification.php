@@ -1,5 +1,7 @@
 <?php
-// models/Notification.php
+// Gère les notifications : liste, compteur non lues,
+// marquage lecture, création, suppression et génération
+// automatique des alertes de stock bas.
 
 class Notification {
     private PDO $db;
@@ -71,26 +73,24 @@ class Notification {
         return $stmt->execute([$userId]);
     }
 
-    // Génération automatique d'alertes stock bas
     public function checkAndCreateStockAlerts(): void {
         $stmt = $this->db->query("
             SELECT sl.*, fp.name AS fuel_name
             FROM stock_levels sl JOIN fuel_products fp ON fp.id=sl.fuel_product_id
-            WHERE sl.current_qty <= sl.min_qty
+            WHERE sl.current_stock <= sl.min_threshold
         ");
         $alerts = $stmt->fetchAll();
         foreach ($alerts as $a) {
-            // Éviter les doublons : vérifier si une notif identique existe aujourd'hui
             $check = $this->db->prepare("
                 SELECT COUNT(*) FROM notifications
-                WHERE type='stock_alert' AND title LIKE ? AND DATE(created_at)=CURDATE()
+                WHERE type='stock_alert' AND title LIKE ?
             ");
             $check->execute(["%{$a['fuel_name']}%"]);
             if ((int)$check->fetchColumn() === 0) {
                 $this->create(
                     'stock_alert',
                     "Stock bas : {$a['fuel_name']}",
-                    "Le stock de {$a['fuel_name']} est à " . number_format($a['current_qty'],2) . " L (seuil min : " . number_format($a['min_qty'],2) . " L)."
+                    "Le stock de {$a['fuel_name']} est à " . number_format($a['current_stock'],2) . " L (seuil min : " . number_format($a['min_threshold'],2) . " L)."
                 );
             }
         }

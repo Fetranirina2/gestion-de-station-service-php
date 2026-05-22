@@ -1,5 +1,8 @@
 <?php
-// models/Sale.php
+// Gère les ventes de carburant : enregistrement, annulation,
+// liste avec filtres, statistiques (CA, volume, par produit,
+// par mode de paiement) et validation. Chaque vente déclenche
+// une mise à jour atomique du stock.
 
 class Sale {
 
@@ -9,13 +12,6 @@ class Sale {
         $this->db = Database::getInstance();
     }
 
-    // ──────────────────────────────────────────
-    // LECTURE
-    // ──────────────────────────────────────────
-
-    /**
-     * Liste paginée des ventes avec jointures.
-     */
     public function getAll(int $page = 1, int $perPage = 25, array $filters = []): array {
         $offset = ($page - 1) * $perPage;
         $where  = ['1=1'];
@@ -71,9 +67,6 @@ class Sale {
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    /**
-     * Nombre total de ventes (pour la pagination).
-     */
     public function countAll(array $filters = []): int {
         $where  = ['1=1'];
         $params = [];
@@ -91,9 +84,6 @@ class Sale {
         return (int) $stmt->fetchColumn();
     }
 
-    /**
-     * Une vente par ID avec toutes les jointures.
-     */
     public function getById(int $id): array|false {
         $stmt = $this->db->prepare("
             SELECT s.*,
@@ -112,9 +102,6 @@ class Sale {
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
-    /**
-     * Une vente par référence.
-     */
     public function getByReference(string $ref): array|false {
         $stmt = $this->db->prepare("
             SELECT * FROM sales WHERE reference = :ref LIMIT 1
@@ -123,11 +110,6 @@ class Sale {
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
-    // ── Agrégats / stats ──────────────────────────────────────────
-
-    /**
-     * Total des ventes du jour (CA + volume).
-     */
     public function getTodayStats(): array {
         $stmt = $this->db->prepare("
             SELECT
@@ -141,9 +123,6 @@ class Sale {
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
-    /**
-     * CA par jour sur N derniers jours (pour chart).
-     */
     public function getDailyRevenue(int $days = 30): array {
         $stmt = $this->db->prepare("
             SELECT DATE(sold_at) AS day,
@@ -159,9 +138,6 @@ class Sale {
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    /**
-     * CA par carburant sur une période.
-     */
     public function getRevenueByFuel(?string $from = null, ?string $to = null): array {
         $where  = ['1=1'];
         $params = [];
@@ -183,9 +159,6 @@ class Sale {
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    /**
-     * Répartition par mode de paiement.
-     */
     public function getRevenueByPaymentMethod(?string $from = null, ?string $to = null): array {
         $where  = ['1=1'];
         $params = [];
@@ -206,19 +179,10 @@ class Sale {
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    // ──────────────────────────────────────────
-    // ÉCRITURE
-    // ──────────────────────────────────────────
-
-    /**
-     * Créer une vente (+ mouvement de stock atomique).
-     * Retourne l'ID inséré ou false.
-     */
     public function create(array $data): int|false {
         try {
             $this->db->beginTransaction();
 
-            // 1. Insérer la vente
             $stmt = $this->db->prepare("
                 INSERT INTO sales
                     (reference, sold_at, pump_id, fuel_product_id, cash_register_id,
@@ -243,15 +207,22 @@ class Sale {
             ]);
 
             $saleId = (int) $this->db->lastInsertId();
+            $qty = (float)($data['volume_liters'] ?? $data['quantity'] ?? 0);
 
-            // 2. Décrémenter le stock
+            $check = $this->db->prepare("SELECT current_stock FROM stock_levels WHERE fuel_product_id = ? FOR UPDATE");
+            $check->execute([(int)$data['fuel_product_id']]);
+            $row = $check->fetch();
+            if (!$row || $row['current_stock'] < $qty) {
+                $this->db->rollBack();
+                return false;
+            }
+
             $stmt2 = $this->db->prepare("
                 INSERT INTO stock_movements
                     (fuel_product_id, type, quantity_liters, reference, user_id, created_at)
                 VALUES
                     (:fid, 'out', :qty, :ref, :uid, NOW())
             ");
-            $qty = (float)($data['volume_liters'] ?? $data['quantity'] ?? 0);
             $stmt2->execute([
                 ':fid' => (int)   $data['fuel_product_id'],
                 ':qty' => $qty,
@@ -259,17 +230,21 @@ class Sale {
                 ':uid' => (int)   $data['user_id'],
             ]);
 
-            // 3. Mettre à jour stock_levels
             $stmt3 = $this->db->prepare("
                 UPDATE stock_levels
                 SET current_stock = current_stock - :qty,
                     updated_at    = NOW()
-                WHERE fuel_product_id = :fid
+                WHERE fuel_product_id = :fid AND current_stock >= :qty2
             ");
             $stmt3->execute([
                 ':qty' => $qty,
                 ':fid' => (int)   $data['fuel_product_id'],
+                ':qty2' => $qty,
             ]);
+            if ($stmt3->rowCount() === 0) {
+                $this->db->rollBack();
+                return false;
+            }
 
             $this->db->commit();
             return $saleId;
@@ -281,9 +256,6 @@ class Sale {
         }
     }
 
-    /**
-     * Annuler une vente (soft delete via statut + restockage).
-     */
     public function cancel(int $id, int $userId): bool {
         try {
             $this->db->beginTransaction();
@@ -291,7 +263,9 @@ class Sale {
             $sale = $this->getById($id);
             if (!$sale) { $this->db->rollBack(); return false; }
 
-            // Mouvement de retour stock
+            $stmt1 = $this->db->prepare("UPDATE sales SET status = 'cancelled', updated_at = NOW() WHERE id = ?");
+            $stmt1->execute([$id]);
+
             $stmt2 = $this->db->prepare("
                 INSERT INTO stock_movements
                     (fuel_product_id, type, quantity_liters, reference, user_id, created_at)
@@ -305,7 +279,6 @@ class Sale {
                 ':uid' => $userId,
             ]);
 
-            // Recréditer le stock
             $stmt3 = $this->db->prepare("
                 UPDATE stock_levels
                 SET current_stock = current_stock + :qty, updated_at = NOW()
@@ -326,10 +299,6 @@ class Sale {
         }
     }
 
-    // ──────────────────────────────────────────
-    // VALIDATION
-    // ──────────────────────────────────────────
-
     public function validate(array $data): array {
         $errors = [];
 
@@ -342,16 +311,25 @@ class Sale {
         if (!empty($data['cash_register_id']) && (int)$data['cash_register_id'] < 0)
             $errors['cash_register_id'] = 'Caisse invalide.';
 
-        $qty = $data['volume_liters'] ?? $data['quantity'] ?? 0;
-        if (empty($qty) || (float)$qty <= 0)
+        $qty = (float)($data['volume_liters'] ?? $data['quantity'] ?? 0);
+        if (empty($qty) || $qty <= 0)
             $errors['quantity'] = 'La quantité doit être supérieure à 0.';
 
         if (empty($data['unit_price']) || (float)$data['unit_price'] <= 0)
             $errors['unit_price'] = 'Le prix unitaire est invalide.';
 
-        $allowed_pm = ['cash', 'card', 'transfer', 'credit'];
+        $allowed_pm = ['cash', 'card', 'voucher', 'mobile'];
         if (!in_array($data['payment_method'] ?? '', $allowed_pm, true))
             $errors['payment_method'] = 'Mode de paiement invalide.';
+
+        if (empty($errors) && !empty($data['fuel_product_id'])) {
+            $stock = new Stock();
+            $level = $stock->getLevelByFuel((int)$data['fuel_product_id']);
+            if ($level && $qty > $level['current_stock']) {
+                $errors['quantity'] = 'Stock insuffisant ! Disponible : '
+                    . number_format($level['current_stock'], 2) . ' L, demandé : ' . number_format($qty, 2) . ' L.';
+            }
+        }
 
         return $errors;
     }

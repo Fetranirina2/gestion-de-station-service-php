@@ -16,20 +16,20 @@
             <span class="badge badge-danger" style="font-size:.7rem;vertical-align:middle;"><?= $unread ?></span>
             <?php endif; ?>
         </h1>
-        <p class="page-subtitle">Alertes et messages système</p>
+        <p class="page-subtitle"><?= __('Alertes et messages système') ?></p>
     </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;">
         <?php if ($unread > 0): ?>
         <form method="POST" action="index.php?page=notifications&action=mark_all_read">
             <input type="hidden" name="csrf_token" value="<?= e($_SESSION['csrf_token']??'') ?>">
-            <button type="submit" class="btn btn-outline"><i class="fa-solid fa-check-double"></i> Tout marquer lu</button>
+            <button type="submit" class="btn btn-outline"><i class="fa-solid fa-check-double"></i> <?= __('Tout marquer lu') ?></button>
         </form>
         <?php endif; ?>
         <?php if (!empty($notifications)): ?>
         <form method="POST" action="index.php?page=notifications&action=delete_all"
-              onsubmit="return confirm('Supprimer toutes les notifications ?')">
+              onsubmit="return confirm('<?= e(__('Supprimer toutes les notifications ?')) ?>')">
             <input type="hidden" name="csrf_token" value="<?= e($_SESSION['csrf_token']??'') ?>">
-            <button type="submit" class="btn btn-danger"><i class="fa-solid fa-trash"></i> Tout supprimer</button>
+            <button type="submit" class="btn btn-danger"><i class="fa-solid fa-trash"></i> <?= __('Tout supprimer') ?></button>
         </form>
         <?php endif; ?>
     </div>
@@ -40,7 +40,7 @@
     <?php if (empty($notifications)): ?>
         <div style="text-align:center;padding:60px;color:#9ca3af;">
             <i class="fa-solid fa-bell-slash" style="font-size:2.5rem;display:block;margin-bottom:12px;"></i>
-            Aucune notification
+            <?= __('Aucune notification') ?>
         </div>
     <?php else: ?>
         <?php
@@ -75,13 +75,13 @@
                 <form method="POST" action="index.php?page=notifications&action=mark_read">
                     <input type="hidden" name="csrf_token" value="<?= e($_SESSION['csrf_token']??'') ?>">
                     <input type="hidden" name="id" value="<?= $n['id'] ?>">
-                    <button type="submit" class="btn btn-sm btn-outline" title="Marquer lu"><i class="fa-solid fa-check"></i></button>
+                    <button type="submit" class="btn btn-sm btn-outline" title="<?= e(__('Marquer lu')) ?>"><i class="fa-solid fa-check"></i></button>
                 </form>
                 <?php endif; ?>
                 <form method="POST" action="index.php?page=notifications&action=delete">
                     <input type="hidden" name="csrf_token" value="<?= e($_SESSION['csrf_token']??'') ?>">
                     <input type="hidden" name="id" value="<?= $n['id'] ?>">
-                    <button type="submit" class="btn btn-sm btn-outline" title="Supprimer"><i class="fa-solid fa-xmark"></i></button>
+                    <button type="submit" class="btn btn-sm btn-outline" title="<?= e(__('Supprimer')) ?>"><i class="fa-solid fa-xmark"></i></button>
                 </form>
             </div>
         </div>

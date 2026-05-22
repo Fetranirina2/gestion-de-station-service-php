@@ -1,5 +1,7 @@
 <?php
-// models/Stock.php
+// Gère les niveaux de stock des carburants, les mouvements
+// (entrées/sorties), les alertes de stock bas et les stats
+// du jour. Chaque mouvement met à jour stock_levels de manière atomique.
 
 class Stock {
     private PDO $db;
@@ -8,7 +10,6 @@ class Stock {
         $this->db = Database::getInstance();
     }
 
-    // ── Niveaux de stock ──────────────────────────
     public function getAllLevels(): array {
         $stmt = $this->db->query("
             SELECT sl.*, fp.name AS fuel_name
@@ -48,7 +49,6 @@ class Stock {
         return $stmt->execute([$fuelId, $qty, $minQty, $maxCapacity]);
     }
 
-    // ── Mouvements ────────────────────────────────
     public function getMovements(int $page = 1, int $perPage = 20, array $filters = []): array {
         $where  = ['1=1'];
         $params = [];
@@ -101,33 +101,61 @@ class Stock {
     }
 
     public function addMovement(array $data): int|false {
-        $stmt = $this->db->prepare("
-            INSERT INTO stock_movements (fuel_product_id, type, quantity_liters, reference, notes, user_id, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, NOW())
-        ");
-        $ok = $stmt->execute([
-            $data['fuel_product_id'],
-            $data['type'],
-            $data['quantity'],
-            $data['reference'] ?? null,
-            $data['notes']     ?? null,
-            $data['user_id']   ?? null,
-        ]);
-        if (!$ok) return false;
+        try {
+            $this->db->beginTransaction();
 
-        $id = (int)$this->db->lastInsertId();
+            $level = $this->getLevelByFuel((int)$data['fuel_product_id']);
+            $qty = (float)$data['quantity'];
 
-        // Mise à jour stock_levels
-        $sign = $data['type'] === 'in' ? '+' : '-';
-        $this->db->prepare("
-            UPDATE stock_levels SET current_stock = current_stock {$sign} ?, updated_at = NOW()
-            WHERE fuel_product_id = ?
-        ")->execute([$data['quantity'], $data['fuel_product_id']]);
+            if ($data['type'] === 'in' && $level) {
+                if ($level['current_stock'] + $qty > $level['max_capacity']) {
+                    $this->db->rollBack();
+                    return false;
+                }
+            } elseif ($data['type'] === 'out' && $level) {
+                if ($qty > $level['current_stock']) {
+                    $this->db->rollBack();
+                    return false;
+                }
+            }
 
-        return $id;
+            $stmt = $this->db->prepare("
+                INSERT INTO stock_movements (fuel_product_id, type, quantity_liters, reference, notes, user_id, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, NOW())
+            ");
+            $ok = $stmt->execute([
+                $data['fuel_product_id'],
+                $data['type'],
+                $data['quantity'],
+                $data['reference'] ?? null,
+                $data['notes']     ?? null,
+                $data['user_id']   ?? null,
+            ]);
+            if (!$ok) { $this->db->rollBack(); return false; }
+
+            $id = (int)$this->db->lastInsertId();
+
+            $sign = $data['type'] === 'in' ? '+' : '-';
+            $cond = $data['type'] === 'out' ? ' AND current_stock >= ?' : '';
+            $stmt2 = $this->db->prepare("
+                UPDATE stock_levels SET current_stock = current_stock {$sign} ?, updated_at = NOW()
+                WHERE fuel_product_id = ?{$cond}
+            ");
+            $params = [$qty, $data['fuel_product_id']];
+            if ($data['type'] === 'out') $params[] = $qty;
+            $stmt2->execute($params);
+            if ($stmt2->rowCount() === 0) { $this->db->rollBack(); return false; }
+
+            $this->db->commit();
+            return $id;
+
+        } catch (PDOException $e) {
+            $this->db->rollBack();
+            error_log('Stock::addMovement() erreur : ' . $e->getMessage());
+            return false;
+        }
     }
 
-    // ── Alertes stock bas ─────────────────────────
     public function getLowStockAlerts(): array {
         $stmt = $this->db->query("
             SELECT sl.*, fp.name AS fuel_name
@@ -144,7 +172,6 @@ class Stock {
         return (int)$stmt->fetchColumn();
     }
 
-    // ── Stats ─────────────────────────────────────
     public function getTodayMovementStats(): array {
         $stmt = $this->db->query("
             SELECT type, COUNT(*) AS count, SUM(quantity_liters) AS total_qty
@@ -165,6 +192,26 @@ class Stock {
         if (empty($data['fuel_product_id']))    $errors[] = 'Carburant obligatoire.';
         if (empty($data['type']) || !in_array($data['type'], ['in','out','adjustment'])) $errors[] = 'Type de mouvement invalide.';
         if (empty($data['quantity']) || $data['quantity'] <= 0) $errors[] = 'Quantité invalide.';
+
+        if (empty($errors) && !empty($data['fuel_product_id']) && !empty($data['type'])) {
+            $level = $this->getLevelByFuel((int)$data['fuel_product_id']);
+            if ($level) {
+                $qty = (float)$data['quantity'];
+                if ($data['type'] === 'in') {
+                    $newStock = $level['current_stock'] + $qty;
+                    if ($newStock > $level['max_capacity']) {
+                        $errors[] = 'Capacité maximale dépassée ! Stock actuel : ' . number_format($level['current_stock'], 2)
+                            . ' L, ajout : ' . number_format($qty, 2) . ' L, capacité max : ' . number_format($level['max_capacity'], 2) . ' L.';
+                    }
+                } elseif ($data['type'] === 'out') {
+                    if ($qty > $level['current_stock']) {
+                        $errors[] = 'Stock insuffisant ! Disponible : ' . number_format($level['current_stock'], 2)
+                            . ' L, demandé : ' . number_format($qty, 2) . ' L.';
+                    }
+                }
+            }
+        }
+
         return $errors;
     }
 }

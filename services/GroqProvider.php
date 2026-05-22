@@ -1,5 +1,9 @@
 <?php
 
+// Appelle l'API Groq (compatible OpenAI) pour obtenir des
+// réponses de l'assistant IA. Gère l'authentification, les
+// tentatives avec backoff et les différents codes d'erreur.
+
 class GroqProvider {
     private string $apiKey;
     private string $apiUrl;
@@ -19,9 +23,6 @@ class GroqProvider {
         $this->maxRetries = AI_RETRY_MAX;
     }
 
-    /**
-     * Envoie une requête à l'API Groq (compatible OpenAI)
-     */
     public function chat(array $messages): array {
         if (empty($this->apiKey)) {
             return ['success' => false, 'error' => 'CLÉ_MANQUANTE', 'message' => 'Aucune clé API Groq configurée.'];
@@ -38,7 +39,7 @@ class GroqProvider {
 
         for ($attempt = 0; $attempt <= $this->maxRetries; $attempt++) {
             if ($attempt > 0) {
-                usleep(500000 * $attempt); // 0.5s, 1s
+                usleep(500000 * $attempt);
             }
 
             $result = $this->doRequest($payload);
@@ -49,7 +50,6 @@ class GroqProvider {
 
             $lastError = $result;
 
-            // Ne pas réessayer les erreurs 4xx (sauf 429)
             if (isset($result['httpCode']) && $result['httpCode'] >= 400 && $result['httpCode'] !== 429 && $result['httpCode'] !== 408) {
                 break;
             }

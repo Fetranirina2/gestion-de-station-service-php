@@ -1,5 +1,7 @@
 <?php
-// controllers/PumpController.php
+// Gère les pompes de la station : création, modification, activation,
+// mise en maintenance ou suppression. Une pompe est liée à un carburant
+// et enregistre le volume distribué.
 
 require_once APP_ROOT . '/models/Pump.php';
 require_once APP_ROOT . '/models/FuelProduct.php';
@@ -15,6 +17,16 @@ class PumpController {
         $this->fuel = new FuelProduct();
     }
 
+    private function verifyCsrf(): void {
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && (
+            empty($_POST['csrf_token']) ||
+            !hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'])
+        )) {
+            $_SESSION['flash'] = ['type' => 'danger', 'message' => 'Token invalide.'];
+            redirect('index.php?page=pumps');
+        }
+    }
+
     public function index(): void {
         $action    = $_GET['action'] ?? 'list';
         $pageTitle = 'Pompes';
@@ -22,11 +34,13 @@ class PumpController {
         switch ($action) {
 
             case 'create':
+                requireRole('manager');
                 $fuels  = $this->fuel->getAllActive();
                 $errors = [];
                 $old    = [];
 
                 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+                    $this->verifyCsrf();
                     $data = [
                         'number'          => (int)($_POST['number']          ?? 0),
                         'label'           => trim($_POST['label']            ?? ''),
@@ -52,6 +66,7 @@ class PumpController {
                 break;
 
             case 'edit':
+                requireRole('manager');
                 $id   = (int)($_GET['id'] ?? 0);
                 $pump = $this->pump->getById($id);
                 if (!$pump) {
@@ -63,6 +78,7 @@ class PumpController {
                 $old    = $pump;
 
                 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+                    $this->verifyCsrf();
                     $data = [
                         'number'          => (int)($_POST['number']          ?? 0),
                         'label'           => trim($_POST['label']            ?? ''),
@@ -88,7 +104,10 @@ class PumpController {
                 break;
 
             case 'delete':
-                $id     = (int)($_GET['id'] ?? 0);
+                requireRole('manager');
+                if ($_SERVER['REQUEST_METHOD'] !== 'POST') { redirect('index.php?page=pumps'); }
+                $this->verifyCsrf();
+                $id     = (int)($_POST['id'] ?? 0);
                 $result = $this->pump->delete($id);
                 if ($result === 'linked') {
                     $_SESSION['flash'] = ['type' => 'warning', 'message' => 'Impossible de supprimer : des ventes sont liées à cette pompe.'];
@@ -99,9 +118,18 @@ class PumpController {
                 break;
 
             case 'toggle_status':
-                $id     = (int)($_GET['id']     ?? 0);
-                $status = trim($_GET['status'] ?? 'active');
-                $this->pump->updateStatus($id, $status);
+                requireRole('manager');
+                if ($_SERVER['REQUEST_METHOD'] !== 'POST') { redirect('index.php?page=pumps'); }
+                $this->verifyCsrf();
+                $id     = (int)($_POST['id']     ?? 0);
+                $status = trim($_POST['status'] ?? 'active');
+                $ok     = $this->pump->updateStatus($id, $status);
+                $isAjax = !empty($_SERVER['HTTP_X_REQUESTED_WITH']);
+                if ($isAjax) {
+                    header('Content-Type: application/json');
+                    echo json_encode(['success' => $ok !== false]);
+                    exit;
+                }
                 redirect('index.php?page=pumps');
                 break;
 

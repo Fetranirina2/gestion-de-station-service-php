@@ -1,6 +1,11 @@
 <?php
 require_once APP_ROOT . '/models/Chatbot.php';
 
+// Service principal de l'assistant IA. Orchestre les appels à
+// l'API Groq, gère le cache des réponses fréquentes, construit
+// le contexte (prompt système + historique) et fournit un mode
+// fallback local quand l'API est indisponible.
+
 class AIService {
     private Chatbot $chatbot;
     private GroqProvider $groq;
@@ -14,8 +19,6 @@ class AIService {
             @mkdir($this->cacheDir, 0755, true);
         }
     }
-
-    // ── Public API avec cache ──────────────────────────────────
 
     public function ask(string $message, string $sessionId, string $pageContext = ''): array {
         $cacheKey = $this->getCacheKey($message, $pageContext);
@@ -47,8 +50,6 @@ class AIService {
         return $result;
     }
 
-    // ── Cache réponses fréquentes ──────────────────────────────
-
     private function getCacheKey(string $message, string $pageContext): string {
         return md5(mb_strtolower(trim($message)) . '|' . $pageContext);
     }
@@ -74,8 +75,6 @@ class AIService {
         @file_put_contents($file, json_encode($data), LOCK_EX);
     }
 
-    // ── Construction du contexte ───────────────────────────────
-
     private function buildContextMessages(string $sessionId, string $currentPage = ''): array {
         $history = $this->chatbot->getHistory($sessionId, 30);
         $messages = [
@@ -89,8 +88,6 @@ class AIService {
         }
         return $messages;
     }
-
-    // ── Prompt système enrichi ─────────────────────────────────
 
     private function buildSystemPrompt(string $currentPage = ''): string {
         $pdo = Database::getInstance();
@@ -106,12 +103,10 @@ class AIService {
         $parts[] = "- Si l'utilisateur demande une action risquée (suppression, modification批), exige une confirmation explicite.";
         $parts[] = "- Termine chaque réponse par une question ouverte ou une suggestion pour engager l'utilisateur.";
 
-        // Connexion
         $name = $_SESSION['user_name'] ?? 'Utilisateur';
         $role = $_SESSION['user_role'] ?? 'employé';
         $parts[] = "\n## Utilisateur connecté\n- Nom : {$name}\n- Rôle : {$role}";
 
-        // Page courante
         if ($currentPage) {
             $pageLabels = [
                 'dashboard' => 'Tableau de bord',
@@ -128,7 +123,6 @@ class AIService {
             $parts[] = "Adapte ton langage et tes suggestions à ce contexte.";
         }
 
-        // Données directes
         $parts[] = "\n## État actuel de la station";
 
         try {
@@ -165,7 +159,6 @@ class AIService {
             if ($notif > 0) $parts[] = "- Alertes non lues : {$notif}";
         } catch (\Exception $e) {}
 
-        // Anomalies
         try {
             $anomalies = $this->chatbot->getAnomalies();
             if ($anomalies) {
@@ -174,7 +167,6 @@ class AIService {
             }
         } catch (\Exception $e) {}
 
-        // Base de connaissances
         $parts[] = "\n## Guide des fonctionnalités FuelMind AI";
         $kb = [
             "**Dashboard** : CA jour/semaine/mois, volumes, graphiques, alertes.",
@@ -196,13 +188,10 @@ class AIService {
         return implode("\n", $parts);
     }
 
-    // ── Fallback sans Groq ─────────────────────────────────────
-
     private function fallbackResponse(string $message, array $errorInfo = []): string {
         $lower = mb_strtolower(trim($message));
         $pdo = Database::getInstance();
 
-        // Afficher une bannière d'erreur si Groq a échoué
         $errBanner = '';
         if (!empty($errorInfo['error'])) {
             $errHint = match ($errorInfo['error']) {
@@ -214,19 +203,16 @@ class AIService {
             $errBanner = "> 💡 *{$errHint}*\n\n";
         }
 
-        // Ventes du jour
         if (preg_match('/(vente|transaction|ca|chiffre).*(jour|aujourd)/i', $lower)) {
             $r = $pdo->query("SELECT COUNT(*) as cnt, COALESCE(SUM(total_amount),0) as rev, COALESCE(SUM(volume_liters),0) as vol FROM sales WHERE DATE(sold_at) = CURDATE() AND status='completed'")->fetch();
             return $errBanner . "📊 **Ventes du jour**\n- Transactions : **{$r['cnt']}**\n- CA : **" . number_format((float)$r['rev'], 0, ',', ' ') . " FCFA**\n- Volume : **" . number_format((float)$r['vol'], 1, ',', ' ') . " L**";
         }
 
-        // Ventes du mois
         if (preg_match('/(vente|revenu|ca|chiffre).*mois/i', $lower) || preg_match('/mois.*(vente|revenu|ca)/i', $lower)) {
             $r = $pdo->query("SELECT COUNT(*) as cnt, COALESCE(SUM(total_amount),0) as rev FROM sales WHERE YEAR(sold_at) = YEAR(CURDATE()) AND MONTH(sold_at) = MONTH(CURDATE()) AND status='completed'")->fetch();
             return $errBanner . "📆 **Ventes du mois**\n- Transactions : **{$r['cnt']}**\n- CA : **" . number_format((float)$r['rev'], 0, ',', ' ') . " FCFA**";
         }
 
-        // Stock
         if (preg_match('/(stock|niveau|approvisionnement)/i', $lower)) {
             $rows = $this->chatbot->getStockStatus();
             if (!$rows) return $errBanner . "📦 Aucune donnée de stock.";
@@ -239,7 +225,6 @@ class AIService {
             return $errBanner . implode("\n", $lines);
         }
 
-        // Pompes
         if (strpos($lower, 'pompe') !== false) {
             $rows = $this->chatbot->getPumpsDetail();
             if (!$rows) return $errBanner . "⛽ Aucune pompe.";
@@ -249,7 +234,6 @@ class AIService {
             return $errBanner . implode("\n", $lines);
         }
 
-        // Clients / Fournisseurs
         if (preg_match('/client.*(combien|nombre|total)/i', $lower)) {
             return $errBanner . "👥 **" . $this->chatbot->getTotalClients() . " clients actifs** dans votre base.";
         }
@@ -257,7 +241,6 @@ class AIService {
             return $errBanner . "🚚 **" . $this->chatbot->getTotalSuppliers() . " fournisseurs** enregistrés.";
         }
 
-        // Guides pas à pas
         if (preg_match('/(comment|aide).*(vente|vendre|enregistrer)/i', $lower)) {
             return $errBanner . "💳 **Enregistrer une vente :**\n\n1. **Ventes → Nouvelle vente**\n2. Sélectionne la **pompe**\n3. Le carburant/prix s'affichent\n4. Saisis le **volume** (L)\n5. Choisis le **paiement**\n6. **Valider** → reçu généré\n\n💡 Crédit client = dette créée automatiquement.";
         }
@@ -277,7 +260,6 @@ class AIService {
             return $errBanner . "🔧 **Pompe en panne :**\n\n1. Va dans **Pompes** pour voir le statut\n2. **Maintenance** → contacte le technicien\n3. **Inactive** → réactive depuis la page\n4. Vérifie le **stock** du carburant\n\n✅ Seules les pompes **Active** peuvent vendre.";
         }
 
-        // Salutations
         if (preg_match('/(bonjour|salut|hello|coucou|bonsoir|hey)/i', $lower)) {
             $n = explode(' ', $_SESSION['user_name'] ?? '')[0];
             return $errBanner . "Bonjour **{$n}** ! 👋\n\nJe suis votre assistant FuelMind AI. Je peux vous aider à :\n- 💳 **Ventes** (enregistrer, modes de paiement)\n- 📦 **Stocks** (consulter, livraisons)\n- 👥 **Clients & Fournisseurs** (crédits)\n- 📊 **Rapports** (analyses)\n- ⛽ **Pompes** (statuts)\n\n👉 Posez votre question !";
@@ -285,7 +267,6 @@ class AIService {
 
         if (preg_match('/merci/i', $lower)) return $errBanner . "De rien ! 😊 D'autres questions ? Je suis là.";
 
-        // Réponse générique
         return $errBanner . "Je n'ai pas bien compris 🤔\n\nVoici ce que je peux faire :\n- 📊 **Ventes du jour / du mois**\n- 📦 **État des stocks**\n- 👥 **Infos clients & fournisseurs**\n- ⛽ **Pompes**\n- 💡 **Aide pas à pas**\n\n👉 Reformulez votre question ou cliquez sur une suggestion !\n\n*💡 Configurez une **clé API Groq** dans `config.php` pour des réponses IA complètes !*";
     }
 }

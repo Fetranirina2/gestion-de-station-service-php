@@ -1,4 +1,8 @@
 <?php
+// Gère le carnet de clients : ajout, modification, consultation
+// des dettes, enregistrement des paiements. Chaque client peut
+// avoir un crédit et un historique de ses achats.
+
 require_once APP_ROOT . '/models/Client.php';
 
 class ClientController {
@@ -51,6 +55,7 @@ class ClientController {
         $errors = []; $old = [];
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $this->verifyCsrf();
             $data = [
                 'name' => $_POST['name'] ?? '',
                 'phone' => $_POST['phone'] ?? '',
@@ -100,7 +105,9 @@ class ClientController {
     }
 
     private function delete(): void {
-        $id = (int)($_GET['id'] ?? 0);
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') { redirect('index.php?page=clients'); }
+        $this->verifyCsrf();
+        $id = (int)($_POST['id'] ?? 0);
         $res = $this->client->delete($id);
         if ($res === 'linked') $_SESSION['flash'] = ['type'=>'warning','message'=>'Impossible : des ventes sont liées à ce client.'];
         elseif ($res === 'has_debt') $_SESSION['flash'] = ['type'=>'warning','message'=>'Impossible : le client a des dettes impayées.'];

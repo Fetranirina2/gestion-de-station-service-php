@@ -1,4 +1,8 @@
 <?php
+// Gère les fournisseurs et leurs livraisons de carburant.
+// Chaque fournisseur peut livrer plusieurs fois ; on enregistre
+// les quantités, les prix, les factures et les dates.
+
 require_once APP_ROOT . '/models/Supplier.php';
 require_once APP_ROOT . '/models/FuelProduct.php';
 
@@ -42,6 +46,7 @@ class SupplierController {
         $errors = []; $old = [];
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $this->verifyCsrf();
             $data = [
                 'name'=>$_POST['name']??'', 'contact_name'=>$_POST['contact_name']??'',
                 'phone'=>$_POST['phone']??'', 'email'=>$_POST['email']??'',
@@ -76,7 +81,9 @@ class SupplierController {
     }
 
     private function delete(): void {
-        $id = (int)($_GET['id']??0);
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') { redirect('index.php?page=suppliers'); }
+        $this->verifyCsrf();
+        $id = (int)($_POST['id']??0);
         $res = $this->supplier->delete($id);
         if ($res === 'linked') $_SESSION['flash']=['type'=>'warning','message'=>'Impossible : des livraisons sont liées.'];
         elseif ($res) $_SESSION['flash']=['type'=>'success','message'=>'Fournisseur supprimé.'];

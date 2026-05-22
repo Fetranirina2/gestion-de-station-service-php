@@ -1,4 +1,7 @@
 <?php
+// Gère les clients : liste paginée, ajout, modification,
+// suppression (protégée), dettes, paiements et validation.
+
 class Client {
     private PDO $db;
 

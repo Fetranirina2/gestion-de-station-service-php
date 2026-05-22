@@ -6,6 +6,8 @@ RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^(.*)$ index.php?page=$1 [QSA,L]
 
+SetEnv GROQ_API_KEY "YOUR_GROQ_API_KEY"
+
 <FilesMatch "\.(sql|log|env)$">
     Order Allow,Deny
     Deny from all

@@ -127,14 +127,17 @@
                     </div>
                 </div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;" id="avatarPresets">
-                    <?php for ($i = 1; $i <= 8; $i++):
-                        $path = 'assets/images/avatars/avatar-' . $i . '.svg';
+                    <?php
+                    $avatarFiles = glob('assets/images/avatars/avatar-*.svg');
+                    if ($avatarFiles === false) $avatarFiles = [];
+                    sort($avatarFiles);
+                    foreach ($avatarFiles as $path):
                     ?>
                     <label class="avatar-option" style="cursor:pointer;text-align:center;width:48px;">
                         <input type="radio" name="avatar_preset" value="<?= e($path) ?>" style="display:none;" onchange="selectPreset(this, '<?= APP_URL ?>/<?= e($path) ?>')">
-                        <img src="<?= APP_URL ?>/<?= e($path) ?>" alt="Avatar <?= $i ?>" style="width:44px;height:44px;border-radius:50%;border:2px solid transparent;transition:all .2s;object-fit:cover;">
+                        <img src="<?= APP_URL ?>/<?= e($path) ?>" alt="Avatar" style="width:44px;height:44px;border-radius:50%;border:2px solid transparent;transition:all .2s;object-fit:cover;">
                     </label>
-                    <?php endfor; ?>
+                    <?php endforeach; ?>
                 </div>
             </div>
 

@@ -10,7 +10,7 @@ if (isLoggedIn()) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= __('Connexion — FuelMind AI') ?></title>
-    <link rel="stylesheet" href="<?= APP_URL ?>/assets/css/login.css?v=2.1">
+    <link rel="stylesheet" href="<?= APP_URL ?>/assets/css/login.css?v=2.3">
     <!-- Icônes -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <!-- Police Google -->
@@ -23,25 +23,22 @@ if (isLoggedIn()) {
 
     <div class="login-visual">
         <div class="brand-header">
-            <div class="brand-logo-box">
-                <i class="fa-solid fa-gas-pump"></i>
-            </div>
-            <span class="brand-text">STATION MANAGER</span>
+            <img src="<?= APP_URL ?>/assets/images/logo.png" alt="FuelMind AI" style="height:150px;width:auto;display:block;object-fit:contain;">
         </div>
 
         <div class="visual-content">
             <h1 class="visual-title">
-                Fueling <span class="highlight-blue">Efficiency.</span><br>
-                Driving Results.
+                Gérez votre <span class="highlight-blue">station-service</span><br>
+                avec intelligence.
             </h1>
             <p class="visual-subtitle">
-                Access your centralized station management hub. Monitor inventory, shop performance, and compliance reports in real-time.
+                Pilotez vos ventes, stocks, crédits clients et rapports en temps réel depuis un tableau de bord centralisé et intelligent.
             </p>
         </div>
 
         <div class="visual-badges">
-            <span class="badge"><span class="badge-dot blue"></span>Inventory Ready</span>
-            <span class="badge"><span class="badge-dot blue"></span>PCI Compliant</span>
+            <span class="badge"><span class="badge-dot blue"></span>Stocks en temps réel</span>
+            <span class="badge"><span class="badge-dot blue"></span>Conforme PCI</span>
         </div>
     </div>
 
@@ -53,8 +50,8 @@ if (isLoggedIn()) {
         </button>
 
         <div class="login-form-header">
-            <h2>Operator Login</h2>
-            <p>Please enter your credentials to access the terminal.</p>
+            <h2>Connexion opérateur</h2>
+            <p>Saisissez vos identifiants pour accéder au terminal.</p>
         </div>
 
         <!-- Message d'erreur -->
@@ -117,20 +114,20 @@ if (isLoggedIn()) {
 
             <!-- Boutons actions -->
             <button type="submit" class="btn-login" id="btnLogin">
-                Secure Sign In <i class="fa-solid fa-arrow-right"></i>
+                Connexion sécurisée <i class="fa-solid fa-arrow-right"></i>
             </button>
 
             <button type="button" class="btn-register" id="btnRegister" onclick="window.location.href='index.php?page=register'">
-                Register
+                Créer un compte
             </button>
         </form>
 
         <!-- Footer -->
         <div class="login-footer">
             <a href="#" class="footer-link" onclick="alert('<?= e(__('Veuillez contacter l\'administrateur système (admin@fuelmind.local)')) ?>')">
-                <i class="fa-regular fa-circle-question"></i> Contact Support
+                <i class="fa-regular fa-circle-question"></i> Support technique
             </a>
-            <span class="footer-version">System Version v0.0.1</span>
+            <span class="footer-version">Version système v0.0.1</span>
         </div>
         <!-- Compte démo supprimé pour sécurité -->
 

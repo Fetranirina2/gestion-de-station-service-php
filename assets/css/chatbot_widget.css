@@ -15,7 +15,7 @@
     --cw-user-text:  #ffffff;
     --cw-bot-bg:     rgba(255,255,255,0.06);
     --cw-bot-text:   #F1F5F9;
-    --cw-shadow:     0 20px 60px rgba(0,0,0,0.5), 0 4px 16px rgba(0,0,0,0.3);
+    --cw-shadow:     0 16px 50px rgba(100, 60, 20, 0.20);
     --cw-radius:     20px;
     --cw-w:          370px;
     --cw-h:          540px;
@@ -100,12 +100,12 @@
     right: 28px;
     width: var(--cw-w);
     height: var(--cw-h);
-    background: rgba(17, 24, 39, 0.95);
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-    border-radius: var(--cw-radius);
-    border: 1px solid rgba(255,255,255,0.06);
-    box-shadow: var(--cw-shadow);
+    background: rgba(255, 255, 255, 0.65) !important;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.70);
+    box-shadow: 0 16px 50px rgba(100, 60, 20, 0.20);
     z-index: 9997;
     display: flex;
     flex-direction: column;
@@ -500,8 +500,14 @@
 }
 [data-theme="light"] #cw-toggle svg { stroke: #ffffff !important; }
 [data-theme="light"] #cw-toggle::after { background: var(--cw-accent); }
-[data-theme="light"] #cw-widget { background: #ffffff; }
+[data-theme="light"] #cw-widget { background: rgba(255,255,255,0.70) !important; }
 [data-theme="light"] #cw-header { background: linear-gradient(135deg, var(--cw-accent), #2563EB); }
 [data-theme="light"] #cw-input-area { background: #F8F9FA; }
 [data-theme="light"] #cw-input { background: #ffffff; border-color: rgba(0,0,0,0.08); color: #1E293B; }
 [data-theme="light"] .cw-msg.bot .cw-bubble { background: rgba(0,0,0,0.03); color: #1E293B; }
+
+[data-theme="dark"] #cw-widget {
+    background: rgba(25, 15, 8, 0.80) !important;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    box-shadow: 0 16px 50px rgba(0, 0, 0, 0.40);
+}

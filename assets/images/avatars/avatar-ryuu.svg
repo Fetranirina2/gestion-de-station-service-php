@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <circle cx="50" cy="50" r="50" fill="#1a237e"/>
+  <polygon points="50,5 40,28 28,10 33,30 15,18 28,38" fill="#1565c0"/>
+  <polygon points="50,5 60,28 72,10 67,30 85,18 72,38" fill="#1565c0"/>
+  <polygon points="50,3 45,22 50,8 55,22" fill="#42a5f5"/>
+  <ellipse cx="50" cy="53" rx="26" ry="28" fill="#FFDAB9"/>
+  <ellipse cx="39" cy="48" rx="8" ry="10" fill="white"/>
+  <ellipse cx="61" cy="48" rx="8" ry="10" fill="white"/>
+  <ellipse cx="39" cy="49" rx="5" ry="6.5" fill="#1a237e"/>
+  <ellipse cx="61" cy="49" rx="5" ry="6.5" fill="#1a237e"/>
+  <ellipse cx="39" cy="49" rx="2.5" ry="3" fill="#0d47a1"/>
+  <ellipse cx="61" cy="49" rx="2.5" ry="3" fill="#0d47a1"/>
+  <circle cx="41" cy="46" r="1.8" fill="white"/>
+  <circle cx="63" cy="46" r="1.8" fill="white"/>
+  <path d="M32,39 Q39,35 46,39" stroke="#5d4037" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+  <path d="M54,39 Q61,35 68,39" stroke="#5d4037" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+  <path d="M48,56 Q50,59 52,56" stroke="#c9956a" stroke-width="1" fill="none"/>
+  <path d="M41,65 Q50,71 59,65" stroke="#c0392b" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+  <ellipse cx="31" cy="60" rx="5" ry="3.5" fill="rgba(255,100,100,0.3)"/>
+  <ellipse cx="69" cy="60" rx="5" ry="3.5" fill="rgba(255,100,100,0.3)"/>
+  <ellipse cx="50" cy="88" rx="26" ry="14" fill="#1565c0"/>
+  <text x="50" y="92" text-anchor="middle" font-family="sans-serif" font-size="9" fill="#90caf9" font-weight="bold">RYUU</text>
+</svg>

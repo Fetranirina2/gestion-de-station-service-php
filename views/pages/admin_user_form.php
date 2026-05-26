@@ -32,14 +32,17 @@
                         </div>
                     </div>
                     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
-                        <?php for ($i = 1; $i <= 8; $i++):
-                            $path = 'assets/images/avatars/avatar-' . $i . '.svg';
+                        <?php
+                        $avatarFiles = glob('assets/images/avatars/avatar-*.svg');
+                        if ($avatarFiles === false) $avatarFiles = [];
+                        sort($avatarFiles);
+                        foreach ($avatarFiles as $path):
                         ?>
                         <label style="cursor:pointer;width:40px;">
                             <input type="radio" name="avatar_preset" value="<?= e($path) ?>" style="display:none;" onchange="selectAdminPreset(this, '<?= APP_URL ?>/<?= e($path) ?>')">
-                            <img src="<?= APP_URL ?>/<?= e($path) ?>" alt="Avatar <?= $i ?>" style="width:36px;height:36px;border-radius:50%;border:2px solid transparent;transition:all .2s;object-fit:cover;">
+                            <img src="<?= APP_URL ?>/<?= e($path) ?>" alt="Avatar" style="width:36px;height:36px;border-radius:50%;border:2px solid transparent;transition:all .2s;object-fit:cover;">
                         </label>
-                        <?php endfor; ?>
+                        <?php endforeach; ?>
                     </div>
                 </div>
                 <script>

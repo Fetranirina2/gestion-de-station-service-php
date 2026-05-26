@@ -7,11 +7,11 @@
 require_once __DIR__ . '/config/config.php';
 require_once __DIR__ . '/lang/lang_config.php';
 
-$page = isset($_GET['page']) ? trim($_GET['page']) : 'dashboard';
+$page = isset($_GET['page']) ? trim($_GET['page']) : (isLoggedIn() ? 'dashboard' : 'landing');
 
 $page = preg_replace('/[^a-zA-Z0-9_]/', '', $page);
 
-$publicRoutes = ['login', 'logout', 'register'];
+$publicRoutes = ['landing', 'login', 'logout', 'register'];
 
 if (!in_array($page, $publicRoutes)) {
     requireAuth();
@@ -24,6 +24,11 @@ if ($page !== 'admin' || !in_array($currentAdminAction, $adminProtectedActions))
 }
 
 switch ($page) {
+
+    case 'landing':
+        $pageTitle = 'FuelMind AI';
+        require_once __DIR__ . '/views/pages/landing.php';
+        break;
 
     case 'login':
         require_once __DIR__ . '/controllers/AuthController.php';

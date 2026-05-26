@@ -148,9 +148,10 @@ function handleAvatarUpload(): ?string {
     }
     if (!empty($_POST['avatar_preset'])) {
         $preset = $_POST['avatar_preset'];
-        $allowedPresets = [];
-        for ($i = 1; $i <= 8; $i++) $allowedPresets[] = 'assets/images/avatars/avatar-' . $i . '.svg';
-        if (in_array($preset, $allowedPresets)) return $preset;
+        if (preg_match('#^assets/images/avatars/avatar-.+\.svg$#', $preset)) {
+            $filePath = APP_ROOT . '/' . $preset;
+            if (file_exists($filePath)) return $preset;
+        }
     }
     return null;
 }

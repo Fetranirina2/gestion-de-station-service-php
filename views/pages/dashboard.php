@@ -15,10 +15,14 @@ unset($_SESSION['flash']);
 </div>
 <?php endif; ?>
 
-<div class="page-header">
+<div class="page-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem">
     <div class="page-header-left">
         <h1 class="page-title"><i class="fa-solid fa-chart-line"></i> Dashboard</h1>
         <p class="page-subtitle"><?= __('Vue d\'ensemble en temps réel') ?></p>
+    </div>
+    <div class="page-header-right" style="text-align:right">
+        <div id="dashboard-clock" style="font-size:0.95rem;font-weight:600;color:var(--txt);white-space:nowrap"></div>
+        <div id="dashboard-refresh" style="font-size:0.8rem;color:var(--muted);margin-top:2px">Actualisation dans 60s</div>
     </div>
 </div>
 
@@ -30,7 +34,7 @@ unset($_SESSION['flash']);
         </div>
         <div class="stat-body">
             <div class="stat-label"><?= __('CA aujourd\'hui') ?></div>
-            <div class="stat-value"><?= formatMoney($todaySales['revenue'] ?? 0) ?></div>
+            <div class="stat-value" data-target="<?= $todaySales['revenue'] ?? 0 ?>" data-format="money"><?= formatMoney($todaySales['revenue'] ?? 0) ?></div>
             <div class="stat-sub <?= ($revenueEvolution ?? 0) >= 0 ? 'text-success' : 'text-danger' ?>">
                 <?= ($revenueEvolution ?? 0) >= 0 ? '▲' : '▼' ?> <?= abs($revenueEvolution ?? 0) ?>% <?= __('vs hier') ?>
             </div>
@@ -43,7 +47,7 @@ unset($_SESSION['flash']);
         </div>
         <div class="stat-body">
             <div class="stat-label"><?= __('Ventes du mois') ?></div>
-            <div class="stat-value"><?= formatMoney($monthSales['revenue'] ?? 0) ?></div>
+            <div class="stat-value" data-target="<?= $monthSales['revenue'] ?? 0 ?>" data-format="money"><?= formatMoney($monthSales['revenue'] ?? 0) ?></div>
             <div class="stat-sub"><?= number_format($monthSales['count'] ?? 0) ?> <?= __('transactions') ?></div>
         </div>
     </div>
@@ -54,7 +58,7 @@ unset($_SESSION['flash']);
         </div>
         <div class="stat-body">
             <div class="stat-label"><?= __('Pompes actives') ?></div>
-            <div class="stat-value"><?= $pumpsInfo['active'] ?? 0 ?> / <?= $pumpsInfo['total'] ?? 0 ?></div>
+            <div class="stat-value"><span data-target="<?= $pumpsInfo['active'] ?? 0 ?>" data-format="int"><?= $pumpsInfo['active'] ?? 0 ?></span> / <?= $pumpsInfo['total'] ?? 0 ?></div>
             <div class="stat-sub"><?= __('en service') ?></div>
         </div>
     </div>
@@ -65,7 +69,7 @@ unset($_SESSION['flash']);
         </div>
         <div class="stat-body">
             <div class="stat-label"><?= __('Stocks bas') ?></div>
-            <div class="stat-value"><?= $lowStock['count'] ?? 0 ?></div>
+            <div class="stat-value" data-target="<?= $lowStock['count'] ?? 0 ?>" data-format="int"><?= $lowStock['count'] ?? 0 ?></div>
             <div class="stat-sub"><?= __('carburant(s) sous le seuil') ?></div>
         </div>
     </div>
@@ -108,14 +112,16 @@ unset($_SESSION['flash']);
                 <?php foreach ($stocks as $s): ?>
                 <?php
                     $pct = $s['max_capacity'] > 0 ? round(($s['current_stock'] / $s['max_capacity']) * 100) : 0;
-                    $color = $pct < 20 ? '#ef4444' : ($pct < 50 ? '#f59e0b' : '#22c55e');
+                    $pct = min(100, $pct);
+                    $over = $s['max_capacity'] > 0 && $s['current_stock'] > $s['max_capacity'];
+                    $color = $over ? '#ef4444' : ($pct < 20 ? '#ef4444' : ($pct < 50 ? '#f59e0b' : '#22c55e'));
                 ?>
                 <div style="margin-bottom:1rem">
                     <div style="display:flex;justify-content:space-between;margin-bottom:.3rem">
                         <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:<?= e($s['color_hex'] ?? '#888') ?>;margin-right:6px"></span><?= e($s['name']) ?></span>
                         <span class="text-muted"><?= number_format($s['current_stock'], 0) ?> / <?= number_format($s['max_capacity'], 0) ?> L</span>
                     </div>
-                    <div style="background:rgba(255,255,255,0.06);border-radius:4px;height:8px">
+                    <div style="background:rgba(255,255,255,0.06);border-radius:4px;height:8px;overflow:hidden">
                         <div style="width:<?= $pct ?>%;background:<?= $color ?>;border-radius:4px;height:8px;transition:.3s"></div>
                     </div>
                 </div>
@@ -169,12 +175,19 @@ unset($_SESSION['flash']);
 </div>
 
 <script>
-// Graphique CA 7 jours
+// Graphique CA 7 jours + moyenne mobile
 (function() {
     const labels  = <?= json_encode($chartLabels  ?? []) ?>;
     const revenue = <?= json_encode($chartRevenue ?? []) ?>;
     const ctx = document.getElementById('revenueChart');
     if (!ctx || !window.Chart) return;
+
+    const ma7 = revenue.map((_, i) => {
+        const start = Math.max(0, i - 6);
+        const slice = revenue.slice(start, i + 1);
+        return slice.reduce((a, b) => a + b, 0) / slice.length;
+    });
+
     new Chart(ctx, {
         type: 'bar',
         data: {
@@ -184,9 +197,20 @@ unset($_SESSION['flash']);
                 data: revenue,
                 backgroundColor: 'rgba(72,128,255,0.6)',
                 borderRadius: 6,
+            },{
+                label: 'Moy. mobile 7j (Ar)',
+                data: ma7,
+                type: 'line',
+                borderColor: 'rgba(16,185,129,0.8)',
+                backgroundColor: 'rgba(16,185,129,0.8)',
+                pointRadius: 3,
+                borderDash: [4, 4],
+                pointBackgroundColor: 'rgba(16,185,129,0.8)',
+                tension: 0.3,
+                fill: false,
             }]
         },
-        options: { responsive: true, plugins: { legend: { display: false } } }
+        options: { responsive: true, plugins: { legend: { display: true, position: 'top' } } }
     });
 })();
 
@@ -205,6 +229,69 @@ unset($_SESSION['flash']);
             }]
         },
         options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+    });
+})();
+
+// Horloge temps réel + timer refresh 60s
+(function() {
+    const clockEl = document.getElementById('dashboard-clock');
+    const refreshEl = document.getElementById('dashboard-refresh');
+    if (!clockEl) return;
+
+    const days = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+    const months = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+
+    function updateClock() {
+        const now = new Date();
+        clockEl.textContent = days[now.getDay()] + ' ' + now.getDate() + ' ' + months[now.getMonth()] + ' ' + now.getFullYear()
+            + ' — ' + String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0')
+            + ':' + String(now.getSeconds()).padStart(2,'0');
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    if (refreshEl) {
+        let remaining = 60;
+        setInterval(function () {
+            remaining--;
+            if (remaining <= 0) { location.reload(); return; }
+            refreshEl.textContent = 'Actualisation dans ' + remaining + 's';
+        }, 1000);
+    }
+})();
+
+// Animation des compteurs KPI
+(function() {
+    function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
+
+    document.querySelectorAll('[data-target]').forEach(function (el) {
+        var target = parseFloat(el.dataset.target);
+        if (isNaN(target)) return;
+        var isMoney = el.dataset.format === 'money';
+        var duration = 1200;
+        var startTime = null;
+        var origText = el.textContent;
+
+        function formatMoney(val) {
+            var parts = val.toFixed(2).split('.');
+            var intPart = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+            return intPart + ',' + parts[1] + ' Ar';
+        }
+
+        function animate(ts) {
+            if (!startTime) startTime = ts;
+            var elapsed = ts - startTime;
+            var progress = Math.min(elapsed / duration, 1);
+            var eased = easeOut(progress);
+            var current = target * eased;
+
+            el.textContent = isMoney ? formatMoney(current) : Math.round(current);
+
+            if (progress < 1) {
+                requestAnimationFrame(animate);
+            }
+        }
+        requestAnimationFrame(animate);
     });
 })();
 </script>

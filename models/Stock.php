@@ -119,14 +119,29 @@ class Stock {
                 }
             }
 
+            // Récupérer le stock avant mouvement
+            $stockBefore = $level ? (float)$level['current_stock'] : 0.0;
+            if ($data['type'] === 'in') {
+                $stockAfter = $stockBefore + $qty;
+            } elseif ($data['type'] === 'out') {
+                $stockAfter = $stockBefore - $qty;
+            } else {
+                // adjustment = valeur absolue
+                $stockAfter = $qty;
+            }
+
             $stmt = $this->db->prepare("
-                INSERT INTO stock_movements (fuel_product_id, type, quantity_liters, reference, notes, user_id, created_at)
-                VALUES (?, ?, ?, ?, ?, ?, NOW())
+                INSERT INTO stock_movements
+                    (fuel_product_id, type, quantity_liters, stock_before, stock_after,
+                     reference, notes, user_id, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW())
             ");
             $ok = $stmt->execute([
                 $data['fuel_product_id'],
                 $data['type'],
                 $data['quantity'],
+                $stockBefore,
+                $stockAfter,
                 $data['reference'] ?? null,
                 $data['notes']     ?? null,
                 $data['user_id']   ?? null,
@@ -135,15 +150,26 @@ class Stock {
 
             $id = (int)$this->db->lastInsertId();
 
-            $sign = $data['type'] === 'in' ? '+' : '-';
-            $cond = $data['type'] === 'out' ? ' AND current_stock >= ?' : '';
-            $stmt2 = $this->db->prepare("
-                UPDATE stock_levels SET current_stock = current_stock {$sign} ?, updated_at = NOW()
-                WHERE fuel_product_id = ?{$cond}
-            ");
-            $params = [$qty, $data['fuel_product_id']];
-            if ($data['type'] === 'out') $params[] = $qty;
-            $stmt2->execute($params);
+            if ($data['type'] === 'adjustment') {
+                if ($qty < 0 || ($level && $qty > $level['max_capacity'])) {
+                    $this->db->rollBack();
+                    return false;
+                }
+                $stmt2 = $this->db->prepare(
+                    "UPDATE stock_levels SET current_stock = ?, updated_at = NOW() WHERE fuel_product_id = ?"
+                );
+                $stmt2->execute([$qty, $data['fuel_product_id']]);
+            } else {
+                $sign = $data['type'] === 'in' ? '+' : '-';
+                $cond = $data['type'] === 'out' ? ' AND current_stock >= ?' : '';
+                $stmt2 = $this->db->prepare(
+                    "UPDATE stock_levels SET current_stock = current_stock {$sign} ?, updated_at = NOW()
+                     WHERE fuel_product_id = ?{$cond}"
+                );
+                $params = [$qty, $data['fuel_product_id']];
+                if ($data['type'] === 'out') $params[] = $qty;
+                $stmt2->execute($params);
+            }
             if ($stmt2->rowCount() === 0) { $this->db->rollBack(); return false; }
 
             $this->db->commit();
@@ -207,6 +233,11 @@ class Stock {
                     if ($qty > $level['current_stock']) {
                         $errors[] = 'Stock insuffisant ! Disponible : ' . number_format($level['current_stock'], 2)
                             . ' L, demandé : ' . number_format($qty, 2) . ' L.';
+                    }
+                } elseif ($data['type'] === 'adjustment') {
+                    if ($level && $qty > $level['max_capacity']) {
+                        $errors[] = 'Valeur d\'ajustement invalide ! La quantité (' . number_format($qty, 2)
+                            . ' L) dépasse la capacité maximale de la cuve (' . number_format($level['max_capacity'], 2) . ' L).';
                     }
                 }
             }

@@ -121,18 +121,41 @@ class FuelProduct {
     }
 
     public function delete(int $id): bool|string {
-        $stmt = $this->db->prepare("
-            SELECT COUNT(*) FROM sales WHERE fuel_product_id = :id
-        ");
+        $stmt = $this->db->prepare(
+            "SELECT COUNT(*) FROM sales WHERE fuel_product_id = :id"
+        );
         $stmt->execute([':id' => $id]);
         if ((int) $stmt->fetchColumn() > 0) {
             return 'linked';
         }
 
-        $stmt = $this->db->prepare("
-            DELETE FROM fuel_products WHERE id = :id
-        ");
-        return $stmt->execute([':id' => $id]);
+        try {
+            $this->db->beginTransaction();
+
+            // Supprimer les mouvements de stock liés
+            $this->db->prepare(
+                "DELETE FROM stock_movements WHERE fuel_product_id = :id"
+            )->execute([':id' => $id]);
+
+            // Supprimer la cuve dans stock_levels
+            $this->db->prepare(
+                "DELETE FROM stock_levels WHERE fuel_product_id = :id"
+            )->execute([':id' => $id]);
+
+            // Supprimer le carburant lui-même
+            $stmt = $this->db->prepare(
+                "DELETE FROM fuel_products WHERE id = :id"
+            );
+            $stmt->execute([':id' => $id]);
+
+            $this->db->commit();
+            return true;
+
+        } catch (PDOException $e) {
+            $this->db->rollBack();
+            error_log('FuelProduct::delete() erreur : ' . $e->getMessage());
+            return false;
+        }
     }
 
     public function updatePrice(int $id, float $newPrice): bool {

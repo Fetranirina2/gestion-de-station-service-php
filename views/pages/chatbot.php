@@ -9,7 +9,7 @@ $csrf = $_SESSION['csrf_token'] ?? '';
             <p class="page-subtitle"><?= __('Assistant virtuel pour l\'aide à l\'utilisation') ?></p>
         </div>
         <div class="page-actions">
-            <a href="?page=chatbot&action=clear" class="btn btn-sm btn-outline" onclick="return confirm('<?= e(__('Effacer toute la conversation ?')) ?>')">
+            <a href="?page=chatbot&action=clear" class="btn btn-sm btn-outline" data-confirm="<?= e(__('Effacer toute la conversation ?')) ?>">
                 <i class="fa fa-trash-can"></i> <?= __('Effacer') ?>
             </a>
         </div>

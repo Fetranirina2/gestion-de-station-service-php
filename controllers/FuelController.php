@@ -54,13 +54,37 @@ switch ($action) {
                 'unit'       => $_POST['unit']       ?? 'L',
                 'color'      => $_POST['color']      ?? '#4880FF',
                 'is_active'  => isset($_POST['is_active']) ? 1 : 0,
+                'max_capacity' => $_POST['max_capacity'] ?? '',
+                'min_threshold'=> $_POST['min_threshold'] ?? '',
             ];
 
             $errors = $fuelModel->validate($data);
 
+            // Validation des champs de cuve
+            if (empty($data['max_capacity']) || (float)$data['max_capacity'] <= 0) {
+                $errors['max_capacity'] = 'La capacité maximale doit être un nombre positif.';
+            }
+            if (!isset($data['min_threshold']) || $data['min_threshold'] === '' || (float)$data['min_threshold'] < 0) {
+                $errors['min_threshold'] = 'Le seuil minimum doit être un nombre positif ou nul.';
+            }
+            if (empty($errors['max_capacity']) && empty($errors['min_threshold'])) {
+                if ((float)$data['min_threshold'] >= (float)$data['max_capacity']) {
+                    $errors['min_threshold'] = 'Le seuil minimum doit être inférieur à la capacité maximale.';
+                }
+            }
+
             if (empty($errors)) {
                 $newId = $fuelModel->create($data);
                 if ($newId) {
+                    // Création automatique de la cuve dans le stock
+                    require_once APP_ROOT . '/models/Stock.php';
+                    $stockModel = new Stock();
+                    $stockModel->initLevel(
+                        $newId,
+                        0.0,
+                        (float)$data['min_threshold'],
+                        (float)$data['max_capacity']
+                    );
                     logAction(
                         'fuel_create',
                         'fuel',

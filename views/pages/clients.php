@@ -39,7 +39,7 @@
                         <form method="POST" action="index.php?page=clients&action=delete" style="display:inline">
                             <input type="hidden" name="csrf_token" value="<?= e($_SESSION['csrf_token']??'') ?>">
                             <input type="hidden" name="id" value="<?= $c['id'] ?>">
-                            <button type="submit" class="btn btn-sm btn-outline" title="<?= e(__('Supprimer')) ?>" onclick="return confirm('<?= e(__('Supprimer ce client ?')) ?>')"><i class="fa-solid fa-trash"></i></button>
+                            <button type="submit" class="btn btn-sm btn-outline" title="<?= e(__('Supprimer')) ?>" data-confirm="<?= e(__('Supprimer ce client ?')) ?>"><i class="fa-solid fa-trash"></i></button>
                         </form>
                     </div>
                 </td>

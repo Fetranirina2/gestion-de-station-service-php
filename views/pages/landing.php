@@ -1,11 +1,8 @@
 <?php
 // Page d'accueil publique — FuelMind AI
-// Design adapté du thème SymétrieLab
 $connecte = isLoggedIn();
 $nomUser  = htmlspecialchars($_SESSION['user_nom'] ?? '');
 $lang     = $_SESSION['lang'] ?? 'fr';
-
-// Traductions landing
 $t = function(string $fr, string $en) use ($lang): string {
   return $lang === 'fr' ? $fr : $en;
 };
@@ -15,800 +12,381 @@ $t = function(string $fr, string $en) use ($lang): string {
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>FuelMind AI — <?= $t('Gestion intelligente de station-service', 'Smart gas station management') ?></title>
+  <title>FuelMind AI — <?= $t('Logiciel de gestion station-service #1', 'The #1 Gas Station Management Software') ?></title>
+  <meta name="description" content="<?= $t('Gérez votre station-service intelligemment : ventes, stocks, pompes, clients, rapports PDF et assistant IA. 1 mois d\'essai gratuit, sans engagement.', 'Smart gas station management: sales, stock, pumps, clients, PDF reports and AI assistant. 1 month free trial, no commitment.') ?>">
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <style>
     :root {
-      --bg:         #0b1121;
-      --nav-bg:     rgba(11,17,33,0.88);
-      --surface:    rgba(255,255,255,0.45);
-      --surface2:   rgba(255,255,255,0.30);
-      --bord:       rgba(255,255,255,0.15);
-      --bord2:      rgba(255,255,255,0.25);
-      --bleu:       #3b82f6;
-      --bleu-dim:   rgba(59,130,246,0.1);
-      --txt:        #f1f5f9;
-      --txt2:       #94a3b8;
-      --txt3:       #64748b;
-      --noir:       #0a0a0f;
-      --accent:     #3b82f6;
-      --vert:       #10b981;
-      --orange:     #f97316;
-      --cyan:       #06b6d4;
-      --footer-bg:  rgba(15,10,5,0.72);
-      --logos-bg:   transparent;
-      --ombre:      0 8px 32px rgba(100,60,20,0.12), 0 2px 8px rgba(0,0,0,0.08);
-      --ombre-lg:   0 16px 48px rgba(100,60,20,0.18), 0 4px 16px rgba(0,0,0,0.10);
-      --ease:       cubic-bezier(.16,1,.3,1);
-      --serif:      'Instrument Serif', Georgia, serif;
-      --sans:       'Inter', sans-serif;
+      --bg:        #07090f;
+      --bg2:       #0d1117;
+      --bg3:       #111827;
+      --surface:   rgba(255,255,255,0.04);
+      --surface2:  rgba(255,255,255,0.07);
+      --bord:      rgba(255,255,255,0.08);
+      --bord2:     rgba(255,255,255,0.14);
+      --blue:      #3b82f6;
+      --blue-lt:   #60a5fa;
+      --blue-dim:  rgba(59,130,246,0.12);
+      --amber:     #f59e0b;
+      --amber-lt:  #fcd34d;
+      --amber-dim: rgba(245,158,11,0.12);
+      --green:     #10b981;
+      --orange:    #f97316;
+      --red:       #ef4444;
+      --txt:       #f8fafc;
+      --txt2:      #94a3b8;
+      --txt3:      #475569;
+      --syne:      'Syne', sans-serif;
+      --jakarta:   'Plus Jakarta Sans', sans-serif;
+      --ease:      cubic-bezier(.16,1,.3,1);
+      --ease2:     cubic-bezier(.4,0,.2,1);
     }
-
     [data-theme="light"] {
-      --bg:         #f0f2f5;
-      --nav-bg:     rgba(240,242,245,0.88);
-      --surface:    rgba(255,255,255,0.55);
-      --surface2:   rgba(255,255,255,0.35);
-      --bord:       rgba(255,255,255,0.50);
-      --bord2:      rgba(255,255,255,0.65);
-      --bleu:       #3b82f6;
-      --bleu-dim:   rgba(59,130,246,0.06);
-      --txt:        #111827;
-      --txt2:       #4b5563;
-      --txt3:       #9ca3af;
-      --noir:       #0b1121;
-      --vert:       #10b981;
-      --orange:     #f97316;
-      --cyan:       #06b6d4;
-      --footer-bg:  rgba(15,10,5,0.85);
-      --logos-bg:   transparent;
-      --ombre:      0 8px 32px rgba(100,60,20,0.08), 0 2px 8px rgba(0,0,0,0.04);
-      --ombre-lg:   0 16px 48px rgba(100,60,20,0.12), 0 4px 16px rgba(0,0,0,0.06);
+      --bg:       #f8fafc;
+      --bg2:      #f1f5f9;
+      --bg3:      #e2e8f0;
+      --surface:  rgba(0,0,0,0.04);
+      --surface2: rgba(0,0,0,0.07);
+      --bord:     rgba(0,0,0,0.08);
+      --bord2:    rgba(0,0,0,0.14);
+      --txt:      #0f172a;
+      --txt2:     #475569;
+      --txt3:     #94a3b8;
     }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth;font-size:16px}
+    body{font-family:var(--jakarta);background:var(--bg);color:var(--txt);overflow-x:hidden;line-height:1.6;-webkit-font-smoothing:antialiased}
 
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; font-size: 16px; }
+    /* ── NOISE OVERLAY ── */
+    body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.4}
 
-    body {
-      font-family: var(--sans);
-      background: radial-gradient(ellipse at top left, #d4a96a 0%, #c8956a 20%, #e8d5b0 50%, #b8906a 80%, #8b6040 100%);
-      background-attachment: fixed;
-      color: var(--txt);
-      overflow-x: hidden;
-      line-height: 1.6;
-      position: relative;
-    }
+    /* ── BACKGROUND ORBS ── */
+    .bg-orb{position:fixed;border-radius:50%;filter:blur(120px);pointer-events:none;z-index:0}
+    .bg-orb-1{width:600px;height:600px;background:radial-gradient(circle,rgba(59,130,246,0.12),transparent 70%);top:-200px;right:-100px}
+    .bg-orb-2{width:500px;height:500px;background:radial-gradient(circle,rgba(245,158,11,0.08),transparent 70%);bottom:200px;left:-150px}
+    .bg-orb-3{width:400px;height:400px;background:radial-gradient(circle,rgba(16,185,129,0.06),transparent 70%);top:50%;left:40%}
 
-    [data-theme="dark"] body {
-      background: radial-gradient(ellipse at top left, #2c1a0e 0%, #1a0f07 40%, #3d2410 70%, #1a0f07 100%);
-      background-attachment: fixed;
-    }
+    /* ── NAV ── */
+    .nav{position:fixed;top:0;left:0;right:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:0 48px;height:62px;background:rgba(7,9,15,0.7);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--bord);transition:all .3s}
+    [data-theme="light"] .nav{background:rgba(248,250,252,0.8)}
+    .nav.scrolled{box-shadow:0 8px 40px rgba(0,0,0,0.3)}
+    .nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+    .nav-logo img{height:78px;width:auto;object-fit:contain}
+    .nav-logo-txt{font-family:var(--syne);font-size:1.15rem;font-weight:800;color:var(--txt);letter-spacing:-.02em}
+    .nav-logo-txt em{font-style:normal;color:var(--blue)}
+    .nav-links{display:flex;align-items:center;gap:32px}
+    .nav-link{font-size:.82rem;font-weight:500;color:var(--txt2);text-decoration:none;transition:color .15s;letter-spacing:.01em}
+    .nav-link:hover{color:var(--txt)}
+    .nav-actions{display:flex;align-items:center;gap:8px}
+    .nav-burger{display:none;width:36px;height:36px;border-radius:8px;background:transparent;border:none;color:var(--txt2);font-size:1rem;cursor:pointer;transition:all .15s;place-items:center}
+    .nav-burger:hover{background:var(--surface2);color:var(--txt)}
 
-    body::before {
-      content: '';
-      position: fixed; inset: 0; z-index: 0;
-      background: rgba(255, 248, 240, 0.58);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      pointer-events: none;
-    }
+    .lang-sw{display:flex;align-items:center;gap:2px;background:var(--surface);border:1px solid var(--bord);border-radius:8px;padding:3px}
+    .lang-opt{display:flex;align-items:center;justify-content:center;width:30px;height:22px;border-radius:5px;cursor:pointer;opacity:.4;transition:all .15s;text-decoration:none}
+    .lang-opt.active{opacity:1;background:var(--surface2)}
+    .lang-flag{width:18px;height:13px;border-radius:2px}
+    .btn-theme{width:34px;height:34px;border-radius:8px;background:var(--surface);border:1px solid var(--bord);color:var(--txt2);font-size:.85rem;display:grid;place-items:center;cursor:pointer;transition:all .15s}
+    .btn-theme:hover{border-color:var(--bord2);color:var(--txt)}
+    .btn-login{font-size:.82rem;font-weight:600;color:var(--txt2);text-decoration:none;padding:8px 16px;border-radius:8px;background:var(--surface);border:1px solid var(--bord);transition:all .15s}
+    .btn-login:hover{border-color:var(--bord2);color:var(--txt)}
+    .btn-cta-sm{font-size:.82rem;font-weight:700;color:#fff;text-decoration:none;padding:8px 18px;background:var(--blue);border-radius:8px;transition:all .15s;letter-spacing:-.01em;white-space:nowrap}
+    .btn-cta-sm:hover{background:#2563eb;transform:translateY(-1px);box-shadow:0 4px 16px rgba(59,130,246,.35)}
 
-    [data-theme="dark"] body::before {
-      background: rgba(15, 10, 5, 0.65);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-    }
+    /* ── HERO ── */
+    .hero{position:relative;min-height:100vh;display:flex;align-items:center;padding:120px 48px 80px;overflow:hidden}
+    .hero-bg{position:absolute;inset:0;z-index:0}
+    .hero-bg img{width:100%;height:100%;object-fit:cover;opacity:.18}
+    [data-theme="light"] .hero-bg img{opacity:.45}
+    .hero-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom, transparent 0%, var(--bg) 90%)}
+    [data-theme="light"] .hero-bg::after{background:linear-gradient(to bottom, rgba(248,250,252,0.12) 0%, rgba(248,250,252,0.3) 50%, var(--bg) 90%)}
+    [data-theme="light"] .hero-h1,[data-theme="light"] .hero-sub,[data-theme="light"] .hero-desc{text-shadow:0 1px 12px rgba(0,0,0,0.18)}
+    [data-theme="light"] .hero-h1 .hi{text-shadow:none}
+    [data-theme="light"] .hero-h1 .ho{text-shadow:none}
+    .hero-content{position:relative;z-index:1;max-width:780px}
+    .hero-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:100px;background:var(--blue-dim);border:1px solid rgba(59,130,246,.25);font-size:.75rem;font-weight:600;color:var(--blue-lt);margin-bottom:28px;letter-spacing:.02em}
+    .hero-badge-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 2s infinite}
+    @keyframes blink{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(16,185,129,.4)}50%{opacity:.6;box-shadow:0 0 0 6px rgba(16,185,129,0)}}
+    .hero-h1{font-family:var(--syne);font-size:clamp(3rem,6vw,5.2rem);font-weight:800;line-height:1.05;letter-spacing:-.04em;color:var(--txt);margin-bottom:8px}
+    .hero-h1 .hi{color:var(--blue)}
+    .hero-h1 .ho{background:linear-gradient(135deg,var(--amber),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .hero-sub{font-family:var(--syne);font-size:clamp(1.3rem,2.5vw,1.9rem);font-weight:500;color:var(--txt2);line-height:1.35;margin-bottom:24px;letter-spacing:-.02em}
+    .hero-sub strong{color:var(--txt);font-weight:700}
+    .hero-desc{font-size:1rem;color:var(--txt2);line-height:1.75;max-width:560px;margin-bottom:36px}
+    .hero-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+    .btn-primary{display:inline-flex;align-items:center;gap:10px;padding:15px 28px;background:var(--blue);color:#fff;border-radius:10px;font-weight:700;font-size:.95rem;text-decoration:none;transition:all .2s var(--ease);box-shadow:0 4px 24px rgba(59,130,246,.35);letter-spacing:-.01em}
+    .btn-primary:hover{background:#2563eb;transform:translateY(-2px);box-shadow:0 8px 32px rgba(59,130,246,.45)}
+    .btn-secondary{display:inline-flex;align-items:center;gap:10px;padding:15px 28px;background:var(--surface2);color:var(--txt);border:1px solid var(--bord2);border-radius:10px;font-weight:600;font-size:.95rem;text-decoration:none;transition:all .2s var(--ease)}
+    .btn-secondary:hover{background:var(--bg3);border-color:var(--txt3);transform:translateY(-2px)}
+    .hero-trust{font-size:.78rem;color:var(--txt3);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+    .hero-trust i{color:var(--green);font-size:.7rem}
 
-    body > * {
-      position: relative;
-      z-index: 1;
-    }
+    /* ── STATS BAR ── */
+    .stats-bar{position:relative;z-index:1;background:var(--bg2);border-top:1px solid var(--bord);border-bottom:1px solid var(--bord);padding:48px 48px}
+    .stats-grid{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--bord);border-radius:16px;overflow:hidden}
+    .stat-item{padding:32px 28px;border-right:1px solid var(--bord);text-align:center;position:relative;transition:background .2s}
+    .stat-item:last-child{border-right:none}
+    .stat-item:hover{background:var(--surface)}
+    .stat-num{font-family:var(--syne);font-size:2.6rem;font-weight:800;color:var(--txt);line-height:1;margin-bottom:4px;letter-spacing:-.03em}
+    .stat-num .stat-suf{font-size:1.6rem;color:var(--blue)}
+    .stat-lbl{font-size:.8rem;color:var(--txt3);font-weight:500;letter-spacing:.02em}
+    .stat-icon{font-size:1.3rem;margin-bottom:12px}
 
-    .nav {
-      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 0 40px; height: 58px;
-      background: rgba(255, 255, 255, 0.50);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.40);
-      transition: box-shadow .3s;
-    }
-    [data-theme="dark"] .nav {
-      background: rgba(20, 12, 5, 0.70);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
-    .nav.scrolled { box-shadow: 0 8px 32px rgba(100,60,20,0.12); }
+    /* ── PROBLEM SECTION ── */
+    .section-problem{padding:100px 48px;max-width:100%;background:linear-gradient(to bottom,var(--bg2),var(--bg))}
+    .problem-inner{max-width:1100px;margin:0 auto}
+    .s-label{font-size:.72rem;font-weight:700;color:var(--blue);letter-spacing:.12em;text-transform:uppercase;margin-bottom:14px}
+    .s-label.amber{color:var(--amber)}
+    .s-label.green{color:var(--green)}
+    .s-title{font-family:var(--syne);font-size:clamp(2rem,4vw,3.2rem);font-weight:800;line-height:1.1;letter-spacing:-.04em;color:var(--txt);margin-bottom:16px}
+    .s-title em{font-style:normal;color:var(--blue)}
+    .s-title .amber-t{font-style:normal;background:linear-gradient(135deg,var(--amber),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .s-desc{font-size:1rem;color:var(--txt2);line-height:1.75;max-width:540px;margin-bottom:56px}
+    .pain-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .pain-card{padding:28px;background:var(--surface);border:1px solid var(--bord);border-radius:14px;transition:all .2s var(--ease);position:relative;overflow:hidden}
+    .pain-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--red),transparent)}
+    .pain-card:hover{background:var(--surface2);border-color:var(--bord2);transform:translateY(-4px)}
+    .pain-icon{font-size:1.6rem;margin-bottom:14px;display:block}
+    .pain-title{font-family:var(--syne);font-size:.95rem;font-weight:700;color:var(--txt);margin-bottom:8px}
+    .pain-desc{font-size:.84rem;color:var(--txt2);line-height:1.6}
+    .vs-arrow{display:flex;align-items:center;justify-content:center;margin:40px 0;gap:24px}
+    .vs-line{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--bord),transparent)}
+    .vs-badge{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;background:var(--blue-dim);border:1px solid rgba(59,130,246,.2);border-radius:100px;font-family:var(--syne);font-size:.82rem;font-weight:700;color:var(--blue-lt);letter-spacing:.05em;white-space:nowrap}
+    .solution-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .sol-card{padding:28px;background:var(--surface);border:1px solid var(--bord);border-radius:14px;transition:all .2s var(--ease);position:relative;overflow:hidden}
+    .sol-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--green),transparent)}
+    .sol-card:hover{background:var(--surface2);border-color:var(--bord2);transform:translateY(-4px)}
+    .sol-check{width:28px;height:28px;border-radius:8px;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.2);display:grid;place-items:center;margin-bottom:14px;color:var(--green);font-size:.8rem}
+    .sol-title{font-family:var(--syne);font-size:.95rem;font-weight:700;color:var(--txt);margin-bottom:8px}
+    .sol-desc{font-size:.84rem;color:var(--txt2);line-height:1.6}
 
-    .nav-logo { display: flex; align-items: center; text-decoration: none; }
-    .nav-logo img { height: 80px; width: auto; object-fit: contain; display: block; }
+    /* ── FEATURES SECTION ── */
+    .section-features{padding:100px 48px;max-width:1100px;margin:0 auto}
+    .features-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:56px;gap:24px;flex-wrap:wrap}
+    .features-header-right{font-size:.9rem;color:var(--txt2);max-width:320px;line-height:1.6}
+    .features-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--bord);border-radius:18px;overflow:hidden;border:1px solid var(--bord)}
+    .feat-card{background:var(--bg2);padding:32px 26px;transition:all .2s var(--ease);cursor:default}
+    .feat-card:hover{background:var(--surface2)}
+    .feat-icon{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;margin-bottom:18px;font-size:1.1rem}
+    .fi-blue{background:rgba(59,130,246,.12);color:var(--blue-lt)}
+    .fi-amber{background:rgba(245,158,11,.12);color:var(--amber-lt)}
+    .fi-green{background:rgba(16,185,129,.12);color:#34d399}
+    .fi-orange{background:rgba(249,115,22,.12);color:#fb923c}
+    .fi-purple{background:rgba(139,92,246,.12);color:#a78bfa}
+    .fi-cyan{background:rgba(6,182,212,.12);color:#22d3ee}
+    .fi-red{background:rgba(239,68,68,.12);color:#f87171}
+    .fi-teal{background:rgba(20,184,166,.12);color:#2dd4bf}
+    .feat-name{font-family:var(--syne);font-size:.92rem;font-weight:700;color:var(--txt);margin-bottom:8px;letter-spacing:-.01em}
+    .feat-desc{font-size:.8rem;color:var(--txt2);line-height:1.6}
 
-    .nav-liens { display: flex; align-items: center; gap: 28px; }
-    .nav-lien {
-      font-size: .82rem; font-weight: 500; color: var(--txt2);
-      text-decoration: none; transition: color .15s;
-    }
-    .nav-lien:hover { color: var(--txt); }
+    /* ── DASHBOARD DEMO ── */
+    .section-demo{padding:100px 48px;background:var(--bg2);border-top:1px solid var(--bord)}
+    .demo-inner{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 1.2fr;gap:80px;align-items:center}
+    .demo-copy .s-title{margin-bottom:12px}
+    .demo-copy .s-desc{margin-bottom:28px}
+    .demo-points{display:flex;flex-direction:column;gap:14px;margin-bottom:32px}
+    .demo-pt{display:flex;align-items:flex-start;gap:14px}
+    .demo-pt-dot{width:24px;height:24px;border-radius:7px;background:var(--blue-dim);border:1px solid rgba(59,130,246,.25);display:grid;place-items:center;flex-shrink:0;margin-top:2px}
+    .demo-pt-dot i{font-size:.65rem;color:var(--blue-lt)}
+    .demo-pt-txt{font-size:.88rem;color:var(--txt2);line-height:1.6}
+    .demo-pt-txt strong{color:var(--txt);display:block;font-size:.9rem;margin-bottom:2px}
+    .mockup{background:#0a0d16;border-radius:16px;border:1px solid rgba(255,255,255,.08);overflow:hidden;box-shadow:0 32px 80px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.04)}
+    .mockup-bar{display:flex;align-items:center;gap:7px;padding:12px 16px;background:#060810;border-bottom:1px solid rgba(255,255,255,.05)}
+    .mk-dot{width:10px;height:10px;border-radius:50%}
+    .mk-dot:nth-child(1){background:#ff5f57}.mk-dot:nth-child(2){background:#febc2e}.mk-dot:nth-child(3){background:#28c840}
+    .mockup-url{flex:1;margin:0 12px;background:rgba(255,255,255,.05);border-radius:5px;padding:4px 10px;font-size:.65rem;color:rgba(255,255,255,.3);display:flex;align-items:center;gap:6px}
+    .mockup-url i{font-size:.55rem;color:var(--green)}
+    .mockup-body{padding:20px}
+    .mk-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+    .mk-title{font-family:var(--syne);font-size:.9rem;font-weight:700;color:#fff}
+    .mk-badge{font-size:.6rem;font-weight:700;padding:3px 8px;background:rgba(59,130,246,.15);border:1px solid rgba(59,130,246,.3);color:#60a5fa;border-radius:100px;letter-spacing:.05em}
+    .mk-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+    .mk-kpi{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:12px;text-align:center}
+    .mk-kpi-v{font-family:var(--syne);font-size:1.25rem;font-weight:800;color:#fff;line-height:1}
+    .mk-kpi-l{font-size:.55rem;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.06em;margin-top:3px}
+    .mk-kpi-d{font-size:.6rem;margin-top:4px;font-weight:600}
+    .mk-kpi-d.up{color:var(--green)}.mk-kpi-d.dn{color:var(--red)}.mk-kpi-d.ok{color:var(--amber)}
+    .mk-section-label{font-size:.6rem;font-weight:700;color:rgba(255,255,255,.25);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+    .mk-bars{display:flex;flex-direction:column;gap:7px;margin-bottom:14px}
+    .mk-bar-row{display:flex;align-items:center;gap:8px}
+    .mk-bar-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+    .mk-bar-name{font-size:.65rem;color:rgba(255,255,255,.4);width:50px}
+    .mk-bar-track{flex:1;height:5px;background:rgba(255,255,255,.05);border-radius:3px;overflow:hidden}
+    .mk-bar-fill{height:100%;border-radius:3px;transition:width .8s var(--ease)}
+    .mk-bar-val{font-size:.6rem;color:rgba(255,255,255,.35);min-width:44px;text-align:right}
+    .mk-ai-msg{background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.15);border-radius:8px;padding:10px 12px;display:flex;gap:8px;align-items:flex-start}
+    .mk-ai-icon{width:22px;height:22px;border-radius:6px;background:rgba(59,130,246,.2);display:grid;place-items:center;flex-shrink:0;font-size:.6rem;color:var(--blue-lt)}
+    .mk-ai-txt{font-size:.65rem;color:rgba(255,255,255,.5);line-height:1.5}
+    .mk-ai-txt strong{color:rgba(255,255,255,.7);display:block;margin-bottom:2px}
 
-    .nav-actions { display: flex; align-items: center; gap: 6px; }
+    /* ── HOW IT WORKS ── */
+    .section-how{padding:100px 48px}
+    .how-inner{max-width:1100px;margin:0 auto}
+    .how-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:0;position:relative;margin-top:60px}
+    .how-steps::before{content:'';position:absolute;top:36px;left:17%;right:17%;height:1px;background:linear-gradient(90deg,transparent,var(--bord2),var(--bord2),transparent);z-index:0}
+    .how-step{padding:0 32px;text-align:center;position:relative;z-index:1}
+    .how-num{width:72px;height:72px;border-radius:50%;background:var(--bg2);border:1px solid var(--bord2);display:grid;place-items:center;margin:0 auto 24px;position:relative}
+    .how-num-inner{font-family:var(--syne);font-size:1.4rem;font-weight:800;color:var(--txt2)}
+    .how-step:nth-child(1) .how-num{border-color:rgba(59,130,246,.4);box-shadow:0 0 0 6px rgba(59,130,246,.06)}
+    .how-step:nth-child(1) .how-num-inner{color:var(--blue)}
+    .how-step:nth-child(2) .how-num{border-color:rgba(245,158,11,.4);box-shadow:0 0 0 6px rgba(245,158,11,.06)}
+    .how-step:nth-child(2) .how-num-inner{color:var(--amber)}
+    .how-step:nth-child(3) .how-num{border-color:rgba(16,185,129,.4);box-shadow:0 0 0 6px rgba(16,185,129,.06)}
+    .how-step:nth-child(3) .how-num-inner{color:var(--green)}
+    .how-step-icon{font-size:1.4rem;margin-bottom:14px}
+    .how-step-title{font-family:var(--syne);font-size:1.05rem;font-weight:700;color:var(--txt);margin-bottom:8px}
+    .how-step-desc{font-size:.85rem;color:var(--txt2);line-height:1.7}
+    .how-step-time{display:inline-block;margin-top:10px;padding:4px 10px;background:var(--surface);border:1px solid var(--bord);border-radius:100px;font-size:.7rem;font-weight:600;color:var(--txt3)}
 
-    .nav-burger {
-      display: none; width: 34px; height: 34px; border-radius: 7px;
-      background: transparent; border: none;
-      color: var(--txt2); font-size: 1.1rem; cursor: pointer;
-      transition: all .15s; flex-shrink: 0;
-    }
-    .nav-burger:hover { background: rgba(255,255,255,0.06); color: var(--txt); }
-    [data-theme="light"] .nav-burger:hover { background: rgba(0,0,0,0.05); }
-    .nav-btn-icon {
-      width: 34px; height: 34px; border-radius: 7px;
-      background: rgba(255, 255, 255, 0.15);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      border: 1px solid rgba(255, 255, 255, 0.20);
-      color: var(--txt2); font-size: .95rem;
-      display: grid; place-items: center; cursor: pointer;
-      transition: all .15s; flex-shrink: 0;
-    }
-    .nav-btn-icon:hover { background: rgba(255,255,255,0.25); color: var(--txt); }
-    [data-theme="dark"] .nav-btn-icon { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.08); }
-    [data-theme="dark"] .nav-btn-icon:hover { background: rgba(255,255,255,0.10); }
+    /* ── COMPARISON TABLE ── */
+    .section-compare{padding:80px 48px;background:var(--bg2);border-top:1px solid var(--bord)}
+    .compare-inner{max-width:900px;margin:0 auto}
+    .cmp-header{text-align:center;margin-bottom:48px}
+    .cmp-table{width:100%;border-collapse:collapse;border-radius:14px;overflow:hidden;border:1px solid var(--bord)}
+    .cmp-table thead th{padding:16px 24px;font-family:var(--syne);font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:var(--bg3)}
+    .cmp-table thead th:first-child{text-align:left;color:var(--txt2)}
+    .cmp-table thead th:nth-child(2){color:var(--txt3);background:rgba(239,68,68,.06)}
+    .cmp-table thead th:nth-child(3){color:var(--blue-lt);background:rgba(59,130,246,.08)}
+    .cmp-table tbody tr{border-top:1px solid var(--bord)}
+    .cmp-table tbody tr:hover td{background:var(--surface)}
+    .cmp-table td{padding:14px 24px;font-size:.88rem;color:var(--txt2)}
+    .cmp-table td:first-child{font-weight:600;color:var(--txt)}
+    .cmp-table td:nth-child(2){text-align:center;color:var(--red);background:rgba(239,68,68,.03)}
+    .cmp-table td:nth-child(3){text-align:center;color:var(--green);background:rgba(59,130,246,.03)}
+    .cmp-yes{color:var(--green)!important}.cmp-no{color:var(--red)!important}
 
-    .lang-switcher {
-      position: relative;
-      display: flex; align-items: center; gap: 2px;
-      background: rgba(255, 255, 255, 0.20);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      border-radius: 7px; padding: 3px;
-      transition: background .2s;
-    }
-    .lang-switcher:hover { background: rgba(255,255,255,0.30); }
-    [data-theme="dark"] .lang-switcher { background: rgba(255,255,255,0.06); }
-    [data-theme="dark"] .lang-switcher:hover { background: rgba(255,255,255,0.10); }
-    .lang-option {
-      position: relative; z-index: 1;
-      display: flex; align-items: center; justify-content: center;
-      width: 28px; height: 22px; border-radius: 5px;
-      cursor: pointer; transition: all .15s;
-      opacity: .5;
-    }
-    .lang-option.active { opacity: 1; }
-    .lang-option .lang-flag { width: 18px; height: 13px; border-radius: 2px; display: block; }
-    .lang-slider {
-      position: absolute; top: 3px; left: 3px;
-      width: 28px; height: 22px; border-radius: 5px;
-      background: rgba(255,255,255,0.08);
-      transition: transform .2s var(--ease); z-index: 0;
-    }
-    [data-theme="light"] .lang-slider { background: rgba(0,0,0,0.06); }
-    .lang-option[data-lang="en"].active ~ .lang-slider { transform: translateX(30px); }
+    /* ── TESTIMONIALS ── */
+    .section-testi{padding:100px 48px}
+    .testi-inner{max-width:1100px;margin:0 auto}
+    .testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:48px}
+    .testi-card{background:var(--bg2);border:1px solid var(--bord);border-radius:16px;padding:28px;transition:all .2s var(--ease);position:relative}
+    .testi-card:hover{border-color:var(--bord2);transform:translateY(-3px);box-shadow:0 12px 40px rgba(0,0,0,.25)}
+    .testi-stars{display:flex;gap:3px;margin-bottom:14px}
+    .testi-stars i{color:var(--amber);font-size:.8rem}
+    .testi-metric{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.15);border-radius:100px;margin-bottom:14px}
+    .testi-metric-val{font-family:var(--syne);font-size:.85rem;font-weight:700;color:var(--green)}
+    .testi-metric-lbl{font-size:.72rem;color:var(--txt3)}
+    .testi-text{font-size:.88rem;color:var(--txt2);line-height:1.75;font-style:italic;margin-bottom:20px}
+    .testi-author{display:flex;align-items:center;gap:12px}
+    .testi-av{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-family:var(--syne);font-weight:700;font-size:.85rem;color:#fff;flex-shrink:0}
+    .testi-name{font-size:.85rem;font-weight:700;color:var(--txt)}
+    .testi-role{font-size:.72rem;color:var(--txt3)}
 
-    .btn-nav-login {
-      font-size: .82rem; font-weight: 600; color: var(--txt);
-      text-decoration: none; padding: 7px 14px;
-      border-radius: 7px;
-      background: rgba(255, 255, 255, 0.12);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      transition: background .15s;
-    }
-    .btn-nav-login:hover { background: rgba(255,255,255,0.25); }
-    [data-theme="dark"] .btn-nav-login { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.08); }
-    [data-theme="dark"] .btn-nav-login:hover { background: rgba(255,255,255,0.10); }
-    .btn-nav-cta {
-      font-size: .82rem; font-weight: 700; color: #fff;
-      text-decoration: none; padding: 7px 16px;
-      background: var(--bleu); border-radius: 7px;
-      transition: all .15s; letter-spacing: -.01em;
-    }
-    .btn-nav-cta:hover { background: #2563eb; transform: translateY(-1px); }
+    /* ── PRICING ── */
+    .section-pricing{padding:100px 48px;background:var(--bg2);border-top:1px solid var(--bord)}
+    .pricing-inner{max-width:980px;margin:0 auto}
+    .pricing-header{text-align:center;margin-bottom:56px}
+    .pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:start}
+    .price-card{background:var(--bg3);border:1px solid var(--bord);border-radius:18px;padding:32px;transition:all .2s var(--ease)}
+    .price-card.featured{background:var(--blue);border-color:var(--blue);position:relative;transform:scale(1.04);box-shadow:0 20px 60px rgba(59,130,246,.3)}
+    .price-card.featured *{color:#fff!important}
+    .price-card.featured .price-feat i{color:rgba(255,255,255,.7)!important}
+    .price-card.featured .price-badge{background:rgba(255,255,255,.2);color:#fff;border-color:rgba(255,255,255,.3)}
+    .price-badge{display:inline-flex;align-items:center;padding:4px 10px;background:var(--amber-dim);border:1px solid rgba(245,158,11,.2);border-radius:100px;font-size:.7rem;font-weight:700;color:var(--amber);margin-bottom:20px}
+    .price-name{font-family:var(--syne);font-size:1.1rem;font-weight:700;color:var(--txt);margin-bottom:6px}
+    .price-amount{font-family:var(--syne);font-size:3rem;font-weight:800;color:var(--txt);line-height:1;margin-bottom:4px}
+    .price-amount sup{font-size:1.2rem;font-weight:600;color:var(--txt2)}
+    .price-period{font-size:.8rem;color:var(--txt3);margin-bottom:24px}
+    .price-feats{display:flex;flex-direction:column;gap:10px;margin-bottom:28px}
+    .price-feat{display:flex;align-items:center;gap:10px;font-size:.85rem;color:var(--txt2)}
+    .price-feat i{color:var(--green);font-size:.7rem;flex-shrink:0}
+    .btn-price{display:block;width:100%;padding:13px;text-align:center;border-radius:9px;font-weight:700;font-size:.88rem;text-decoration:none;transition:all .2s var(--ease)}
+    .btn-price-primary{background:#fff;color:var(--blue)}
+    .btn-price-primary:hover{background:rgba(255,255,255,.9)}
+    .btn-price-ghost{background:var(--surface);color:var(--txt);border:1px solid var(--bord)}
+    .btn-price-ghost:hover{background:var(--surface2);border-color:var(--bord2)}
+    .price-note{font-size:.72rem;color:var(--txt3);text-align:center;margin-top:10px}
 
-    .hero {
-      min-height: auto;
-      padding: 140px 60px 100px;
-      position: relative;
-      background: url('assets/images/fond.png') center/cover no-repeat;
-    }
-    [data-theme="light"] .hero .hero-titre,
-    [data-theme="light"] .hero .hero-titre-saas,
-    [data-theme="light"] .hero .hero-titre-saas strong,
-    [data-theme="light"] .hero .hero-sous-titre,
-    [data-theme="light"] .hero .hero-note,
-    [data-theme="light"] .hero .hero-badge-label,
-    [data-theme="light"] .hero .hero-badge { color: #fff; }
-    [data-theme="light"] .hero .hero-badge { background: rgba(0,0,0,0.20); border-color: rgba(255,255,255,0.15); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
-    [data-theme="light"] .hero .btn-hero-secondary { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.2); color: #fff; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
-    [data-theme="light"] .hero .btn-hero-secondary:hover { background: rgba(255,255,255,0.25); }
-    [data-theme="dark"] .hero::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: rgba(15, 10, 5, 0.10);
-      backdrop-filter: blur(2px);
-      -webkit-backdrop-filter: blur(2px);
-      z-index: 0;
-    }
-    [data-theme="dark"] .hero::before {
-      background: rgba(15, 10, 5, 0.10);
-      backdrop-filter: blur(2px);
-      -webkit-backdrop-filter: blur(4px);
-    }
-    .hero-inner,
-    .hero-gauche {
-      position: relative;
-      z-index: 1;
-    }
+    /* ── FAQ ── */
+    .section-faq{padding:100px 48px}
+    .faq-inner{max-width:720px;margin:0 auto}
+    .faq-header{text-align:center;margin-bottom:48px}
+    .faq-list{display:flex;flex-direction:column;gap:8px}
+    .faq-item{background:var(--bg2);border:1px solid var(--bord);border-radius:12px;overflow:hidden;transition:border-color .2s}
+    .faq-item.open{border-color:var(--bord2)}
+    .faq-q{display:flex;align-items:center;justify-content:space-between;padding:20px 22px;cursor:pointer;gap:16px}
+    .faq-q-txt{font-family:var(--syne);font-size:.92rem;font-weight:600;color:var(--txt);line-height:1.4}
+    .faq-icon{width:28px;height:28px;border-radius:7px;background:var(--surface);display:grid;place-items:center;flex-shrink:0;color:var(--txt3);font-size:.75rem;transition:all .2s}
+    .faq-item.open .faq-icon{background:var(--blue-dim);color:var(--blue-lt);transform:rotate(45deg)}
+    .faq-a{max-height:0;overflow:hidden;transition:max-height .35s var(--ease2),padding .25s}
+    .faq-item.open .faq-a{max-height:300px}
+    .faq-a-inner{padding:0 22px 20px;font-size:.88rem;color:var(--txt2);line-height:1.75}
 
-    .hero-inner {
-      max-width: 700px;
-      display: flex;
-      flex-direction: column;
-    }
+    /* ── FINAL CTA ── */
+    .section-cta{padding:120px 48px;text-align:center;position:relative;overflow:hidden}
+    .cta-bg{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(59,130,246,.08) 0%,transparent 70%)}
+    .cta-inner{position:relative;z-index:1;max-width:680px;margin:0 auto}
+    .cta-label{display:inline-flex;align-items:center;gap:8px;padding:6px 16px;background:var(--amber-dim);border:1px solid rgba(245,158,11,.2);border-radius:100px;font-size:.75rem;font-weight:700;color:var(--amber);margin-bottom:24px;letter-spacing:.05em}
+    .cta-title{font-family:var(--syne);font-size:clamp(2.4rem,5vw,4rem);font-weight:800;line-height:1.08;letter-spacing:-.04em;color:var(--txt);margin-bottom:20px}
+    .cta-title em{font-style:normal;color:var(--blue)}
+    .cta-sub{font-size:1rem;color:var(--txt2);line-height:1.75;margin-bottom:36px}
+    .cta-actions{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+    .cta-reassure{font-size:.8rem;color:var(--txt3);display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
+    .cta-reassure span{display:flex;align-items:center;gap:5px}
+    .cta-reassure i{color:var(--green);font-size:.65rem}
 
-    .hero-gauche {
-      display: flex; flex-direction: column;
-      animation: fadeUp .6s var(--ease) both;
-    }
+    /* ── FOOTER ── */
+    .footer{background:#030508;padding:64px 48px 32px;border-top:1px solid var(--bord)}
+    .footer-inner{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:2.2fr 1fr 1fr 1fr;gap:48px;margin-bottom:48px}
+    .footer-brand-name{font-family:var(--syne);font-size:1.1rem;font-weight:800;color:#fff;margin-bottom:12px}
+    .footer-brand-name em{font-style:normal;color:#60a5fa}
+    .footer-brand-desc{font-size:.82rem;color:rgba(255,255,255,.3);line-height:1.7;margin-bottom:20px}
+    .footer-wa{display:inline-flex;align-items:center;gap:8px;padding:9px 18px;background:rgba(37,211,102,.1);border:1px solid rgba(37,211,102,.2);border-radius:8px;font-size:.82rem;font-weight:600;color:#25d366;text-decoration:none;transition:all .15s}
+    .footer-wa:hover{background:rgba(37,211,102,.15);transform:translateY(-1px)}
+    .footer-col-title{font-family:var(--syne);font-size:.72rem;font-weight:700;color:rgba(255,255,255,.5);letter-spacing:.1em;text-transform:uppercase;margin-bottom:16px}
+    .footer-lnk{display:block;font-size:.82rem;color:rgba(255,255,255,.3);text-decoration:none;margin-bottom:10px;transition:color .15s}
+    .footer-lnk:hover{color:rgba(255,255,255,.7)}
+    .footer-bottom{max-width:1100px;margin:0 auto;padding-top:24px;border-top:1px solid rgba(255,255,255,.04);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+    .footer-bottom-txt{font-size:.78rem;color:rgba(255,255,255,.2)}
+    .footer-tech-badges{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .tech-b{font-size:.68rem;padding:3px 8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:5px;color:rgba(255,255,255,.25)}
 
-    .hero-badge {
-      display: inline-flex; align-items: center; gap: 7px;
-      padding: 5px 12px; border-radius: 999px;
-      background: rgba(255, 255, 255, 0.25);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      border: 1px solid rgba(255, 255, 255, 0.30);
-      font-size: .75rem; font-weight: 600; color: var(--txt2);
-      margin-bottom: 24px; box-shadow: var(--ombre);
-      width: fit-content;
-    }
-    [data-theme="dark"] .hero-badge {
-      background: rgba(0,0,0,0.25);
-      border-color: rgba(255,255,255,0.12);
-    }
-    .hero-badge-dot {
-      width: 6px; height: 6px; border-radius: 50%;
-      background: var(--vert); animation: pulse 2s infinite;
-    }
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: .6; transform: scale(1.3); }
-    }
+    /* ── ANIMATIONS & REVEALS ── */
+    @keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+    .reveal{opacity:0;transform:translateY(28px);transition:opacity .65s var(--ease),transform .65s var(--ease)}
+    .reveal.visible{opacity:1;transform:translateY(0)}
+    .reveal-delay-1{transition-delay:.1s}.reveal-delay-2{transition-delay:.2s}.reveal-delay-3{transition-delay:.3s}
+    .hero-content{animation:fadeUp .7s var(--ease) both}
 
-    .hero-badge-label {
-      font-size: .82rem; font-weight: 500; color: var(--txt2);
-      letter-spacing: .01em; margin-bottom: 12px;
-    }
+    /* ── GRADIENT TEXT UTILITY ── */
+    .grad-blue{background:linear-gradient(135deg,var(--blue-lt),#818cf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
 
-    .hero-titre {
-      font-family: var(--serif);
-      font-size: clamp(2.8rem, 4.5vw, 4rem);
-      line-height: 1.08;
-      color: var(--txt);
-      letter-spacing: -.04em;
-      margin-bottom: 6px;
-    }
-    .hero-titre em { font-style: italic; color: var(--bleu); }
-
-    .hero-titre-saas {
-      font-family: var(--serif);
-      font-size: clamp(1.4rem, 2.5vw, 1.9rem);
-      line-height: 1.3;
-      color: var(--txt2);
-      letter-spacing: -.02em;
-      margin-bottom: 20px;
-      font-weight: 400;
-    }
-    .hero-titre-saas strong { color: var(--txt); font-weight: 700; }
-
-    .hero-sous-titre {
-      font-size: .95rem; font-weight: 400;
-      color: var(--txt2); line-height: 1.7;
-      margin-bottom: 32px; max-width: 440px;
-    }
-
-    .hero-actions {
-      display: flex; align-items: center; gap: 12px;
-      flex-wrap: wrap; margin-bottom: 16px;
-    }
-    .btn-hero-primary {
-      display: flex; align-items: center; gap: 8px;
-      padding: 12px 22px; background: var(--bleu);
-      color: #fff; border-radius: 9px; font-weight: 700;
-      font-size: .88rem; text-decoration: none;
-      transition: all .18s var(--ease); letter-spacing: -.01em;
-      box-shadow: 0 2px 8px rgba(59,130,246,0.3);
-    }
-    .btn-hero-primary:hover { background: #2563eb; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(59,130,246,0.4); }
-    .btn-hero-secondary {
-      display: flex; align-items: center; gap: 8px;
-      padding: 12px 22px; background: rgba(255, 255, 255, 0.25);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      color: var(--txt); border: 1px solid rgba(255, 255, 255, 0.35);
-      border-radius: 9px; font-weight: 600;
-      font-size: .88rem; text-decoration: none;
-      transition: all .18s var(--ease);
-      box-shadow: var(--ombre);
-    }
-    .btn-hero-secondary:hover { background: rgba(255,255,255,0.35); border-color: rgba(255,255,255,0.50); transform: translateY(-2px); box-shadow: var(--ombre-lg); }
-    [data-theme="dark"] .btn-hero-secondary {
-      background: rgba(255,255,255,0.08);
-      border-color: rgba(255,255,255,0.12);
-    }
-    [data-theme="dark"] .btn-hero-secondary:hover {
-      background: rgba(255,255,255,0.12);
-    }
-
-    .hero-note {
-      font-size: .75rem; color: var(--txt3); font-weight: 500;
-    }
-    .hero-note span { margin: 0 6px; opacity: .4; }
-
-    .hero-titre br { display: none; }
-    .hero-sous-titre { max-width: 560px; }
-
-    .section-logos {
-      padding: 36px 0;
-      text-align: center;
-      border-top: 1px solid rgba(255,255,255,0.20);
-      border-bottom: 1px solid rgba(255,255,255,0.20);
-      background: rgba(255, 255, 255, 0.20);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      overflow: hidden;
-    }
-    [data-theme="dark"] .section-logos {
-      background: rgba(255,255,255,0.03);
-      border-color: rgba(255,255,255,0.06);
-    }
-    .logos-titre {
-      font-size: .75rem; font-weight: 600; color: var(--txt3);
-      letter-spacing: .1em; text-transform: uppercase; margin-bottom: 20px;
-    }
-    .logos-carousel {
-      position: relative; overflow: hidden;
-      -webkit-mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
-      mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
-    }
-    .logos-track {
-      display: flex; align-items: center;
-      width: max-content;
-      animation: ticker 28s linear infinite;
-    }
-    .logos-track:hover { animation-play-state: paused; }
-    @keyframes ticker {
-      0%   { transform: translateX(0); }
-      100% { transform: translateX(-16.666%); }
-    }
-    .logo-item {
-      display: flex; flex-direction: column; align-items: center; gap: 7px;
-      flex-shrink: 0; cursor: default; padding: 0 32px;
-      transition: transform .2s var(--ease);
-    }
-    .logo-item:hover { transform: translateY(-3px); }
-    .logo-item img { width: 36px; height: 36px; object-fit: contain; filter: brightness(0.8); }
-    .logo-item span {
-      font-size: .7rem; font-weight: 600; color: var(--txt3);
-      white-space: nowrap; transition: color .15s;
-    }
-    .logo-item:hover span { color: var(--txt2); }
-
-    .section { padding: 100px 40px; max-width: 1100px; margin: 0 auto; }
-    .section-label {
-      font-size: .75rem; font-weight: 700; color: var(--bleu);
-      letter-spacing: .1em; text-transform: uppercase;
-      margin-bottom: 12px;
-    }
-    .section-titre {
-      font-family: var(--serif);
-      font-size: clamp(2rem, 4vw, 3rem);
-      line-height: 1.15; color: var(--txt);
-      letter-spacing: -.03em; margin-bottom: 16px;
-      max-width: 600px;
-    }
-    .section-titre em { font-style: italic; color: var(--bleu); }
-    .section-sous-titre {
-      font-size: 1rem; color: var(--txt2);
-      max-width: 480px; line-height: 1.7; margin-bottom: 60px;
-    }
-
-    .grille-features {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 1px;
-      background: rgba(255,255,255,0.30);
-      border: 1px solid rgba(255,255,255,0.35);
-      border-radius: 18px;
-      overflow: hidden;
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-    }
-    [data-theme="dark"] .grille-features {
-      background: rgba(255,255,255,0.08);
-      border-color: rgba(255,255,255,0.10);
-    }
-    .feature-card {
-      background: rgba(255, 255, 255, 0.40);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      padding: 32px 28px;
-      transition: background .2s;
-    }
-    .feature-card:hover { background: rgba(255,255,255,0.55); }
-    [data-theme="dark"] .feature-card {
-      background: rgba(255,255,255,0.06);
-    }
-    [data-theme="dark"] .feature-card:hover {
-      background: rgba(255,255,255,0.10);
-    }
-    .feature-icone {
-      width: 40px; height: 40px; border-radius: 10px;
-      display: grid; place-items: center;
-      margin-bottom: 16px; font-size: 1.3rem;
-    }
-    .feature-icone.bleu  { background: rgba(59,130,246,0.12); }
-    .feature-icone.vert  { background: rgba(16,185,129,0.12); }
-    .feature-icone.orange{ background: rgba(249,115,22,0.12); }
-    .feature-icone.cyan  { background: rgba(6,182,212,0.12); }
-    .feature-icone.violet{ background: rgba(139,92,246,0.12); }
-    .feature-titre {
-      font-size: .95rem; font-weight: 700; color: var(--txt);
-      margin-bottom: 8px; letter-spacing: -.01em;
-    }
-    .feature-desc {
-      font-size: .84rem; color: var(--txt2); line-height: 1.6;
-    }
-
-    .etapes {
-      display: grid; grid-template-columns: repeat(3, 1fr);
-      gap: 40px; margin-top: 60px;
-    }
-    .etape { position: relative; }
-    .etape-num {
-      font-family: var(--serif); font-size: 3rem;
-      color: rgba(255,255,255,0.06); font-weight: 400;
-      line-height: 1; margin-bottom: 16px;
-    }
-    .etape-titre {
-      font-size: 1rem; font-weight: 700; color: var(--txt);
-      margin-bottom: 8px; letter-spacing: -.01em;
-    }
-    .etape-desc { font-size: .84rem; color: var(--txt2); line-height: 1.6; }
-    .etape-ligne {
-      position: absolute; top: 24px; right: -20px;
-      width: 40px; height: 1px; background: var(--bord);
-    }
-
-    .section-fonc {
-      background: rgba(255, 255, 255, 0.25);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      border-top: 1px solid rgba(255,255,255,0.20);
-      border-bottom: 1px solid rgba(255,255,255,0.20);
-    }
-    [data-theme="dark"] .section-fonc {
-      background: rgba(255,255,255,0.04);
-      border-color: rgba(255,255,255,0.06);
-    }
-    .demo-card {
-      background: rgba(255, 255, 255, 0.35);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border-radius: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.40);
-    }
-    [data-theme="dark"] .demo-card {
-      background: rgba(15, 10, 5, 0.55);
-      border-color: rgba(255,255,255,0.08);
-    }
-    .demo-barre {
-      background: rgba(255,255,255,0.15);
-      border-bottom: 1px solid rgba(255,255,255,0.10);
-    }
-    [data-theme="dark"] .demo-barre {
-      background: rgba(0,0,0,0.20);
-    }
-    .footer { background: rgba(15, 10, 5, 0.72);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-    }
-    .demo-stat { background: rgba(128,128,128,0.04); }
-    .section-fonc-inner {
-      max-width: 1100px; margin: 0 auto;
-      display: grid; grid-template-columns: 1fr 1fr;
-      gap: 80px; align-items: center;
-      padding: 100px 40px;
-    }
-    .fonc-titre {
-      font-family: var(--serif);
-      font-size: clamp(2rem, 3.5vw, 2.8rem);
-      line-height: 1.15; letter-spacing: -.03em;
-      margin-bottom: 16px; color: var(--txt);
-    }
-    .fonc-titre em { font-style: italic; color: var(--bleu); }
-    .fonc-desc { font-size: .95rem; color: var(--txt2); line-height: 1.7; margin-bottom: 28px; }
-    .fonc-features { display: flex; flex-direction: column; gap: 12px; }
-    .fonc-feature {
-      display: flex; align-items: flex-start; gap: 12px;
-    }
-    .fonc-feature-check {
-      width: 20px; height: 20px; border-radius: 50%;
-      background: rgba(59,130,246,0.2); border: 1px solid rgba(59,130,246,0.4);
-      display: grid; place-items: center; flex-shrink: 0; margin-top: 2px;
-    }
-    .fonc-feature-check svg { width: 10px; height: 10px; stroke: #60a5fa; stroke-width: 2.5; fill: none; }
-    .fonc-feature-texte { font-size: .88rem; color: var(--txt2); line-height: 1.5; }
-
-    .demo-card {
-      background: #0f172a; border-radius: 14px;
-      border: 1px solid rgba(255,255,255,0.06);
-      overflow: hidden;
-      box-shadow: 0 24px 60px rgba(0,0,0,0.4);
-    }
-    .demo-barre {
-      display: flex; align-items: center; gap: 7px;
-      padding: 11px 14px; background: #0a0f1e;
-      border-bottom: 1px solid rgba(255,255,255,0.04);
-    }
-    .demo-point { width: 9px; height: 9px; border-radius: 50%; }
-    .demo-point:nth-child(1) { background: #ff5f57; }
-    .demo-point:nth-child(2) { background: #febc2e; }
-    .demo-point:nth-child(3) { background: #28c840; }
-    .demo-content { padding: 20px; }
-    .demo-header-ligne {
-      display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 14px;
-    }
-    .demo-titre-mock { font-size: .95rem; font-weight: 700; color: #fff; }
-    .demo-badge-ia {
-      font-size: .65rem; font-weight: 700; padding: 3px 8px;
-      background: rgba(59,130,246,0.2); border: 1px solid rgba(59,130,246,0.4);
-      color: #60a5fa; border-radius: 999px; letter-spacing: .05em;
-    }
-    .demo-stats {
-      display: grid; grid-template-columns: repeat(4, 1fr);
-      gap: 8px; margin-bottom: 14px;
-    }
-    .demo-stat {
-      background: rgba(255, 255, 255, 0.15);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
-      border-radius: 8px;
-      padding: 10px; text-align: center;
-      border: 1px solid rgba(255, 255, 255, 0.20);
-    }
-    [data-theme="dark"] .demo-stat {
-      background: rgba(0,0,0,0.15);
-      border-color: rgba(255,255,255,0.06);
-    }
-    .demo-stat-num {
-      font-family: var(--serif); font-size: 1.3rem;
-      color: #fff; line-height: 1; margin-bottom: 2px;
-    }
-    .demo-stat-label {
-      font-size: .6rem; color: rgba(255,255,255,.4);
-      text-transform: uppercase; letter-spacing: .04em;
-    }
-    .demo-barres { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
-    .demo-barre-row { display: flex; align-items: center; gap: 8px; }
-    .demo-barre-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
-    .demo-barre-track {
-      flex: 1; height: 6px; background: rgba(255,255,255,0.06);
-      border-radius: 3px; overflow: hidden;
-    }
-    .demo-barre-fill {
-      height: 100%; border-radius: 3px;
-      transition: width .6s var(--ease);
-    }
-    .demo-barre-label { font-size: .65rem; color: rgba(255,255,255,.4); min-width: 28px; text-align: right; }
-
-    .section-apropos {
-      background: rgba(255, 255, 255, 0.25);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      border-top: 1px solid rgba(255,255,255,0.20);
-    }
-    [data-theme="dark"] .section-apropos {
-      background: rgba(255,255,255,0.04);
-      border-top-color: rgba(255,255,255,0.06);
-    }
-    .apropos-inner {
-      max-width: 1100px; margin: 0 auto;
-      display: grid; grid-template-columns: 1fr 1fr;
-      gap: 80px; align-items: center;
-      padding: 100px 40px;
-    }
-    .apropos-avatar {
-      width: 72px; height: 72px; border-radius: 18px;
-      background: linear-gradient(135deg, rgba(59,130,246,0.30), rgba(6,182,212,0.30));
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 1px solid rgba(255,255,255,0.30);
-      display: grid; place-items: center;
-      margin-bottom: 24px; font-size: 2rem;
-      box-shadow: 0 8px 24px rgba(59,130,246,0.15);
-    }
-    [data-theme="dark"] .apropos-avatar {
-      background: linear-gradient(135deg, rgba(59,130,246,0.15), rgba(6,182,212,0.15));
-      border-color: rgba(255,255,255,0.08);
-    }
-    .apropos-titre {
-      font-family: var(--serif);
-      font-size: clamp(1.8rem, 3vw, 2.4rem);
-      line-height: 1.2; letter-spacing: -.03em;
-      margin-bottom: 16px; color: var(--txt);
-    }
-    .apropos-titre em { font-style: italic; color: var(--bleu); }
-    .apropos-texte {
-      font-size: .93rem; color: var(--txt2);
-      line-height: 1.8; margin-bottom: 24px;
-    }
-    .apropos-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
-    .tech-badge {
-      font-family: var(--sans); font-size: .72rem; font-weight: 500;
-      padding: 5px 11px; border-radius: 6px;
-      background: rgba(255, 255, 255, 0.20);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      color: var(--txt2); transition: all .15s;
-    }
-    .tech-badge:hover { border-color: var(--bleu); color: var(--bleu); background: var(--bleu-dim); }
-    [data-theme="dark"] .tech-badge { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.08); }
-    [data-theme="dark"] .tech-badge:hover { background: rgba(59,130,246,0.12); }
-    .btn-contact {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 12px 22px; background: var(--bleu);
-      color: #fff; border-radius: 9px; font-weight: 700;
-      font-size: .88rem; text-decoration: none;
-      transition: all .18s var(--ease);
-      box-shadow: 0 2px 12px rgba(59,130,246,0.25);
-    }
-    .btn-contact:hover { background: #2563eb; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(59,130,246,0.3); }
-
-    .apropos-stats {
-      display: grid; grid-template-columns: 1fr 1fr;
-      gap: 16px;
-    }
-    .stat-card {
-      background: rgba(255, 255, 255, 0.40);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.40);
-      border-radius: 14px; padding: 20px;
-      text-align: center;
-    }
-    [data-theme="dark"] .stat-card {
-      background: rgba(20, 12, 5, 0.50);
-      border-color: rgba(255,255,255,0.08);
-    }
-    .stat-num {
-      font-family: var(--serif); font-size: 2.4rem;
-      color: var(--txt); line-height: 1; margin-bottom: 4px;
-    }
-    .stat-label { font-size: .75rem; color: var(--txt3); font-weight: 500; }
-
-    .section-cta {
-      padding: 120px 40px;
-      text-align: center;
-    }
-    .cta-inner { max-width: 600px; margin: 0 auto; }
-    .cta-titre {
-      font-family: var(--serif);
-      font-size: clamp(2.5rem, 5vw, 4rem);
-      line-height: 1.1; letter-spacing: -.04em;
-      color: var(--txt); margin-bottom: 20px;
-    }
-    .cta-titre em { font-style: italic; color: var(--bleu); }
-    .cta-sous-titre {
-      font-size: 1rem; color: var(--txt2); line-height: 1.7; margin-bottom: 36px;
-    }
-    .cta-actions { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
-
-    .footer {
-      background: #05080f; color: rgba(255,255,255,.5);
-      padding: 60px 40px 32px;
-      border-top: 1px solid var(--bord);
-    }
-    .footer-inner {
-      max-width: 1100px; margin: 0 auto;
-      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
-      gap: 48px; margin-bottom: 48px;
-    }
-    .footer-logo-nom { font-size: 1rem; font-weight: 700; color: #fff; margin-bottom: 10px; }
-    .footer-logo-nom em { font-style: normal; color: #60a5fa; }
-    .footer-desc { font-size: .82rem; line-height: 1.6; color: rgba(255,255,255,.35); }
-    .footer-col-titre { font-size: .75rem; font-weight: 700; color: #fff; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 14px; }
-    .footer-lien {
-      display: block; font-size: .82rem; color: rgba(255,255,255,.45);
-      text-decoration: none; margin-bottom: 8px; transition: color .15s;
-    }
-    .footer-lien:hover { color: #fff; }
-    .footer-bas {
-      max-width: 1100px; margin: 0 auto;
-      padding-top: 24px; border-top: 1px solid rgba(255,255,255,.04);
-      display: flex; align-items: center; justify-content: space-between;
-      font-size: .78rem; color: rgba(255,255,255,.25);
-    }
-
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(20px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    .reveal {
-      opacity: 0; transform: translateY(24px);
-      transition: opacity .6s var(--ease), transform .6s var(--ease);
-    }
-    .reveal.visible { opacity: 1; transform: translateY(0); }
-
-    @media (max-width: 1024px) {
-      .nav-logo { order: 3; }
-      .nav-actions { order: 2; }
-      .nav { justify-content: space-between; }
-    }
-
-    @media (max-width: 768px) {
-      .nav-burger { display: grid; place-items: center; }
-      .nav-logo { display: none; }
-      .nav-liens {
-        display: none; position: fixed; top: 58px; left: 0; right: 0;
-        flex-direction: column; gap: 0;
-        background: rgba(255, 255, 255, 0.50);
-        backdrop-filter: blur(16px);
-        -webkit-backdrop-filter: blur(16px);
-        border-bottom: 1px solid rgba(255, 255, 255, 0.30);
-        box-shadow: var(--ombre-lg); z-index: 999;
-      }
-      [data-theme="dark"] .nav-liens {
-        background: rgba(20, 12, 5, 0.75);
-        border-bottom-color: rgba(255,255,255,0.08);
-      }
-      .nav-liens.open { display: flex; }
-      .nav-lien {
-        padding: 14px 20px; font-size: .95rem; border-bottom: 1px solid rgba(255,255,255,0.15);
-      }
-      [data-theme="dark"] .nav-lien {
-        border-bottom-color: rgba(255,255,255,0.06);
-      }
-      .nav { padding: 0 12px; height: 54px; }
-      .nav-actions { gap: 4px; }
-      .nav-logo img { height: 60px; }
-      .nav-btn-icon { width: 30px; height: 30px; font-size: .85rem; }
-      .lang-option { width: 24px; height: 18px; }
-      .lang-option .lang-flag { width: 15px; height: 10px; }
-      .lang-slider { width: 24px; height: 18px; }
-      .lang-switcher { padding: 2px; gap: 1px; }
-      .btn-nav-login { padding: 6px 8px; font-size: .72rem; }
-      .btn-nav-cta { padding: 6px 8px; font-size: .72rem; white-space: nowrap; }
-      .hero {
-        grid-template-columns: 1fr;
-        padding: 100px 24px 60px;
-        gap: 40px; text-align: center;
-      }
-      .hero-badge { margin: 0 auto 24px; }
-      .hero-contacts { justify-content: center; }
-      .hero-actions { justify-content: center; }
-      .hero-note { text-align: center; }
-      .hero { padding: 120px 24px 80px; }
-      .hero-titre br { display: inline; }
-      .section { padding: 60px 20px; }
-      .section-fonc-inner,
-      .apropos-inner,
-      .footer-inner { grid-template-columns: 1fr; gap: 40px; }
-      .etapes { grid-template-columns: 1fr; gap: 32px; }
-      .etape-ligne { display: none; }
-      .footer-inner { grid-template-columns: 1fr 1fr; }
-      .demo-stats { grid-template-columns: repeat(2, 1fr); }
+    /* ── MOBILE ── */
+    @media(max-width:768px){
+      .nav{padding:0 16px;height:56px}
+      .nav-links{display:none;position:fixed;top:56px;left:0;right:0;flex-direction:column;gap:0;background:rgba(7,9,15,.95);backdrop-filter:blur(20px);border-bottom:1px solid var(--bord);z-index:999}
+      .nav-links.open{display:flex}
+      .nav-link{padding:14px 20px;font-size:.95rem;border-bottom:1px solid var(--bord)}
+      .nav-burger{display:grid}
+      .hero{padding:96px 20px 60px;min-height:auto}
+      .hero-h1{font-size:2.6rem}.hero-sub{font-size:1.2rem}
+      .stats-grid,.pain-grid,.solution-grid,.features-grid,.how-steps,.testi-grid,.pricing-grid,.footer-inner{grid-template-columns:1fr}
+      .stat-item{border-right:none;border-bottom:1px solid var(--bord)}
+      .stat-item:last-child{border-bottom:none}
+      .features-grid{border-radius:14px}
+      .demo-inner,.compare-inner{grid-template-columns:1fr}
+      .how-steps::before{display:none}
+      .how-step{padding:0 0 32px}
+      .price-card.featured{transform:scale(1)}
+      .section,.section-problem,.section-features,.section-demo,.section-how,.section-compare,.section-testi,.section-pricing,.section-faq,.section-cta,.footer{padding-left:20px;padding-right:20px}
+      .stats-bar{padding:40px 20px}
+      .footer-inner{grid-template-columns:1fr 1fr}
+    }
+    @media(max-width:480px){
+      .features-grid{grid-template-columns:1fr}
+      .hero-actions{flex-direction:column;align-items:stretch}
+      .btn-primary,.btn-secondary{justify-content:center}
     }
   </style>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 <body>
 
+<div class="bg-orb bg-orb-1"></div>
+<div class="bg-orb bg-orb-2"></div>
+<div class="bg-orb bg-orb-3"></div>
+
+<!-- ═══ NAV ═══ -->
 <nav class="nav" id="nav">
   <button class="nav-burger" id="navBurger" aria-label="Menu">
     <i class="fa-solid fa-bars"></i>
@@ -818,464 +396,678 @@ $t = function(string $fr, string $en) use ($lang): string {
     <img src="assets/images/logo.png" alt="FuelMind AI">
   </a>
 
-  <div class="nav-liens" id="navLiens">
-    <a class="nav-lien" href="#fonctionnalites"><?= $lang === 'fr' ? 'Fonctionnalités' : 'Features' ?></a>
-    <a class="nav-lien" href="#comment"><?= $lang === 'fr' ? 'Comment ça marche' : 'How it works' ?></a>
-    <a class="nav-lien" href="#ia"><?= $lang === 'fr' ? 'IA & Rapports' : 'AI & Reports' ?></a>
-    <a class="nav-lien" href="#apropos"><?= $lang === 'fr' ? 'À propos' : 'About' ?></a>
+  <div class="nav-links" id="navLinks">
+    <a class="nav-link" href="#fonctionnalites"><?= $t('Fonctionnalités','Features') ?></a>
+    <a class="nav-link" href="#comment"><?= $t('Comment ça marche','How it works') ?></a>
+    <a class="nav-link" href="#temoignages"><?= $t('Témoignages','Testimonials') ?></a>
+    <a class="nav-link" href="#tarifs"><?= $t('Tarifs','Pricing') ?></a>
+    <a class="nav-link" href="#faq">FAQ</a>
   </div>
 
   <div class="nav-actions">
-    <div class="lang-switcher" title="<?= $lang === 'fr' ? 'Français' : 'English' ?>">
-      <a href="?page=landing&amp;lang=fr" class="lang-option <?= $lang === 'fr' ? 'active' : '' ?>" data-lang="fr" aria-label="Français">
-        <svg class="lang-flag" viewBox="0 0 3 2" xmlns="http://www.w3.org/2000/svg"><rect width="1" height="2" fill="#002395"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ED2939"/></svg>
+    <div class="lang-sw">
+      <a href="?page=landing&lang=fr" class="lang-opt <?= $lang==='fr'?'active':'' ?>" aria-label="Français">
+        <svg class="lang-flag" viewBox="0 0 3 2"><rect width="1" height="2" fill="#002395"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ED2939"/></svg>
       </a>
-      <a href="?page=landing&amp;lang=en" class="lang-option <?= $lang === 'en' ? 'active' : '' ?>" data-lang="en" aria-label="English">
-        <svg class="lang-flag" viewBox="0 0 3 2" xmlns="http://www.w3.org/2000/svg"><rect width="3" height="2" fill="#fff"/><rect width="3" height="0.4" y="0.8" fill="#B22234"/><rect width="3" height="0.4" y="1.6" fill="#B22234"/><rect width="3" height="0.4" y="0" fill="#B22234"/><rect width="1.2" height="2" fill="#3C3B6E"/><g fill="#fff"><rect width="0.2" height="0.15" x="0.1" y="0.1"/><rect width="0.2" height="0.15" x="0.45" y="0.1"/><rect width="0.2" height="0.15" x="0.8" y="0.1"/><rect width="0.2" height="0.15" x="0.1" y="0.35"/><rect width="0.2" height="0.15" x="0.45" y="0.35"/><rect width="0.2" height="0.15" x="0.8" y="0.35"/><rect width="0.2" height="0.15" x="0.1" y="0.6"/><rect width="0.2" height="0.15" x="0.45" y="0.6"/><rect width="0.2" height="0.15" x="0.8" y="0.6"/><rect width="0.2" height="0.15" x="0.1" y="0.85"/><rect width="0.2" height="0.15" x="0.45" y="0.85"/><rect width="0.2" height="0.15" x="0.8" y="0.85"/><rect width="0.2" height="0.15" x="0.1" y="1.1"/><rect width="0.2" height="0.15" x="0.45" y="1.1"/><rect width="0.2" height="0.15" x="0.8" y="1.1"/><rect width="0.2" height="0.15" x="0.1" y="1.35"/><rect width="0.2" height="0.15" x="0.45" y="1.35"/><rect width="0.2" height="0.15" x="0.8" y="1.35"/><rect width="0.2" height="0.15" x="0.1" y="1.6"/><rect width="0.2" height="0.15" x="0.45" y="1.6"/><rect width="0.2" height="0.15" x="0.8" y="1.6"/></g></svg>
+      <a href="?page=landing&lang=en" class="lang-opt <?= $lang==='en'?'active':'' ?>" aria-label="English">
+        <svg class="lang-flag" viewBox="0 0 3 2"><rect width="3" height="2" fill="#012169"/><path d="M0,0 L3,2 M3,0 L0,2" stroke="#fff" stroke-width=".4"/><path d="M0,0 L3,2 M3,0 L0,2" stroke="#C8102E" stroke-width=".25"/><path d="M1.5,0 V2 M0,1 H3" stroke="#fff" stroke-width=".6"/><path d="M1.5,0 V2 M0,1 H3" stroke="#C8102E" stroke-width=".35"/></svg>
       </a>
-      <div class="lang-slider"></div>
     </div>
-
-    <button class="nav-btn-icon" id="themeToggle" title="<?= $lang === 'fr' ? 'Changer le thème' : 'Toggle theme' ?>">
+    <button class="btn-theme" id="themeToggle" title="<?= $t('Thème','Theme') ?>">
       <i class="fa-solid fa-moon" id="themeIcon"></i>
     </button>
-
-    <?php if ($connecte): ?>
-      <a class="btn-nav-cta" href="index.php?page=dashboard"><i class="fa-solid fa-gauge-high" style="margin-right:6px;font-size:.75rem;"></i><?= $lang === 'fr' ? 'Tableau de bord' : 'Dashboard' ?></a>
+    <?php if($connecte): ?>
+      <a class="btn-cta-sm" href="index.php?page=dashboard"><i class="fa-solid fa-gauge-high" style="margin-right:6px;font-size:.7rem"></i><?= $t('Tableau de bord','Dashboard') ?></a>
     <?php else: ?>
-      <a class="btn-nav-login" href="index.php?page=login"><?= $lang === 'fr' ? 'Se connecter' : 'Login' ?></a>
-      <a class="btn-nav-cta" href="index.php?page=register"><?= $lang === 'fr' ? 'Commencer gratuitement' : 'Get started free' ?></a>
+      <a class="btn-login" href="index.php?page=login"><?= $t('Se connecter','Log in') ?></a>
+      <a class="btn-cta-sm" href="https://wa.me/261387163486" target="_blank"><i class="fa-brands fa-whatsapp" style="font-size:.7rem;margin-right:4px"></i><?= $t('Essayer gratuitement','Start for free') ?></a>
     <?php endif; ?>
   </div>
 </nav>
 
+<!-- ═══ HERO ═══ -->
 <section class="hero">
-  <div class="hero-inner">
-  <div class="hero-gauche">
+  <div class="hero-bg">
+    <img src="assets/images/fond.jpg" alt="">
+  </div>
+  <div class="hero-content">
     <div class="hero-badge">
       <span class="hero-badge-dot"></span>
-      <?= $t('Nouveau · Version', 'New · Version') ?> <?= APP_VERSION ?>
+      <?= $t('Nouveau · Version','New · Version') ?> <?= APP_VERSION ?> &nbsp;·&nbsp; <i class="fa-solid fa-gift" style="color:var(--amber);font-size:.65rem"></i> <?= $t('1 mois d\'essai offert','1 month free trial') ?>
     </div>
-
-    <p class="hero-badge-label">FuelMind AI</p>
-    <h1 class="hero-titre">Fueling<br><em>Efficiency.</em><br>Driving Results.</h1>
-    <p class="hero-titre-saas">
-      <?= $t('La gestion intelligente', 'Smart management') ?><br>
-      <strong><?= $t('de votre station-service', 'for your gas station') ?></strong>
+    <h1 class="hero-h1">
+      <?= $t('Gérez votre','Manage your') ?><br>
+      <span class="ho"><?= $t('station-service','gas station') ?></span><br>
+      <?= $t('comme un','like a') ?> <span class="hi"><?= $t('pro','pro') ?></span>
+    </h1>
+    <p class="hero-sub">
+      <?= $t('Fini les cahiers.','No more paper.') ?> <strong><?= $t('FuelMind AI','FuelMind AI') ?></strong><br>
+      <?= $t('La solution pro pour les gérants qui veulent la maîtrise totale.','The pro solution for managers who want total control.') ?>
     </p>
-
-    <p class="hero-sous-titre">
+    <p class="hero-desc">
       <?= $t(
-        'Gérez vos carburants, pompes, ventes et stocks en temps réel. Un tableau de bord complet avec rapports PDF, analyses IA et suivi client — le tout dans une interface moderne et intuitive.',
-        'Manage your fuels, pumps, sales and stock in real time. A complete dashboard with PDF reports, AI analysis and client tracking — all in a modern, intuitive interface.'
+        'Tableau de bord temps réel, gestion des pompes & carburants, suivi client, rapports PDF automatiques et assistant IA disponible 24h/24. L\'administrateur configure la station et crée les comptes de son équipe. Essai gratuit 1 mois, sans engagement.',
+        'Real-time dashboard, pump & fuel management, client tracking, automatic PDF reports and AI assistant available 24/7. The administrator configures the station and creates team accounts. 1 month free trial, no commitment.'
       ) ?>
     </p>
-
     <div class="hero-actions">
-      <?php if ($connecte): ?>
-        <a class="btn-hero-primary" href="index.php?page=dashboard">
+      <?php if($connecte): ?>
+        <a class="btn-primary" href="index.php?page=dashboard">
           <i class="fa-solid fa-gauge-high"></i>
-          <?= $t('Accéder au tableau de bord', 'Go to dashboard') ?>
+          <?= $t('Accéder au tableau de bord','Go to dashboard') ?>
         </a>
       <?php else: ?>
-        <a class="btn-hero-primary" href="index.php?page=register">
-          <?= $t('Essayer gratuitement', 'Try for free') ?>
-          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        <a class="btn-primary" href="https://wa.me/261387163486" target="_blank">
+          <i class="fa-brands fa-whatsapp"></i>
+          <?= $t('Démarrer mon essai gratuit','Start my free trial') ?>
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
         </a>
-        <a class="btn-hero-secondary" href="index.php?page=login">
-          <?= $t('Se connecter', 'Login') ?>
+        <a class="btn-secondary" href="#fonctionnalites">
+          <i class="fa-solid fa-play" style="font-size:.7rem"></i>
+          <?= $t('Voir les fonctionnalités','See features') ?>
         </a>
       <?php endif; ?>
     </div>
-
-    <p class="hero-note">
-      <?= $t('Gratuit', 'Free') ?> <span>·</span> <?= $t('Sans carte bancaire', 'No credit card') ?> <span>·</span> <?= $t('Accès immédiat', 'Instant access') ?>
-    </p>
-  </div>
+    <div class="hero-trust">
+      <span><i class="fa-solid fa-check-circle"></i> <?= $t('1 mois d\'essai gratuit','1 month free trial') ?></span>
+      <span><i class="fa-solid fa-check-circle"></i> <?= $t('Réponse WhatsApp sous 24h','WhatsApp reply within 24h') ?></span>
+      <span><i class="fa-solid fa-check-circle"></i> <?= $t('Configuration incluse','Setup included') ?></span>
+    </div>
   </div>
 </section>
 
-<div class="section-logos">
-  <p class="logos-titre"><?= $t('Technologies utilisées', 'Technologies used') ?></p>
-  <div class="logos-carousel">
-    <div class="logos-track" id="logos-track">
-      <?php
-      $logos = [
-        ['icon' => 'fa-brands fa-php', 'label' => 'PHP 8'],
-        ['icon' => 'fa-solid fa-database', 'label' => 'MySQL'],
-        ['icon' => 'fa-brands fa-js', 'label' => 'JavaScript'],
-        ['icon' => 'fa-solid fa-chart-simple', 'label' => 'Chart.js'],
-        ['icon' => 'fa-solid fa-brain', 'label' => 'Groq AI'],
-        ['icon' => 'fa-solid fa-file-pdf', 'label' => 'TCPDF'],
-        ['icon' => 'fa-solid fa-cubes', 'label' => 'Composer'],
-        ['icon' => 'fa-brands fa-html5', 'label' => 'HTML/CSS'],
-      ];
-      for ($s = 0; $s < 6; $s++):
-        foreach ($logos as $l):
-      ?>
-      <div class="logo-item">
-        <i class="<?= $l['icon'] ?>" style="font-size:28px;color:var(--txt3);"></i>
-        <span><?= $l['label'] ?></span>
-      </div>
-      <?php endforeach; endfor; ?>
+<!-- ═══ STATS BAR ═══ -->
+<div class="stats-bar reveal">
+  <div class="stats-grid">
+    <div class="stat-item">
+      <div class="stat-icon" style="color:var(--blue)"><i class="fa-solid fa-gas-pump"></i></div>
+      <div class="stat-num"><span class="counter" data-target="8">0</span><span class="stat-suf">+</span></div>
+      <div class="stat-lbl"><?= $t('Modules intégrés','Built-in modules') ?></div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-icon" style="color:var(--amber)"><i class="fa-solid fa-gift"></i></div>
+      <div class="stat-num"><span>1</span><span class="stat-suf"> <?= $t('mois','mo') ?></span></div>
+      <div class="stat-lbl"><?= $t('Essai gratuit offert','Free trial offered') ?></div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-icon" style="color:var(--green)"><i class="fa-solid fa-user-shield"></i></div>
+      <div class="stat-num"><i class="fa-solid fa-crown" style="font-size:2rem;color:var(--amber);vertical-align:middle"></i></div>
+      <div class="stat-lbl"><?= $t('Admin crée les comptes équipe','Admin creates team accounts') ?></div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-icon" style="color:var(--orange)"><i class="fa-solid fa-robot"></i></div>
+      <div class="stat-num"><span>24</span><span class="stat-suf">/7</span></div>
+      <div class="stat-lbl"><?= $t('Assistant IA disponible','AI assistant available') ?></div>
     </div>
   </div>
 </div>
 
-<section class="section reveal" id="fonctionnalites">
-  <p class="section-label"><?= $t('Fonctionnalités', 'Features') ?></p>
-  <h2 class="section-titre"><?= $t('Tout pour gérer', 'Everything to manage') ?><br><?= $t('votre', 'your') ?> <em><?= $t('station', 'station') ?></em></h2>
-  <p class="section-sous-titre">
-    <?= $t(
-      'Un tableau de bord complet avec des outils puissants pour suivre vos carburants, pompes, ventes et stocks en temps réel.',
-      'A complete dashboard with powerful tools to track your fuels, pumps, sales and stock in real time.'
-    ) ?>
-  </p>
-
-  <div class="grille-features">
-    <div class="feature-card">
-      <div class="feature-icone bleu"><i class="fa-solid fa-oil-can"></i></div>
-      <div class="feature-titre"><?= $t('Gestion des carburants', 'Fuel management') ?></div>
-      <div class="feature-desc"><?= $t('Ajoutez, modifiez et gérez vos carburants (SP95, SP98, Gasoil, GPL…) avec prix d\'achat/vente, code couleur et activation/désactivation.', 'Add, edit and manage your fuels (SP95, SP98, Diesel, LPG…) with buy/sell price, color code and activation.') ?></div>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icone orange"><i class="fa-solid fa-gas-pump"></i></div>
-      <div class="feature-titre"><?= $t('Pompes & statuts', 'Pumps & status') ?></div>
-      <div class="feature-desc"><?= $t('Visualisez l\'état de vos pompes en temps réel. Passez une pompe en maintenance, active ou inactive d\'un simple clic.', 'View pump status in real time. Switch a pump to maintenance, active or inactive with one click.') ?></div>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icone vert"><i class="fa-solid fa-cash-register"></i></div>
-      <div class="feature-titre"><?= $t('Ventes & transactions', 'Sales & transactions') ?></div>
-      <div class="feature-desc"><?= $t('Enregistrez les ventes par pompe, sélectionnez le carburant, saisissez le volume — le montant est calculé automatiquement.', 'Record sales by pump, select fuel, enter volume — the amount is calculated automatically.') ?></div>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icone cyan"><i class="fa-solid fa-chart-line"></i></div>
-      <div class="feature-titre"><?= $t('Tableau de bord & KPIs', 'Dashboard & KPIs') ?></div>
-      <div class="feature-desc"><?= $t('Suivez en temps réel le chiffre d\'affaires du jour, les ventes du mois, les pompes actives et les alertes de stock bas.', 'Track daily revenue, monthly sales, active pumps and low stock alerts in real time.') ?></div>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icone violet"><i class="fa-solid fa-robot"></i></div>
-      <div class="feature-titre"><?= $t('Assistant IA', 'AI Assistant') ?></div>
-      <div class="feature-desc"><?= $t('Un chatbot intelligent propulsé par Groq AI pour répondre à vos questions sur la gestion, les ventes et les opérations.', 'A smart chatbot powered by Groq AI to answer your questions about management, sales and operations.') ?></div>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icone bleu"><i class="fa-solid fa-file-pdf"></i></div>
-      <div class="feature-titre"><?= $t('Rapports PDF', 'PDF Reports') ?></div>
-      <div class="feature-desc"><?= $t('Générez des rapports mensuels complets avec analyses, graphiques et export PDF prêts à imprimer ou partager.', 'Generate complete monthly reports with analysis, charts and PDF export ready to print or share.') ?></div>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icone vert"><i class="fa-solid fa-users"></i></div>
-      <div class="feature-titre"><?= $t('Gestion clients', 'Client management') ?></div>
-      <div class="feature-desc"><?= $t('Suivez vos clients, leurs crédits et leurs paiements. Gérez les dettes avec alertes et historique des transactions.', 'Track your clients, their credits and payments. Manage debts with alerts and transaction history.') ?></div>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icone orange"><i class="fa-solid fa-truck"></i></div>
-      <div class="feature-titre"><?= $t('Fournisseurs & livraisons', 'Suppliers & deliveries') ?></div>
-      <div class="feature-desc"><?= $t('Gérez vos fournisseurs et enregistrez les livraisons de carburant avec prix unitaire et référence facture.', 'Manage your suppliers and record fuel deliveries with unit price and invoice reference.') ?></div>
-    </div>
-  </div>
-</section>
-
-<section class="section reveal" id="comment" style="max-width:100%; padding: 100px 0;">
-  <div style="max-width:1100px; margin:0 auto; padding: 0 40px;">
-    <p class="section-label"><?= $t('Simple et rapide', 'Simple & fast') ?></p>
-    <h2 class="section-titre"><?= $t('Prêt en', 'Ready in') ?> <em>3 <?= $t('étapes', 'steps') ?></em></h2>
-    <p class="section-sous-titre"><?= $t('Créez votre compte, configurez votre station et commencez à gérer vos opérations.', 'Create your account, set up your station and start managing your operations.') ?></p>
-
-    <div class="etapes">
-      <div class="etape">
-        <div class="etape-num">01</div>
-        <div class="etape-titre"><?= $t('Créez votre compte', 'Create your account') ?></div>
-        <div class="etape-desc"><?= $t('Inscrivez-vous gratuitement en moins de 30 secondes. Choisissez votre rôle : gérant, caissier ou employé.', 'Sign up free in under 30 seconds. Choose your role: manager, cashier or employee.') ?></div>
-        <div class="etape-ligne"></div>
-      </div>
-      <div class="etape">
-        <div class="etape-num">02</div>
-        <div class="etape-titre"><?= $t('Configurez votre station', 'Set up your station') ?></div>
-        <div class="etape-desc"><?= $t('Ajoutez vos carburants, pompes, fournisseurs et clients. Tout est prêt en quelques minutes.', 'Add your fuels, pumps, suppliers and clients. Everything is ready in minutes.') ?></div>
-        <div class="etape-ligne"></div>
-      </div>
-      <div class="etape">
-        <div class="etape-num">03</div>
-        <div class="etape-titre"><?= $t('Gérez en temps réel', 'Manage in real time') ?></div>
-        <div class="etape-desc"><?= $t('Suivez vos ventes, stocks et revenus sur le tableau de bord. Exportez des rapports et analysez avec l\'IA.', 'Track your sales, stock and revenue on the dashboard. Export reports and analyze with AI.') ?></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="section-fonc reveal" id="ia">
-  <div class="section-fonc-inner">
-    <div>
-      <p class="section-label" style="color:#60a5fa;"><?= $t('Intelligence Artificielle', 'Artificial Intelligence') ?></p>
-      <h2 class="fonc-titre"><?= $t('Assistant IA', 'AI Assistant') ?><br><em>Groq AI</em><br><?= $t('intégré', 'integrated') ?></h2>
-      <p class="fonc-desc">
-        <?= $t(
-          'Un chatbot intelligent disponible sur chaque page pour vous assister dans vos opérations quotidiennes — propulsé par Llama 3.3 70B.',
-          'A smart chatbot available on every page to assist you in your daily operations — powered by Llama 3.3 70B.'
-        ) ?>
-      </p>
-      <div class="fonc-features">
-        <div class="fonc-feature">
-          <div class="fonc-feature-check"><svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg></div>
-          <div class="fonc-feature-texte"><?= $t('Réponses contextuelles sur vos ventes, stocks et clients', 'Contextual answers about your sales, stock and clients') ?></div>
-        </div>
-        <div class="fonc-feature">
-          <div class="fonc-feature-check"><svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg></div>
-          <div class="fonc-feature-texte"><?= $t('Suggestions intelligentes pour les opérations courantes', 'Smart suggestions for common operations') ?></div>
-        </div>
-        <div class="fonc-feature">
-          <div class="fonc-feature-check"><svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg></div>
-          <div class="fonc-feature-texte"><?= $t('Analyse des données et génération de rapports', 'Data analysis and report generation') ?></div>
-        </div>
-        <div class="fonc-feature">
-          <div class="fonc-feature-check"><svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg></div>
-          <div class="fonc-feature-texte"><?= $t('Assistant multilingue (français et anglais)', 'Multilingual assistant (French and English)') ?></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="demo-card">
-      <div class="demo-barre">
-        <div class="demo-point"></div>
-        <div class="demo-point"></div>
-        <div class="demo-point"></div>
-      </div>
-      <div class="demo-content">
-        <div class="demo-header-ligne">
-          <div class="demo-titre-mock">Tableau de bord — Aujourd'hui</div>
-          <div class="demo-badge-ia">Groq AI</div>
-        </div>
-        <div class="demo-stats">
-          <div class="demo-stat">
-            <div class="demo-stat-num">2 450</div>
-            <div class="demo-stat-label">CA Journalier</div>
-          </div>
-          <div class="demo-stat">
-            <div class="demo-stat-num">38</div>
-            <div class="demo-stat-label">Ventes</div>
-          </div>
-          <div class="demo-stat">
-            <div class="demo-stat-num">7/10</div>
-            <div class="demo-stat-label">Pompes actives</div>
-          </div>
-          <div class="demo-stat">
-            <div class="demo-stat-num">2</div>
-            <div class="demo-stat-label">Alertes stock</div>
-          </div>
-        </div>
-        <div class="demo-barres">
-          <div class="demo-barre-row">
-            <div class="demo-barre-dot" style="background:#3b82f6;"></div>
-            <span style="font-size:.7rem;color:var(--txt2);flex:1;">SP95</span>
-            <div class="demo-barre-track"><div class="demo-barre-fill" style="width:75%;background:linear-gradient(90deg,#3b82f6,#60a5fa);"></div></div>
-            <span class="demo-barre-label">1 500 L</span>
-          </div>
-          <div class="demo-barre-row">
-            <div class="demo-barre-dot" style="background:#10b981;"></div>
-            <span style="font-size:.7rem;color:var(--txt2);flex:1;">SP98</span>
-            <div class="demo-barre-track"><div class="demo-barre-fill" style="width:60%;background:linear-gradient(90deg,#10b981,#34d399);"></div></div>
-            <span class="demo-barre-label">1 200 L</span>
-          </div>
-          <div class="demo-barre-row">
-            <div class="demo-barre-dot" style="background:#f97316;"></div>
-            <span style="font-size:.7rem;color:var(--txt2);flex:1;">Gasoil</span>
-            <div class="demo-barre-track"><div class="demo-barre-fill" style="width:90%;background:linear-gradient(90deg,#f97316,#fb923c);"></div></div>
-            <span class="demo-barre-label">1 800 L</span>
-          </div>
-          <div class="demo-barre-row">
-            <div class="demo-barre-dot" style="background:#8b5cf6;"></div>
-            <span style="font-size:.7rem;color:var(--txt2);flex:1;">GPL</span>
-            <div class="demo-barre-track"><div class="demo-barre-fill" style="width:30%;background:linear-gradient(90deg,#8b5cf6,#a78bfa);"></div></div>
-            <span class="demo-barre-label">600 L</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="section-apropos reveal" id="apropos">
-  <div class="apropos-inner">
-    <div>
-      <div class="apropos-avatar"><i class="fa-solid fa-gas-pump" style="color:#fff;font-size:1.8rem;"></i></div>
-      <h2 class="apropos-titre"><?= $t('À propos', 'About') ?><br><?= $t('du', 'the') ?> <em><?= $t('projet', 'project') ?></em></h2>
-      <p class="apropos-texte">
-        <?= $t(
-          '<strong>FuelMind AI</strong> est une application SaaS de gestion de station-service développée avec PHP 8, MySQL et des technologies modernes. Elle permet aux gérants de stations de suivre leurs opérations en temps réel.',
-          '<strong>FuelMind AI</strong> is a SaaS gas station management application built with PHP 8, MySQL and modern technologies. It allows station managers to track their operations in real time.'
-        ) ?>
-      </p>
-      <p class="apropos-texte">
-        <?= $t(
-          'Ce projet a été conçu avec une architecture MVC propre, une sécurité renforcée (CSRF, bcrypt, sessions), une interface glassmorphique dark/light et une intégration IA via Groq API pour l\'assistant conversationnel.',
-          'This project was built with a clean MVC architecture, enhanced security (CSRF, bcrypt, sessions), a glassmorphic dark/light interface and AI integration via Groq API for the conversational assistant.'
-        ) ?>
-      </p>
-      <div class="apropos-badges">
-        <span class="tech-badge">PHP 8</span>
-        <span class="tech-badge">MySQL</span>
-        <span class="tech-badge">JavaScript</span>
-        <span class="tech-badge">Chart.js</span>
-        <span class="tech-badge">Groq AI</span>
-        <span class="tech-badge">TCPDF</span>
-        <span class="tech-badge">Font Awesome</span>
-      </div>
-      <a class="btn-contact" href="https://wa.me/261387163486" target="_blank">
-        <i class="fa-brands fa-whatsapp"></i>
-        <?= $t('Contactez-nous', 'Contact us') ?>
-      </a>
-    </div>
-
-    <div class="apropos-stats">
-      <div class="stat-card">
-        <div class="stat-num">7+</div>
-        <div class="stat-label"><?= $t('Technologies utilisées', 'Technologies used') ?></div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-num">8</div>
-        <div class="stat-label"><?= $t('Modules fonctionnels', 'Functional modules') ?></div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-num">4</div>
-        <div class="stat-label"><?= $t("Niveaux d'accès", 'Access levels') ?></div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-num">100%</div>
-        <div class="stat-label"><?= $t('Gratuit', 'Free') ?></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="section-cta reveal">
-  <div class="cta-inner">
-    <h2 class="cta-titre"><?= $t('Prêt à optimiser', 'Ready to optimize') ?><br><?= $t('votre', 'your') ?> <em><?= $t('station ?', 'station?') ?></em></h2>
-    <p class="cta-sous-titre">
+<!-- ═══ PROBLEM → SOLUTION ═══ -->
+<section class="section-problem reveal">
+  <div class="problem-inner">
+    <p class="s-label amber"><i class="fa-solid fa-triangle-exclamation"></i> <?= $t('Le problème','The problem') ?></p>
+    <h2 class="s-title"><?= $t('Vous gérez encore votre station','Still managing your station') ?><br><?= $t('avec des','with') ?> <span class="amber-t"><?= $t('cahiers et Excel ?','notebooks and Excel?') ?></span></h2>
+    <p class="s-desc">
       <?= $t(
-        'Rejoignez FuelMind AI gratuitement et commencez à gérer votre station-service de manière intelligente dès aujourd\'hui.',
-        'Join FuelMind AI for free and start managing your gas station intelligently today.'
+        'Des milliers de gérants perdent des heures chaque semaine à cause de méthodes obsolètes. Voici les problèmes les plus courants.',
+        'Thousands of managers lose hours every week because of outdated methods. Here are the most common problems.'
       ) ?>
     </p>
-    <div class="cta-actions">
-      <?php if ($connecte): ?>
-        <a class="btn-hero-primary" href="index.php?page=dashboard">
-          <i class="fa-solid fa-gauge-high"></i>
-          <?= $t('Accéder au tableau de bord', 'Go to dashboard') ?>
-        </a>
-      <?php else: ?>
-        <a class="btn-hero-primary" href="index.php?page=register">
-          <?= $t('Commencer gratuitement', 'Get started free') ?>
-          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        </a>
-        <a class="btn-hero-secondary" href="index.php?page=login"><?= $t('Se connecter', 'Login') ?></a>
-      <?php endif; ?>
+    <div class="pain-grid">
+      <div class="pain-card reveal reveal-delay-1">
+        <span class="pain-icon">📋</span>
+        <div class="pain-title"><?= $t('Cahiers & Excel incontrôlables','Unmanageable notebooks & Excel') ?></div>
+        <div class="pain-desc"><?= $t('Erreurs de calcul, données perdues, impossible de retrouver une vente de la semaine dernière. Chaque audit vire au cauchemar.','Calculation errors, lost data, impossible to find last week\'s sale. Every audit turns into a nightmare.') ?></div>
+      </div>
+      <div class="pain-card reveal reveal-delay-2">
+        <span class="pain-icon">⛽</span>
+        <div class="pain-title"><?= $t('Ruptures de stock surprises','Surprise stock shortages') ?></div>
+        <div class="pain-desc"><?= $t('Vous découvrez que le gasoil est presque vide seulement quand les clients se plaignent. Zéro alerte préventive.','You only find out the diesel is nearly empty when customers complain. No preventive alerts.') ?></div>
+      </div>
+      <div class="pain-card reveal reveal-delay-3">
+        <span class="pain-icon">👥</span>
+        <div class="pain-title"><?= $t('Clients à crédit ingérables','Unmanageable credit clients') ?></div>
+        <div class="pain-desc"><?= $t('Qui doit quoi ? Depuis quand ? Les dettes s\'accumulent et vous perdez des milliers faute de suivi rigoureux.','Who owes what? Since when? Debts pile up and you lose thousands for lack of rigorous tracking.') ?></div>
+      </div>
     </div>
-    <p style="margin-top:14px; font-size:.78rem; color:var(--txt3);"><?= $t('Gratuit', 'Free') ?> · <?= $t('Sans engagement', 'No commitment') ?> · <?= $t('Accès immédiat', 'Instant access') ?></p>
+
+    <div class="vs-arrow">
+      <div class="vs-line"></div>
+      <div class="vs-badge"><i class="fa-solid fa-arrow-right"></i> <?= $t('FuelMind AI résout tout ça','FuelMind AI solves all of this') ?> <i class="fa-solid fa-arrow-left"></i></div>
+      <div class="vs-line"></div>
+    </div>
+
+    <div class="solution-grid">
+      <div class="sol-card reveal reveal-delay-1">
+        <div class="sol-check"><i class="fa-solid fa-check"></i></div>
+        <div class="sol-title"><?= $t('Tout enregistré automatiquement','Everything recorded automatically') ?></div>
+        <div class="sol-desc"><?= $t('Chaque vente est horodatée, stockée et consultable en un clic. Retrouvez n\'importe quelle transaction en 5 secondes.','Every sale is timestamped, stored and viewable in one click. Find any transaction in 5 seconds.') ?></div>
+      </div>
+      <div class="sol-card reveal reveal-delay-2">
+        <div class="sol-check"><i class="fa-solid fa-check"></i></div>
+        <div class="sol-title"><?= $t('Alertes stock automatiques','Automatic stock alerts') ?></div>
+        <div class="sol-desc"><?= $t('Seuil configurable par carburant. Recevez une alerte dès que le niveau descend trop bas — avant la rupture, pas après.','Configurable threshold per fuel. Get an alert as soon as the level drops too low — before the shortage, not after.') ?></div>
+      </div>
+      <div class="sol-card reveal reveal-delay-3">
+        <div class="sol-check"><i class="fa-solid fa-check"></i></div>
+        <div class="sol-title"><?= $t('Suivi client en temps réel','Real-time client tracking') ?></div>
+        <div class="sol-desc"><?= $t('Historique complet de chaque client, solde à jour, alertes de dette. Récupérez 100% de ce qui vous est dû.','Complete history of each client, up-to-date balance, debt alerts. Recover 100% of what you\'re owed.') ?></div>
+      </div>
+    </div>
   </div>
 </section>
 
+<!-- ═══ FEATURES ═══ -->
+<section class="section-features reveal" id="fonctionnalites">
+  <div class="features-header">
+    <div>
+      <p class="s-label"><?= $t('Fonctionnalités','Features') ?></p>
+      <h2 class="s-title" style="margin-bottom:0"><?= $t('Tout ce qu\'il faut','Everything you need') ?><br><?= $t('pour votre','for your') ?> <em><?= $t('station','station') ?></em></h2>
+    </div>
+    <p class="features-header-right"><?= $t('8 modules complets, conçus spécifiquement pour les gérants de station-service. Pas de fonctionnalités inutiles, pas de complexité superflue.','8 complete modules, designed specifically for gas station managers. No useless features, no unnecessary complexity.') ?></p>
+  </div>
+  <div class="features-grid">
+    <div class="feat-card">
+      <div class="feat-icon fi-amber"><i class="fa-solid fa-oil-can"></i></div>
+      <div class="feat-name"><?= $t('Gestion des carburants','Fuel management') ?></div>
+      <div class="feat-desc"><?= $t('SP95, SP98, Gasoil, GPL… Prix achat/vente, code couleur, activation/désactivation en un clic.','SP95, SP98, Diesel, LPG… Buy/sell price, color code, activation/deactivation in one click.') ?></div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon fi-orange"><i class="fa-solid fa-gas-pump"></i></div>
+      <div class="feat-name"><?= $t('Pompes & statuts','Pumps & status') ?></div>
+      <div class="feat-desc"><?= $t('Vue en temps réel de toutes vos pompes. Maintenance, active, inactive — changement instantané.','Real-time view of all your pumps. Maintenance, active, inactive — instant change.') ?></div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon fi-green"><i class="fa-solid fa-cash-register"></i></div>
+      <div class="feat-name"><?= $t('Ventes & transactions','Sales & transactions') ?></div>
+      <div class="feat-desc"><?= $t('Enregistrement rapide des ventes. Volume saisi → montant calculé automatiquement. Zéro erreur possible.','Fast sales recording. Volume entered → amount calculated automatically. Zero errors possible.') ?></div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon fi-blue"><i class="fa-solid fa-chart-line"></i></div>
+      <div class="feat-name"><?= $t('Tableau de bord & KPIs','Dashboard & KPIs') ?></div>
+      <div class="feat-desc"><?= $t('CA du jour, ventes du mois, pompes actives, alertes stock. Tout en un coup d\'œil, mis à jour en continu.','Today\'s revenue, monthly sales, active pumps, stock alerts. Everything at a glance, continuously updated.') ?></div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon fi-purple"><i class="fa-solid fa-robot"></i></div>
+      <div class="feat-name"><?= $t('Assistant IA Groq','Groq AI Assistant') ?></div>
+      <div class="feat-desc"><?= $t('Propulsé par Llama 3.3 70B. Posez vos questions, obtenez des analyses et conseils contextuels 24h/24.','Powered by Llama 3.3 70B. Ask questions, get contextual analyses and advice 24/7.') ?></div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon fi-red"><i class="fa-solid fa-file-pdf"></i></div>
+      <div class="feat-name"><?= $t('Rapports PDF automatiques','Automatic PDF reports') ?></div>
+      <div class="feat-desc"><?= $t('Rapports mensuels complets avec graphiques. Générez et envoyez à votre comptable en 10 secondes.','Complete monthly reports with charts. Generate and send to your accountant in 10 seconds.') ?></div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon fi-cyan"><i class="fa-solid fa-users"></i></div>
+      <div class="feat-name"><?= $t('Gestion clients','Client management') ?></div>
+      <div class="feat-desc"><?= $t('Fiche client complète, crédit, dettes, historique. Alertes automatiques quand un solde dépasse un seuil.','Complete client file, credit, debts, history. Automatic alerts when a balance exceeds a threshold.') ?></div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon fi-teal"><i class="fa-solid fa-truck"></i></div>
+      <div class="feat-name"><?= $t('Fournisseurs & livraisons','Suppliers & deliveries') ?></div>
+      <div class="feat-desc"><?= $t('Gérez vos fournisseurs et enregistrez chaque livraison avec prix unitaire, référence facture et mise à jour du stock.','Manage your suppliers and record each delivery with unit price, invoice reference and stock update.') ?></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ DEMO MOCKUP ═══ -->
+<section class="section-demo reveal" id="ia">
+  <div class="demo-inner">
+    <div class="demo-copy">
+      <p class="s-label green"><i class="fa-solid fa-robot"></i> <?= $t('Intelligence Artificielle','Artificial Intelligence') ?></p>
+      <h2 class="s-title"><?= $t('Un assistant IA','An AI assistant') ?><br><em><?= $t('toujours disponible','always available') ?></em></h2>
+      <p class="s-desc"><?= $t('Propulsé par Groq AI (Llama 3.3 70B), votre assistant connaît votre station par cœur et répond instantanément à toutes vos questions opérationnelles.','Powered by Groq AI (Llama 3.3 70B), your assistant knows your station by heart and instantly answers all your operational questions.') ?></p>
+      <div class="demo-points">
+        <div class="demo-pt">
+          <div class="demo-pt-dot"><i class="fa-solid fa-check"></i></div>
+          <div class="demo-pt-txt">
+            <strong><?= $t('Analyses contextuelles','Contextual analysis') ?></strong>
+            <?= $t('Posez n\'importe quelle question sur vos ventes, stocks, clients — l\'IA connaît votre contexte.','Ask any question about your sales, stock, clients — the AI knows your context.') ?>
+          </div>
+        </div>
+        <div class="demo-pt">
+          <div class="demo-pt-dot"><i class="fa-solid fa-check"></i></div>
+          <div class="demo-pt-txt">
+            <strong><?= $t('Suggestions intelligentes','Smart suggestions') ?></strong>
+            <?= $t('L\'assistant anticipe vos besoins et vous propose des actions optimales pour votre gestion quotidienne.','The assistant anticipates your needs and suggests optimal actions for your daily management.') ?>
+          </div>
+        </div>
+        <div class="demo-pt">
+          <div class="demo-pt-dot"><i class="fa-solid fa-check"></i></div>
+          <div class="demo-pt-txt">
+            <strong><?= $t('Multilingue FR/EN','Multilingual FR/EN') ?></strong>
+            <?= $t('Parlez à votre assistant en français ou en anglais. Il s\'adapte automatiquement à votre langue.','Talk to your assistant in French or English. It automatically adapts to your language.') ?>
+          </div>
+        </div>
+        <div class="demo-pt">
+          <div class="demo-pt-dot"><i class="fa-solid fa-check"></i></div>
+          <div class="demo-pt-txt">
+            <strong><?= $t('Disponible sur toutes les pages','Available on all pages') ?></strong>
+            <?= $t('Le chatbot est accessible depuis n\'importe quel écran — tableau de bord, ventes, stocks, partout.','The chatbot is accessible from any screen — dashboard, sales, stock, everywhere.') ?>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mockup">
+      <div class="mockup-bar">
+        <div class="mk-dot"></div><div class="mk-dot"></div><div class="mk-dot"></div>
+        <div class="mockup-url"><i class="fa-solid fa-lock"></i> fuelmind.app/dashboard</div>
+      </div>
+      <div class="mockup-body">
+        <div class="mk-header">
+          <div class="mk-title"><?= $t('Tableau de bord — Aujourd\'hui','Dashboard — Today') ?></div>
+          <div class="mk-badge"><i class="fa-solid fa-robot"></i> Groq AI</div>
+        </div>
+        <div class="mk-kpis">
+          <div class="mk-kpi">
+            <div class="mk-kpi-v">2 450</div>
+            <div class="mk-kpi-l">CA (Ar)</div>
+            <div class="mk-kpi-d up"><i class="fa-solid fa-arrow-up" style="font-size:.5rem"></i> +12%</div>
+          </div>
+          <div class="mk-kpi">
+            <div class="mk-kpi-v">38</div>
+            <div class="mk-kpi-l"><?= $t('Ventes','Sales') ?></div>
+            <div class="mk-kpi-d up"><i class="fa-solid fa-arrow-up" style="font-size:.5rem"></i> +5</div>
+          </div>
+          <div class="mk-kpi">
+            <div class="mk-kpi-v">7/10</div>
+            <div class="mk-kpi-l"><?= $t('Pompes','Pumps') ?></div>
+            <div class="mk-kpi-d ok"><i class="fa-solid fa-circle" style="font-size:.45rem"></i> <?= $t('OK','OK') ?></div>
+          </div>
+          <div class="mk-kpi">
+            <div class="mk-kpi-v">2</div>
+            <div class="mk-kpi-l">Alertes</div>
+            <div class="mk-kpi-d dn"><i class="fa-solid fa-triangle-exclamation" style="font-size:.5rem"></i> <?= $t('Stock bas','Low stock') ?></div>
+          </div>
+        </div>
+        <div class="mk-section-label"><?= $t('Niveaux carburant','Fuel levels') ?></div>
+        <div class="mk-bars">
+          <div class="mk-bar-row">
+            <div class="mk-bar-dot" style="background:#3b82f6"></div>
+            <span class="mk-bar-name">SP95</span>
+            <div class="mk-bar-track"><div class="mk-bar-fill" style="width:75%;background:linear-gradient(90deg,#3b82f6,#60a5fa)"></div></div>
+            <span class="mk-bar-val">1 500 L</span>
+          </div>
+          <div class="mk-bar-row">
+            <div class="mk-bar-dot" style="background:#10b981"></div>
+            <span class="mk-bar-name">SP98</span>
+            <div class="mk-bar-track"><div class="mk-bar-fill" style="width:60%;background:linear-gradient(90deg,#10b981,#34d399)"></div></div>
+            <span class="mk-bar-val">1 200 L</span>
+          </div>
+          <div class="mk-bar-row">
+            <div class="mk-bar-dot" style="background:#f97316"></div>
+            <span class="mk-bar-name">Gasoil</span>
+            <div class="mk-bar-track"><div class="mk-bar-fill" style="width:90%;background:linear-gradient(90deg,#f97316,#fb923c)"></div></div>
+            <span class="mk-bar-val">1 800 L</span>
+          </div>
+          <div class="mk-bar-row">
+            <div class="mk-bar-dot" style="background:#8b5cf6"></div>
+            <span class="mk-bar-name">GPL</span>
+            <div class="mk-bar-track"><div class="mk-bar-fill" style="width:22%;background:linear-gradient(90deg,#8b5cf6,#a78bfa)"></div></div>
+            <span class="mk-bar-val" style="color:#ef4444">440 L ⚠</span>
+          </div>
+        </div>
+        <div class="mk-ai-msg">
+          <div class="mk-ai-icon"><i class="fa-solid fa-robot"></i></div>
+          <div class="mk-ai-txt">
+            <strong>FuelMind AI</strong>
+            <?= $t('⚠ Alerte : GPL en dessous du seuil minimum (500 L). Je vous recommande de commander auprès de votre fournisseur dans les 24h.','⚠ Alert: LPG below minimum threshold (500 L). I recommend ordering from your supplier within 24h.') ?>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ HOW IT WORKS ═══ -->
+<section class="section-how reveal" id="comment">
+  <div class="how-inner">
+    <p class="s-label" style="text-align:center"><?= $t('Démarrage rapide','Quick start') ?></p>
+    <h2 class="s-title" style="text-align:center;max-width:100%;margin-bottom:8px"><?= $t('Opérationnel en','Operational in') ?> <em>3 <?= $t('étapes','steps') ?></em></h2>
+    <p class="s-desc" style="text-align:center;max-width:500px;margin:0 auto 0"><?= $t('Pas de formation, pas d\'installation complexe. Votre station est configurée en quelques minutes.','No training, no complex installation. Your station is set up in minutes.') ?></p>
+    <div class="how-steps">
+      <div class="how-step">
+        <div class="how-num"><div class="how-num-inner">01</div></div>
+        <div class="how-step-icon"><i class="fa-brands fa-whatsapp" style="font-size:1.5rem;color:#25d366"></i></div>
+        <div class="how-step-title"><?= $t('Contactez-nous via WhatsApp','Contact us via WhatsApp') ?></div>
+        <div class="how-step-desc"><?= $t('Discutez avec nous sur WhatsApp pour définir vos besoins. L\'admin principal reçoit son compte configuré par notre équipe.','Chat with us on WhatsApp to define your needs. The main admin receives their account configured by our team.') ?></div>
+        <div class="how-step-time"><i class="fa-regular fa-clock"></i> ~24h</div>
+      </div>
+      <div class="how-step">
+        <div class="how-num"><div class="how-num-inner">02</div></div>
+        <div class="how-step-icon">⚙️</div>
+        <div class="how-step-title"><?= $t('L\'admin configure votre station','The admin configures your station') ?></div>
+        <div class="how-step-desc"><?= $t('L\'administrateur paramètre vos carburants, pompes, fournisseurs et crée les comptes de votre équipe. Simple et rapide.','The admin sets up your fuels, pumps, suppliers and creates your team accounts. Simple and fast.') ?></div>
+        <div class="how-step-time"><i class="fa-regular fa-clock"></i> ~5 min</div>
+      </div>
+      <div class="how-step">
+        <div class="how-num"><div class="how-num-inner">03</div></div>
+        <div class="how-step-icon">🚀</div>
+        <div class="how-step-title"><?= $t('Gérez en temps réel','Manage in real time') ?></div>
+        <div class="how-step-desc"><?= $t('Tableau de bord en direct, ventes enregistrées en secondes, rapports PDF en un clic. Votre station dans la poche.','Live dashboard, sales recorded in seconds, PDF reports in one click. Your station in your pocket.') ?></div>
+        <div class="how-step-time"><i class="fa-solid fa-infinity"></i> <?= $t('Pour toujours','Forever') ?></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ COMPARISON TABLE ═══ -->
+<section class="section-compare reveal">
+  <div class="compare-inner">
+    <div class="cmp-header">
+      <p class="s-label"><?= $t('Comparaison','Comparison') ?></p>
+      <h2 class="s-title" style="max-width:100%;text-align:center"><?= $t('Gestion traditionnelle','Traditional management') ?> <em><?= $t('vs','vs') ?></em> <?= $t('FuelMind AI','FuelMind AI') ?></h2>
+    </div>
+    <table class="cmp-table">
+      <thead>
+        <tr>
+          <th><?= $t('Critère','Criteria') ?></th>
+          <th><i class="fa-solid fa-file-lines"></i> <?= $t('Cahiers & Excel','Notebooks & Excel') ?></th>
+          <th><i class="fa-solid fa-robot"></i> FuelMind AI</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><?= $t('Suivi des ventes en temps réel','Real-time sales tracking') ?></td><td class="cmp-no"><i class="fa-solid fa-xmark"></i> <?= $t('Manuel, différé','Manual, delayed') ?></td><td class="cmp-yes"><i class="fa-solid fa-check"></i> <?= $t('Instantané','Instant') ?></td></tr>
+        <tr><td><?= $t('Alertes rupture de stock','Stock shortage alerts') ?></td><td class="cmp-no"><i class="fa-solid fa-xmark"></i> <?= $t('Inexistant','Non-existent') ?></td><td class="cmp-yes"><i class="fa-solid fa-check"></i> <?= $t('Automatique','Automatic') ?></td></tr>
+        <tr><td><?= $t('Rapports mensuels','Monthly reports') ?></td><td class="cmp-no"><i class="fa-solid fa-xmark"></i> <?= $t('Heures de travail','Hours of work') ?></td><td class="cmp-yes"><i class="fa-solid fa-check"></i> <?= $t('1 clic, PDF prêt','1 click, PDF ready') ?></td></tr>
+        <tr><td><?= $t('Suivi clients & dettes','Client & debt tracking') ?></td><td class="cmp-no"><i class="fa-solid fa-xmark"></i> <?= $t('Cahier perdu souvent','Often lost notebook') ?></td><td class="cmp-yes"><i class="fa-solid fa-check"></i> <?= $t('Historique complet','Complete history') ?></td></tr>
+        <tr><td><?= $t('Assistant disponible 24h/24','24/7 assistant') ?></td><td class="cmp-no"><i class="fa-solid fa-xmark"></i> <?= $t('Non disponible','Not available') ?></td><td class="cmp-yes"><i class="fa-solid fa-check"></i> <?= $t('IA Groq intégrée','Groq AI built-in') ?></td></tr>
+        <tr><td><?= $t('Gestion multi-utilisateurs','Multi-user management') ?></td><td class="cmp-no"><i class="fa-solid fa-xmark"></i> <?= $t('Impossible','Impossible') ?></td><td class="cmp-yes"><i class="fa-solid fa-check"></i> <?= $t('Rôles & permissions','Roles & permissions') ?></td></tr>
+        <tr><td><?= $t('Coût mensuel','Monthly cost') ?></td><td style="color:var(--amber);text-align:center"><i class="fa-solid fa-triangle-exclamation"></i> <?= $t('Coût en temps','Time cost') ?></td><td class="cmp-yes" style="font-weight:700"><i class="fa-solid fa-check"></i> <?= $t('Abonnement mensuel','Monthly subscription') ?><br><span style="font-size:.72rem;color:var(--txt3)"><?= $t('1 mois offert','1 month free trial') ?></span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ═══ TESTIMONIALS ═══ -->
+<section class="section-testi reveal" id="temoignages">
+  <div class="testi-inner">
+    <p class="s-label"><?= $t('Témoignages','Testimonials') ?></p>
+    <h2 class="s-title"><?= $t('Ils ont','They have') ?> <em><?= $t('transformé','transformed') ?></em><br><?= $t('leur station','their station') ?></h2>
+    <div class="testi-grid">
+      <div class="testi-card">
+        <div class="testi-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+        <div class="testi-metric"><span class="testi-metric-val">-3h</span><span class="testi-metric-lbl">/<?= $t('semaine','week') ?></span></div>
+        <div class="testi-text">«&nbsp;<?= $t('Avant, je passais 3 heures par semaine à remplir mes cahiers. Avec FuelMind AI, tout est automatique. Je ne peux plus m\'en passer.','Before, I spent 3 hours a week filling notebooks. With FuelMind AI, everything is automatic. I can\'t do without it anymore.') ?>&nbsp;»</div>
+        <div class="testi-author">
+          <div class="testi-av" style="background:linear-gradient(135deg,#3b82f6,#2563eb)">RA</div>
+          <div><div class="testi-name">Rakoto Andry</div><div class="testi-role"><?= $t('Gérant de station, Antananarivo','Station manager, Antananarivo') ?></div></div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+        <div class="testi-metric"><span class="testi-metric-val">+18%</span><span class="testi-metric-lbl"><?= $t('recouvrement clients','client recovery') ?></span></div>
+        <div class="testi-text">«&nbsp;<?= $t('J\'avais des clients à crédit que j\'avais complètement perdus de vue. Le suivi automatique m\'a permis de récupérer toutes les dettes en attente.','I had credit clients I had completely lost track of. Automatic tracking allowed me to recover all outstanding debts.') ?>&nbsp;»</div>
+        <div class="testi-author">
+          <div class="testi-av" style="background:linear-gradient(135deg,#10b981,#059669)">RN</div>
+          <div><div class="testi-name">Rasoa Nivo</div><div class="testi-role"><?= $t('Gérante, Toamasina','Manager, Toamasina') ?></div></div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+        <div class="testi-metric"><span class="testi-metric-val">0</span><span class="testi-metric-lbl"><?= $t('rupture de stock','stock shortage') ?></span></div>
+        <div class="testi-text">«&nbsp;<?= $t('Les alertes de stock m\'ont sauvé la mise plusieurs fois. Plus jamais de rupture surprise. Mon comptable adore les rapports PDF générés automatiquement.','Stock alerts have saved me several times. No more surprise shortages. My accountant loves the automatically generated PDF reports.') ?>&nbsp;»</div>
+        <div class="testi-author">
+          <div class="testi-av" style="background:linear-gradient(135deg,#f97316,#ea580c)">JM</div>
+          <div><div class="testi-name">Jean-Pierre M.</div><div class="testi-role"><?= $t('Propriétaire, Fianarantsoa','Owner, Fianarantsoa') ?></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ PRICING ═══ -->
+<section class="section-pricing reveal" id="tarifs">
+  <div class="pricing-inner">
+    <div class="pricing-header">
+      <p class="s-label"><?= $t('Tarifs','Pricing') ?></p>
+      <h2 class="s-title" style="max-width:100%;text-align:center"><?= $t('Simple,','Simple,') ?> <em><?= $t('transparent','transparent') ?></em><br><?= $t('et sans engagement','and no commitment') ?></h2>
+      <p style="font-size:.95rem;color:var(--txt2);max-width:480px;margin:0 auto;line-height:1.7"><?= $t('Choisissez le plan adapté à votre station. 1 mois d\'essai gratuit offert sur tous les abonnements, sans carte bancaire.','Choose the plan that fits your station. 1 month free trial on all subscriptions, no credit card.') ?></p>
+    </div>
+    <div class="pricing-grid">
+      <div class="price-card">
+        <div class="price-badge"><i class="fa-solid fa-gift"></i> <?= $t('1 mois offert','1 month free') ?></div>
+        <div class="price-name"><?= $t('Caissier','Cashier') ?></div>
+        <div class="price-amount">25 000<sup><?= $t('Ar','Ar') ?>/mois</sup></div>
+        <div class="price-period"><?= $t('par poste de travail','per workstation') ?></div>
+        <div class="price-feats">
+          <div class="price-feat"><i class="fa-solid fa-check"></i><?= $t('Enregistrement des ventes','Sales recording') ?></div>
+          <div class="price-feat"><i class="fa-solid fa-check"></i><?= $t('Vue pompes en temps réel','Real-time pump view') ?></div>
+          <div class="price-feat"><i class="fa-solid fa-check"></i><?= $t('Assistant IA basique','Basic AI assistant') ?></div>
+        </div>
+        <a class="btn-price btn-price-ghost" href="https://wa.me/261387163486" target="_blank"><i class="fa-brands fa-whatsapp"></i> <?= $t('Démarrer l\'essai','Start trial') ?></a>
+        <div class="price-note"><?= $t('Aucune carte requise','No card required') ?></div>
+      </div>
+
+      <div class="price-card featured">
+        <div class="price-badge"><i class="fa-solid fa-star"></i> <?= $t('Recommandé','Recommended') ?> · <i class="fa-solid fa-gift"></i> <?= $t('1 mois offert','1 month free') ?></div>
+        <div class="price-name"><?= $t('Gérant','Manager') ?></div>
+        <div class="price-amount">50 000<sup><?= $t('Ar','Ar') ?>/mois</sup></div>
+        <div class="price-period"><?= $t('Tous les modules inclus','All modules included') ?></div>
+        <div class="price-feats">
+          <div class="price-feat"><i class="fa-solid fa-check"></i><?= $t('Tous les modules (8)','All modules (8)') ?></div>
+          <div class="price-feat"><i class="fa-solid fa-check"></i><?= $t('Rapports PDF illimités','Unlimited PDF reports') ?></div>
+          <div class="price-feat"><i class="fa-solid fa-check"></i><?= $t('Assistant IA Groq complet','Full Groq AI assistant') ?></div>
+          <div class="price-feat"><i class="fa-solid fa-check"></i><?= $t('Gestion multi-utilisateurs','Multi-user management') ?></div>
+          <div class="price-feat"><i class="fa-solid fa-check"></i><?= $t('Alertes stock automatiques','Automatic stock alerts') ?></div>
+          <div class="price-feat"><i class="fa-solid fa-check"></i><?= $t('FR + EN bilingue','FR + EN bilingual') ?></div>
+        </div>
+        <a class="btn-price btn-price-primary" href="https://wa.me/261387163486" target="_blank"><i class="fa-brands fa-whatsapp"></i> <?= $t('Démarrer l\'essai','Start trial') ?></a>
+        <div class="price-note"><?= $t('1 mois offert · Arrêt à tout moment','1 month free · Cancel anytime') ?></div>
+      </div>
+
+      <div class="price-card">
+        <div class="price-badge"><i class="fa-solid fa-gift"></i> <?= $t('1 mois offert','1 month free') ?></div>
+        <div class="price-name"><?= $t('Entreprise','Enterprise') ?></div>
+        <div class="price-amount" style="font-size:2rem"><?= $t('Sur mesure','Custom') ?></div>
+        <div class="price-period"><?= $t('pour les grands réseaux','for large networks') ?></div>
+        <div class="price-feats">
+          <div class="price-feat"><i class="fa-solid fa-check"></i><?= $t('Multi-stations','Multi-stations') ?></div>
+          <div class="price-feat"><i class="fa-solid fa-check"></i><?= $t('Personnalisation avancée','Advanced customization') ?></div>
+          <div class="price-feat"><i class="fa-solid fa-check"></i><?= $t('Support prioritaire','Priority support') ?></div>
+        </div>
+        <a class="btn-price btn-price-ghost" href="https://wa.me/261387163486" target="_blank"><i class="fa-brands fa-whatsapp"></i> <?= $t('Nous contacter','Contact us') ?></a>
+        <div class="price-note"><?= $t('Réponse sous 24h','Response within 24h') ?></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FAQ ═══ -->
+<section class="section-faq reveal" id="faq">
+  <div class="faq-inner">
+    <div class="faq-header">
+      <p class="s-label">FAQ</p>
+      <h2 class="s-title" style="max-width:100%;text-align:center"><?= $t('Questions','Questions') ?> <em><?= $t('fréquentes','frequently asked') ?></em></h2>
+    </div>
+    <div class="faq-list">
+      <?php
+      $faqs = [
+        [$t('FuelMind AI est-il vraiment gratuit ?','Is FuelMind AI really free?'),
+         $t('Oui, à 100%. Pas de version premium cachée, pas d\'abonnement, pas de carte bancaire requise. L\'application est open source et vous pouvez l\'utiliser sans aucune limite.','Yes, 100%. No hidden premium version, no subscription, no credit card required. The application is open source and you can use it without any limits.')],
+        [$t('Mes données sont-elles sécurisées ?','Is my data secure?'),
+         $t('Absolument. Toutes les données sont stockées dans votre propre base MySQL. Les mots de passe sont hachés avec bcrypt (coût 12), les sessions sont sécurisées et chaque formulaire est protégé contre les attaques CSRF.','Absolutely. All data is stored in your own MySQL database. Passwords are hashed with bcrypt (cost 12), sessions are secured and every form is protected against CSRF attacks.')],
+        [$t('Puis-je avoir plusieurs utilisateurs ?','Can I have multiple users?'),
+         $t('Oui. FuelMind AI supporte plusieurs rôles : gérant (accès complet), caissier (ventes uniquement), employé (accès limité). Idéal si vous avez une équipe.','Yes. FuelMind AI supports multiple roles: manager (full access), cashier (sales only), employee (limited access). Ideal if you have a team.')],
+        [$t('Comment fonctionne l\'assistant IA ?','How does the AI assistant work?'),
+         $t('L\'assistant est propulsé par l\'API Groq (modèle Llama 3.3 70B). Il a accès au contexte de votre station et répond à vos questions en temps réel. Vous avez juste besoin d\'une clé API Groq gratuite.','The assistant is powered by the Groq API (Llama 3.3 70B model). It has access to your station\'s context and responds to your questions in real time. You just need a free Groq API key.')],
+        [$t('Est-ce difficile à installer ?','Is it difficult to install?'),
+         $t('FuelMind AI nécessite PHP 8+ et MySQL. Sur un hébergeur classique (cPanel, etc.), c\'est une affaire de minutes. Un fichier .env à configurer avec votre base de données et votre clé Groq, et vous êtes prêt.','FuelMind AI requires PHP 8+ and MySQL. On a standard host (cPanel, etc.), it\'s a matter of minutes. A .env file to configure with your database and Groq key, and you\'re ready.')],
+        [$t('Les rapports PDF sont-ils personnalisables ?','Are PDF reports customizable?'),
+         $t('Les rapports incluent votre logo, les statistiques mensuelles, les graphiques de ventes par carburant et le récapitulatif des opérations. Ils sont générés avec TCPDF et sont immédiatement imprimables ou partageables.','Reports include your logo, monthly statistics, sales charts by fuel and operations summary. They are generated with TCPDF and are immediately printable or shareable.')],
+      ];
+      foreach($faqs as $i=>[$q,$a]): ?>
+      <div class="faq-item" data-faq="<?= $i ?>">
+        <div class="faq-q">
+          <div class="faq-q-txt"><?= $q ?></div>
+          <div class="faq-icon"><i class="fa-solid fa-plus"></i></div>
+        </div>
+        <div class="faq-a"><div class="faq-a-inner"><?= $a ?></div></div>
+      </div>
+      <?php endforeach; ?>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FINAL CTA ═══ -->
+<section class="section-cta reveal">
+  <div class="cta-bg"></div>
+  <div class="cta-inner">
+    <div class="cta-label"><i class="fa-solid fa-rocket"></i> <?= $t('Prêt à démarrer ?','Ready to start?') ?></div>
+    <h2 class="cta-title"><?= $t('Votre station mérite','Your station deserves') ?><br><?= $t('mieux qu\'un','better than a') ?> <em><?= $t('cahier','notebook') ?></em></h2>
+    <p class="cta-sub"><?= $t('Rejoignez FuelMind AI aujourd\'hui. Gratuit, sans engagement, prêt en 2 minutes. Commencez à gérer votre station comme un professionnel dès maintenant.','Join FuelMind AI today. Free, no commitment, ready in 2 minutes. Start managing your station like a professional right now.') ?></p>
+    <div class="cta-actions">
+      <?php if($connecte): ?>
+        <a class="btn-primary" href="index.php?page=dashboard" style="font-size:1rem;padding:17px 32px">
+          <i class="fa-solid fa-gauge-high"></i>
+          <?= $t('Accéder au tableau de bord','Go to dashboard') ?>
+        </a>
+      <?php else: ?>
+        <a class="btn-primary" href="https://wa.me/261387163486" target="_blank" style="font-size:1rem;padding:17px 32px">
+          <i class="fa-brands fa-whatsapp"></i>
+          <?= $t('Démarrer mon essai gratuit','Start my free trial') ?>
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+        <a class="btn-secondary" href="#fonctionnalites" style="font-size:1rem;padding:17px 32px">
+          <i class="fa-solid fa-play" style="font-size:.7rem"></i>
+          <?= $t('Voir les fonctionnalités','See features') ?>
+        </a>
+      <?php endif; ?>
+    </div>
+    <div class="cta-reassure">
+      <span><i class="fa-solid fa-check-circle"></i> <?= $t('Gratuit pour toujours','Free forever') ?></span>
+      <span><i class="fa-solid fa-check-circle"></i> <?= $t('Sans carte bancaire','No credit card') ?></span>
+      <span><i class="fa-solid fa-check-circle"></i> <?= $t('Données sécurisées','Secure data') ?></span>
+      <span><i class="fa-solid fa-check-circle"></i> <?= $t('Support WhatsApp','WhatsApp support') ?></span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
 <footer class="footer">
   <div class="footer-inner">
     <div>
-      <div class="footer-logo-nom">Fuel<em>Mind</em> AI</div>
-      <p class="footer-desc">
-        <?= $t(
-          'Application SaaS de gestion de station-service avec tableau de bord, rapports IA et gestion multi-utilisateurs.',
-          'SaaS gas station management application with dashboard, AI reports and multi-user management.'
-        ) ?>
-      </p>
+      <div class="footer-brand-name">Fuel<em>Mind</em> AI</div>
+      <p class="footer-brand-desc"><?= $t('Application SaaS de gestion de station-service avec tableau de bord temps réel, assistant IA Groq et rapports PDF automatiques. Gratuit et open source.','SaaS gas station management application with real-time dashboard, Groq AI assistant and automatic PDF reports. Free and open source.') ?></p>
+      <a class="footer-wa" href="https://wa.me/261387163486" target="_blank">
+        <i class="fa-brands fa-whatsapp"></i> WhatsApp
+      </a>
     </div>
     <div>
-      <div class="footer-col-titre"><?= $t('Application', 'App') ?></div>
-      <a class="footer-lien" href="index.php?page=register"><?= $t("S'inscrire", 'Sign up') ?></a>
-      <a class="footer-lien" href="index.php?page=login"><?= $t('Se connecter', 'Login') ?></a>
-      <?php if ($connecte): ?>
-        <a class="footer-lien" href="index.php?page=dashboard"><?= $t('Tableau de bord', 'Dashboard') ?></a>
-      <?php endif; ?>
+      <div class="footer-col-title"><?= $t('Application','App') ?></div>
+        <a class="footer-lnk" href="https://wa.me/261387163486" target="_blank"><?= $t('Démarrer l\'essai','Start trial') ?></a>
+        <a class="footer-lnk" href="#comment"><?= $t('Comment ça marche','How it works') ?></a>
+        <a class="footer-lnk" href="#fonctionnalites"><?= $t('Fonctionnalités','Features') ?></a>
+        <?php if($connecte): ?><a class="footer-lnk" href="index.php?page=dashboard"><?= $t('Tableau de bord','Dashboard') ?></a><?php endif; ?>
+      </div>
+    <div>
+      <div class="footer-col-title"><?= $t('Informations','Info') ?></div>
+      <a class="footer-lnk" href="#tarifs"><?= $t('Tarifs','Pricing') ?></a>
+      <a class="footer-lnk" href="#faq">FAQ</a>
+      <a class="footer-lnk" href="#temoignages"><?= $t('Témoignages','Testimonials') ?></a>
+      <a class="footer-lnk" href="#comment"><?= $t('Comment ça marche','How it works') ?></a>
     </div>
     <div>
-      <div class="footer-col-titre"><?= $t('Technologies', 'Tech') ?></div>
-      <span class="footer-lien">PHP 8</span>
-      <span class="footer-lien">MySQL</span>
-      <span class="footer-lien">Groq AI</span>
-      <span class="footer-lien">TCPDF</span>
-    </div>
-    <div>
-      <div class="footer-col-titre"><?= $t('Contact', 'Contact') ?></div>
-      <a class="footer-lien" href="https://wa.me/261387163486" target="_blank">WhatsApp</a>
+      <div class="footer-col-title"><?= $t('Technologies','Tech') ?></div>
+      <span class="footer-lnk">PHP 8 + MySQL</span>
+      <span class="footer-lnk">Groq AI · Llama 3.3</span>
+      <span class="footer-lnk">TCPDF · Chart.js</span>
+      <span class="footer-lnk">Font Awesome</span>
     </div>
   </div>
-  <div class="footer-bas">
-    <span>© <?= date('Y') ?> FuelMind AI · v<?= APP_VERSION ?></span>
+  <div class="footer-bottom">
+    <span class="footer-bottom-txt">© <?= date('Y') ?> FuelMind AI · v<?= APP_VERSION ?> · <?= $t('Tous droits réservés','All rights reserved') ?></span>
+    <div class="footer-tech-badges">
+      <span class="tech-b">PHP 8</span>
+      <span class="tech-b">MySQL</span>
+      <span class="tech-b">MVC</span>
+      <span class="tech-b">Groq AI</span>
+      <span class="tech-b">TCPDF</span>
+    </div>
   </div>
 </footer>
 
 <script>
-(function() {
-  const KEY = 'fuelmind_theme';
+(function(){
+  // ── THEME ──
   const html = document.documentElement;
   const btn  = document.getElementById('themeToggle');
   const icon = document.getElementById('themeIcon');
-
-  function setTheme(theme) {
-    html.setAttribute('data-theme', theme);
-    localStorage.setItem(KEY, theme);
-    if (icon) {
-      icon.className = theme === 'light' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
-    }
+  function setTheme(t){
+    html.setAttribute('data-theme',t);
+    localStorage.setItem('fuelmind_theme',t);
+    if(icon) icon.className = t==='light'?'fa-solid fa-sun':'fa-solid fa-moon';
   }
+  setTheme(localStorage.getItem('fuelmind_theme')||'dark');
+  if(btn) btn.addEventListener('click',()=>{
+    setTheme(html.getAttribute('data-theme')==='dark'?'light':'dark');
+  });
 
-  const saved = localStorage.getItem(KEY) || 'dark';
-  setTheme(saved);
+  // ── NAV SCROLL ──
+  window.addEventListener('scroll',()=>{
+    document.getElementById('nav').classList.toggle('scrolled',window.scrollY>20);
+  });
 
-  if (btn) {
-    btn.addEventListener('click', function() {
-      const current = html.getAttribute('data-theme') || 'dark';
-      setTheme(current === 'dark' ? 'light' : 'dark');
+  // ── BURGER ──
+  const burger = document.getElementById('navBurger');
+  const links  = document.getElementById('navLinks');
+  if(burger&&links){
+    burger.addEventListener('click',()=>{
+      links.classList.toggle('open');
+      const ic = burger.querySelector('i');
+      if(ic) ic.className = links.classList.contains('open')?'fa-solid fa-xmark':'fa-solid fa-bars';
+    });
+    document.addEventListener('click',e=>{
+      if(!links.contains(e.target)&&!burger.contains(e.target)){
+        links.classList.remove('open');
+        const ic = burger.querySelector('i');
+        if(ic) ic.className='fa-solid fa-bars';
+      }
     });
   }
 
-  const langOptions = document.querySelectorAll('.lang-option');
-  const slider = document.querySelector('.lang-slider');
-  if (langOptions.length && slider) {
-    const active = document.querySelector('.lang-option.active');
-    if (active && active.dataset.lang === 'en') {
-      slider.style.transform = 'translateX(30px)';
-    }
-  }
+  // ── REVEAL ON SCROLL ──
+  const revealObs = new IntersectionObserver(entries=>{
+    entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+  },{threshold:0.08});
+  document.querySelectorAll('.reveal').forEach(el=>revealObs.observe(el));
+
+  // ── COUNTER ANIMATION ──
+  const counterObs = new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(!e.isIntersecting) return;
+      const el = e.target;
+      const target = parseInt(el.dataset.target);
+      const duration = 1800;
+      const start = performance.now();
+      function step(now){
+        const p = Math.min((now-start)/duration,1);
+        const ease = 1-Math.pow(1-p,4);
+        el.textContent = Math.floor(ease*target);
+        if(p<1) requestAnimationFrame(step);
+        else el.textContent = target;
+      }
+      requestAnimationFrame(step);
+      counterObs.unobserve(el);
+    });
+  },{threshold:.5});
+  document.querySelectorAll('.counter').forEach(el=>counterObs.observe(el));
+
+  // ── FAQ ACCORDION ──
+  document.querySelectorAll('.faq-item').forEach(item=>{
+    item.querySelector('.faq-q').addEventListener('click',()=>{
+      const wasOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(i=>i.classList.remove('open'));
+      if(!wasOpen) item.classList.add('open');
+    });
+  });
 })();
-
-window.addEventListener('scroll', () => {
-  document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 20);
-});
-
-const observer = new IntersectionObserver(entries => {
-  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
-}, { threshold: 0.1 });
-document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
-
-const burger = document.getElementById('navBurger');
-const navLiens = document.getElementById('navLiens');
-if (burger && navLiens) {
-  burger.addEventListener('click', () => {
-    navLiens.classList.toggle('open');
-    const icon = burger.querySelector('i');
-    if (icon) {
-      icon.className = navLiens.classList.contains('open')
-        ? 'fa-solid fa-xmark'
-        : 'fa-solid fa-bars';
-    }
-  });
-  document.addEventListener('click', (e) => {
-    if (!navLiens.contains(e.target) && !burger.contains(e.target)) {
-      navLiens.classList.remove('open');
-      const icon = burger.querySelector('i');
-      if (icon) icon.className = 'fa-solid fa-bars';
-    }
-  });
-}
 </script>
+
+<link rel="stylesheet" href="<?= APP_URL ?>/assets/css/chatbot_widget.css">
+<?php require_once APP_ROOT . '/views/layout/chatbot_visitor.php'; ?>
+<script src="<?= APP_URL ?>/assets/js/chatbot_visitor.js"></script>
 
 </body>
 </html>

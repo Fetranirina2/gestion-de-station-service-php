@@ -28,24 +28,47 @@
 </div>
 <?php endif; ?>
 
-<!-- Niveaux de stock -->
-<div class="stats-grid" style="margin-bottom:24px;">
-<?php foreach ($levels as $l):
+<!-- Niveaux de stock — jauges semi-circulaires SVG -->
+<style>
+@keyframes pulse-critical {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+}
+.critical-badge {
+    animation: pulse-critical 1.2s ease-in-out infinite;
+}
+@keyframes gauge-fill {
+    from { stroke-dashoffset: 157.08; }
+}
+.gauge-arc {
+    animation: gauge-fill 1s ease-out forwards;
+}
+</style>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(160px, 1fr));gap:16px;margin-bottom:24px">
+<?php
+$arcLen = 157.08;
+foreach ($levels as $l):
     $pct   = $l['max_capacity'] > 0 ? min(100, round($l['current_stock'] / $l['max_capacity'] * 100)) : 0;
-    $color = $pct > 50 ? 'var(--success)' : ($pct > 20 ? 'var(--warning)' : 'var(--danger)');
+    $color = $pct > 50 ? '#22c55e' : ($pct > 20 ? '#f59e0b' : '#ef4444');
+    $offset = $arcLen * (1 - $pct / 100);
+    $critical = $pct < 20;
 ?>
-<div class="stat-card" style="flex-direction:column;align-items:flex-start;gap:10px;">
-    <div style="display:flex;justify-content:space-between;width:100%;">
-        <span style="font-weight:600;"><?= e($l['fuel_name']) ?></span>
-        <span style="font-size:.8rem;color:var(--text-muted)"><?= $pct ?>%</span>
+<div class="stat-card" style="position:relative;flex-direction:column;align-items:center;gap:4px;padding:16px;text-align:center;<?= $critical ? 'border-color:rgba(239,68,68,0.3)' : '' ?>">
+    <?php if ($critical): ?>
+    <div style="position:absolute;top:8px;right:8px;display:flex;align-items:center;gap:4px;font-size:.7rem;font-weight:700;color:#ef4444;background:rgba(239,68,68,0.12);padding:3px 8px;border-radius:20px" class="critical-badge">
+        <i class="fa-solid fa-triangle-exclamation"></i> <?= __('Critique') ?>
     </div>
-    <div style="width:100%;height:8px;background:var(--border);border-radius:4px;overflow:hidden;">
-        <div style="height:100%;width:<?= $pct ?>%;background:<?= $color ?>;border-radius:4px;"></div>
-    </div>
-    <div style="display:flex;justify-content:space-between;width:100%;font-size:.85rem;">
-        <span style="color:<?= $color ?>;font-weight:600;"><?= formatVolume($l['current_stock']) ?></span>
-        <span style="color:var(--text-muted)">/ <?= formatVolume($l['max_capacity']) ?></span>
-    </div>
+    <?php endif; ?>
+    <span style="font-weight:600;font-size:.82rem;margin-bottom:2px"><?= e($l['fuel_name']) ?></span>
+    <svg width="120" height="72" viewBox="0 0 120 72" style="overflow:visible">
+        <path d="M 10 62 A 50 50 0 0 1 110 62" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="10" stroke-linecap="round"/>
+        <path d="M 10 62 A 50 50 0 0 1 110 62" fill="none" stroke="<?= $color ?>" stroke-width="10" stroke-linecap="round"
+              stroke-dasharray="<?= $arcLen ?>" stroke-dashoffset="<?= $offset ?>" class="gauge-arc"
+              style="transition:stroke-dashoffset .6s ease-out"/>
+    </svg>
+    <div style="font-size:1.5rem;font-weight:700;color:<?= $color ?>;margin-top:-8px"><?= $pct ?>%</div>
+    <div style="font-size:.8rem;color:var(--text-muted)"><?= formatVolume($l['current_stock']) ?> / <?= formatVolume($l['max_capacity']) ?></div>
 </div>
 <?php endforeach; ?>
 </div>

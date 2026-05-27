@@ -21,11 +21,11 @@
         <table class="table"><thead><tr><th><?= __('Nom') ?></th><th><?= __('Contact') ?></th><th><?= __('Téléphone') ?></th><th><?= __('Email') ?></th><th><?= __('Statut') ?></th><th><?= __('Actions') ?></th></tr></thead><tbody>
         <?php if(empty($suppliers)): ?><tr><td colspan="6" style="text-align:center;padding:40px;color:var(--text-muted);"><i class="fa-solid fa-truck" style="font-size:2rem;display:block;margin-bottom:8px;"></i><?= __('Aucun fournisseur') ?></td></tr>
         <?php else: foreach($suppliers as $s): ?>
-        <tr><td><a href="index.php?page=suppliers&action=view&id=<?= $s['id'] ?>" style="font-weight:600;text-decoration:none;color:var(--primary);"><?= e($s['name']) ?></a></td><td><?= e($s['contact_name']??'—') ?></td><td><?= e($s['phone']??'—') ?></td><td><?= e($s['email']??'—') ?></td><td><?= $s['is_active']?'<span class="badge badge-success">Actif</span>':'<span class="badge badge-danger">Inactif</span>' ?></td>
+        <tr><td><a href="index.php?page=suppliers&action=view&id=<?= $s['id'] ?>" style="font-weight:600;text-decoration:none;color:var(--primary);"><?= e($s['name']) ?></a></td><td><?= e($s['contact_name']??'—') ?></td><td><?= e($s['phone']??'—') ?></td><td><?= e($s['email']??'—') ?></td><td><?= $s['is_active']?'<span class="badge badge-success">'.__('Actif').'</span>':'<span class="badge badge-danger">'.__('Inactif').'</span>' ?></td>
         <td><div style="display:flex;gap:4px;"><a href="index.php?page=suppliers&action=view&id=<?= $s['id'] ?>" class="btn btn-sm btn-outline" title="<?= e(__('Voir')) ?>"><i class="fa-solid fa-eye"></i></a><a href="index.php?page=suppliers&action=edit&id=<?= $s['id'] ?>" class="btn btn-sm btn-outline" title="<?= e(__('Modifier')) ?>"><i class="fa-solid fa-pen-to-square"></i></a><form method="POST" action="index.php?page=suppliers&action=delete" style="display:inline">
     <input type="hidden" name="csrf_token" value="<?= e($_SESSION['csrf_token']??'') ?>">
     <input type="hidden" name="id" value="<?= $s['id'] ?>">
-    <button type="submit" class="btn btn-sm btn-outline" onclick="return confirm('<?= e(__('Supprimer ?')) ?>')"><i class="fa-solid fa-trash"></i></button>
+    <button type="submit" class="btn btn-sm btn-outline" data-confirm="<?= e(__('Supprimer ?')) ?>"><i class="fa-solid fa-trash"></i></button>
 </form></div></td></tr>
         <?php endforeach; endif; ?>
         </tbody></table>

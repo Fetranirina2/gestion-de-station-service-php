@@ -10,6 +10,15 @@ class Sale {
 
     public function __construct() {
         $this->db = Database::getInstance();
+        $this->ensureClientNameColumn();
+    }
+
+    private function ensureClientNameColumn(): void {
+        try {
+            $this->db->query("SELECT client_name FROM sales LIMIT 1");
+        } catch (PDOException $e) {
+            $this->db->exec("ALTER TABLE sales ADD COLUMN client_name VARCHAR(255) DEFAULT NULL AFTER notes");
+        }
     }
 
     public function getAll(int $page = 1, int $perPage = 25, array $filters = []): array {
@@ -40,6 +49,10 @@ class Sale {
         if (!empty($filters['ref'])) {
             $where[]        = 's.reference LIKE :ref';
             $params[':ref'] = '%' . $filters['ref'] . '%';
+        }
+        if (!empty($filters['status'])) {
+            $where[]            = 's.status = :status';
+            $params[':status']  = $filters['status'];
         }
 
         $whereStr = implode(' AND ', $where);
@@ -77,6 +90,7 @@ class Sale {
         if (!empty($filters['fuel_product_id'])) { $where[] = 's.fuel_product_id = :fuel_id'; $params[':fuel_id'] = (int) $filters['fuel_product_id']; }
         if (!empty($filters['payment_method'])) { $where[] = 's.payment_method = :pm'; $params[':pm'] = $filters['payment_method']; }
         if (!empty($filters['ref'])) { $where[] = 's.reference LIKE :ref'; $params[':ref'] = '%' . $filters['ref'] . '%'; }
+        if (!empty($filters['status'])) { $where[] = 's.status = :status'; $params[':status'] = $filters['status']; }
 
         $whereStr = implode(' AND ', $where);
         $stmt = $this->db->prepare("SELECT COUNT(*) FROM sales s WHERE $whereStr");
@@ -100,6 +114,53 @@ class Sale {
         ");
         $stmt->execute([':id' => $id]);
         return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
+
+    public function getAllForExport(array $filters = []): array {
+        $where  = ['1=1'];
+        $params = [];
+
+        if (!empty($filters['date_from'])) {
+            $where[]              = 's.sold_at >= :date_from';
+            $params[':date_from'] = $filters['date_from'] . ' 00:00:00';
+        }
+        if (!empty($filters['date_to'])) {
+            $where[]             = 's.sold_at <= :date_to';
+            $params[':date_to']  = $filters['date_to'] . ' 23:59:59';
+        }
+        if (!empty($filters['fuel_product_id'])) {
+            $where[]                    = 's.fuel_product_id = :fuel_id';
+            $params[':fuel_id']         = (int) $filters['fuel_product_id'];
+        }
+        if (!empty($filters['payment_method'])) {
+            $where[]                      = 's.payment_method = :pm';
+            $params[':pm']                = $filters['payment_method'];
+        }
+        if (!empty($filters['ref'])) {
+            $where[]        = 's.reference LIKE :ref';
+            $params[':ref'] = '%' . $filters['ref'] . '%';
+        }
+        if (!empty($filters['status'])) {
+            $where[]            = 's.status = :status';
+            $params[':status']  = $filters['status'];
+        }
+
+        $whereStr = implode(' AND ', $where);
+
+        $stmt = $this->db->prepare("
+            SELECT s.reference, s.sold_at, s.volume_liters, s.unit_price,
+                   s.total_amount, s.payment_method, s.client_name,
+                   COALESCE(fp.name, '—') AS fuel_name,
+                   CONCAT(COALESCE(p.label, '—'), ' #', COALESCE(p.number, 0)) AS pump_label
+            FROM sales s
+            LEFT JOIN fuel_products fp ON fp.id = s.fuel_product_id
+            LEFT JOIN pumps          p  ON p.id  = s.pump_id
+            WHERE $whereStr
+            ORDER BY s.sold_at DESC
+        ");
+
+        $stmt->execute($params);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
     public function getByReference(string $ref): array|false {
@@ -186,10 +247,12 @@ class Sale {
             $stmt = $this->db->prepare("
                 INSERT INTO sales
                     (reference, sold_at, pump_id, fuel_product_id, cash_register_id,
-                     user_id, volume_liters, unit_price, total_amount, payment_method, notes)
+                     user_id, volume_liters, unit_price, total_amount, payment_method,
+                     notes, client_name, status)
                 VALUES
                     (:reference, NOW(), :pump_id, :fuel_product_id, :cash_register_id,
-                     :user_id, :volume_liters, :unit_price, :total_amount, :payment_method, :notes)
+                     :user_id, :volume_liters, :unit_price, :total_amount, :payment_method,
+                     :notes, :client_name, 'completed')
             ");
 
             $cashRegId = !empty($data['cash_register_id']) ? (int)$data['cash_register_id'] : null;
@@ -204,6 +267,7 @@ class Sale {
                 ':total_amount'     => (float) $data['total_amount'],
                 ':payment_method'   => $data['payment_method'],
                 ':notes'            => trim($data['notes'] ?? ''),
+                ':client_name'      => trim($data['client_name'] ?? ''),
             ]);
 
             $saleId = (int) $this->db->lastInsertId();
@@ -217,15 +281,25 @@ class Sale {
                 return false;
             }
 
+            $stmtBefore = $this->db->prepare(
+                "SELECT current_stock FROM stock_levels WHERE fuel_product_id = ?"
+            );
+            $stmtBefore->execute([(int)$data['fuel_product_id']]);
+            $stockBefore = (float)($stmtBefore->fetchColumn() ?: 0);
+            $stockAfter  = $stockBefore - $qty;
+
             $stmt2 = $this->db->prepare("
                 INSERT INTO stock_movements
-                    (fuel_product_id, type, quantity_liters, reference, user_id, created_at)
+                    (fuel_product_id, type, quantity_liters, stock_before, stock_after,
+                     reference, user_id, created_at)
                 VALUES
-                    (:fid, 'out', :qty, :ref, :uid, NOW())
+                    (:fid, 'out', :qty, :sb, :sa, :ref, :uid, NOW())
             ");
             $stmt2->execute([
                 ':fid' => (int)   $data['fuel_product_id'],
                 ':qty' => $qty,
+                ':sb'  => $stockBefore,
+                ':sa'  => $stockAfter,
                 ':ref' => $data['reference'],
                 ':uid' => (int)   $data['user_id'],
             ]);
@@ -263,18 +337,44 @@ class Sale {
             $sale = $this->getById($id);
             if (!$sale) { $this->db->rollBack(); return false; }
 
+            // Vérification capacité avant de remettre le stock
+            $stmtLevel = $this->db->prepare(
+                "SELECT current_stock, max_capacity
+                 FROM stock_levels WHERE fuel_product_id = ?"
+            );
+            $stmtLevel->execute([(int)$sale['fuel_product_id']]);
+            $level = $stmtLevel->fetch();
+
+            if ($level && $level['max_capacity'] > 0) {
+                $newStock = (float)$level['current_stock'] + (float)$sale['volume_liters'];
+                if ($newStock > (float)$level['max_capacity']) {
+                    $sale['volume_liters'] = (float)$level['max_capacity'] - (float)$level['current_stock'];
+                    if ($sale['volume_liters'] < 0) $sale['volume_liters'] = 0;
+                }
+            }
+
             $stmt1 = $this->db->prepare("UPDATE sales SET status = 'cancelled', updated_at = NOW() WHERE id = ?");
             $stmt1->execute([$id]);
 
+            $stmtBefore = $this->db->prepare(
+                "SELECT current_stock FROM stock_levels WHERE fuel_product_id = ?"
+            );
+            $stmtBefore->execute([(int)$sale['fuel_product_id']]);
+            $stockBefore = (float)($stmtBefore->fetchColumn() ?: 0);
+            $stockAfter  = $stockBefore + (float)$sale['volume_liters'];
+
             $stmt2 = $this->db->prepare("
                 INSERT INTO stock_movements
-                    (fuel_product_id, type, quantity_liters, reference, user_id, created_at)
+                    (fuel_product_id, type, quantity_liters, stock_before, stock_after,
+                     reference, user_id, created_at)
                 VALUES
-                    (:fid, 'in', :qty, :ref, :uid, NOW())
+                    (:fid, 'in', :qty, :sb, :sa, :ref, :uid, NOW())
             ");
             $stmt2->execute([
                 ':fid' => (int)   $sale['fuel_product_id'],
                 ':qty' => (float) $sale['volume_liters'],
+                ':sb'  => $stockBefore,
+                ':sa'  => $stockAfter,
                 ':ref' => 'ANNUL-' . $sale['reference'],
                 ':uid' => $userId,
             ]);
@@ -318,7 +418,7 @@ class Sale {
         if (empty($data['unit_price']) || (float)$data['unit_price'] <= 0)
             $errors['unit_price'] = 'Le prix unitaire est invalide.';
 
-        $allowed_pm = ['cash', 'card', 'voucher', 'mobile'];
+        $allowed_pm = ['cash', 'card', 'voucher', 'mobile', 'credit'];
         if (!in_array($data['payment_method'] ?? '', $allowed_pm, true))
             $errors['payment_method'] = 'Mode de paiement invalide.';
 

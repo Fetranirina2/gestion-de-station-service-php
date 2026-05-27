@@ -31,6 +31,23 @@
 })();
 </script>
 
+<!-- Custom Confirm Modal -->
+<div class="modal-overlay" id="confirm-modal" style="display:none;">
+    <div class="modal" style="max-width:400px">
+        <div class="modal-header">
+            <h3><i class="fa-solid fa-triangle-exclamation" style="color:#f59e0b"></i> <?= __('Confirmation') ?></h3>
+            <button class="modal-close" onclick="closeConfirmModal()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body">
+            <p id="confirm-msg" style="font-size:1rem;margin:0"></p>
+        </div>
+        <div class="modal-footer" style="gap:10px">
+            <button class="btn btn-outline" onclick="closeConfirmModal()" id="confirm-no"><?= __('Non') ?></button>
+            <button class="btn btn-danger" id="confirm-yes"><?= __('Oui') ?></button>
+        </div>
+    </div>
+</div>
+
 </main>
 </div>
 </body>

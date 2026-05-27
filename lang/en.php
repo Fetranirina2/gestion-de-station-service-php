@@ -461,4 +461,56 @@ return [
     'ou choisis un avatar' => 'or choose an avatar',
     'Création...' => 'Creating...',
     'Vérification...' => 'Verifying...',
+
+    // Closing page
+    'Clôture journalière' => 'Daily Closing',
+    'Récapitulatif et fermeture de la journée' => 'Summary and closing of the day',
+    'Chiffre d\'affaires' => 'Revenue',
+    'Volume distribué' => 'Volume dispensed',
+    'Répartition par mode de paiement' => 'Breakdown by payment method',
+    'Journée déjà clôturée' => 'Day already closed',
+    'Espèces attendues' => 'Expected cash',
+    'Espèces comptées' => 'Counted cash',
+    'Écart' => 'Difference',
+    'Clôturé par' => 'Closed by',
+    'Réouvrir la journée ? Les données de clôture seront supprimées.' => 'Reopen the day? Closing data will be deleted.',
+    'Réouvrir la journée' => 'Reopen the day',
+    'Clôturer la journée' => 'Close the day',
+    'Aucune vente enregistrée aujourd\'hui. Vous pouvez tout de même clôturer.' => 'No sales recorded today. You can still close.',
+    'Détails espèces' => 'Cash details',
+    'Montant espèces attendu (calculé)' => 'Expected cash amount (calculated)',
+    'Montant espèces compté physiquement' => 'Physically counted cash amount',
+    'Informations complémentaires' => 'Additional information',
+    'Confirmer la clôture de la journée ?' => 'Confirm closing the day?',
+    'Dernières clôtures' => 'Recent closings',
+    'Écart caisse' => 'Cash difference',
+
+    // Sales page
+    'Exporter CSV' => 'Export CSV',
+    'Tous carburants' => 'All fuels',
+    'Ticket de caisse' => 'Receipt',
+
+    // New sale page
+    'Pompe & Volume' => 'Pump & Volume',
+    'Choix du carburant' => 'Fuel selection',
+    'Client (optionnel)' => 'Client (optional)',
+    'Suivant' => 'Next',
+    'Résumé' => 'Summary',
+
+    // Settings page
+    'Configuration' => 'Configuration',
+    '?' => '?',
+    'Paramètres généraux de la station' => 'General station settings',
+    'Informations de la station' => 'Station information',
+    'Nom de la station' => 'Station name',
+    'Préférences' => 'Preferences',
+    'Devise' => 'Currency',
+    'Nom sur les tickets' => 'Name on receipts',
+
+    // Stock page
+    'Critique' => 'Critical',
+
+    // Fuels page
+    'Capacité maximale de la cuve (L)' => 'Maximum tank capacity (L)',
+    'Seuil d\'alerte minimum (L)' => 'Minimum alert threshold (L)',
 ];

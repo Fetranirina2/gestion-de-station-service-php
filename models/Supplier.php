@@ -94,9 +94,23 @@ class Supplier {
         return $stmt->execute([$id]);
     }
 
-    public function createDelivery(array $data): int|false {
+    public function createDelivery(array $data): int|false|string {
         try {
             $this->db->beginTransaction();
+
+            $stmtLevel = $this->db->prepare("SELECT current_stock, max_capacity FROM stock_levels WHERE fuel_product_id = ?");
+            $stmtLevel->execute([(int)$data['fuel_product_id']]);
+            $level = $stmtLevel->fetch();
+
+            if ($level && $level['max_capacity'] > 0) {
+                $newStock = (float)$level['current_stock'] + (float)$data['quantity_liters'];
+                if ($newStock > (float)$level['max_capacity']) {
+                    $this->db->rollBack();
+                    $disponible = round((float)$level['max_capacity'] - (float)$level['current_stock'], 2);
+                    return 'capacity_exceeded:' . $disponible . ':' . $level['max_capacity'];
+                }
+            }
+
             $stmt = $this->db->prepare("
                 INSERT INTO supplier_deliveries
                     (supplier_id, fuel_product_id, reference, quantity_liters, unit_cost, total_cost,
@@ -112,12 +126,24 @@ class Supplier {
             ]);
             $deliveryId = (int)$this->db->lastInsertId();
 
+            $stockBefore = (float)$level['current_stock'];
+            $stockAfter  = $stockBefore + (float)$data['quantity_liters'];
+
             $stmt2 = $this->db->prepare("
-                INSERT INTO stock_movements (fuel_product_id, type, quantity_liters, reference, notes, user_id, created_at)
-                VALUES (?, 'in', ?, ?, ?, ?, NOW())
+                INSERT INTO stock_movements
+                    (fuel_product_id, type, quantity_liters, stock_before, stock_after,
+                     reference, notes, user_id, created_at)
+                VALUES (?, 'in', ?, ?, ?, ?, ?, ?, NOW())
             ");
-            $stmt2->execute([(int)$data['fuel_product_id'], (float)$data['quantity_liters'],
-                trim($data['reference']), 'Livraison fournisseur #'.$deliveryId, (int)$data['user_id']]);
+            $stmt2->execute([
+                (int)$data['fuel_product_id'],
+                (float)$data['quantity_liters'],
+                $stockBefore,
+                $stockAfter,
+                trim($data['reference']),
+                'Livraison fournisseur #' . $deliveryId,
+                (int)$data['user_id']
+            ]);
 
             $stmt3 = $this->db->prepare("UPDATE stock_levels SET current_stock=current_stock+?, updated_at=NOW() WHERE fuel_product_id=?");
             $stmt3->execute([(float)$data['quantity_liters'], (int)$data['fuel_product_id']]);

@@ -95,6 +95,12 @@ class AdminController {
         $roles = $this->pdo->query("SELECT * FROM roles ORDER BY id")->fetchAll();
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            if (empty($_POST['csrf_token']) ||
+                !hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'])) {
+                $_SESSION['flash'] = ['type' => 'danger', 'message' => 'Token invalide.'];
+                redirect('index.php?page=admin&action=users');
+                return;
+            }
             $data = [
                 'name' => trim($_POST['name']??''),
                 'email' => trim($_POST['email']??''),
@@ -140,10 +146,25 @@ class AdminController {
     }
 
     private function userDelete(): void {
-        $id = (int)($_GET['id']??0);
-        if ($id === (int)$_SESSION['user_id']) { $_SESSION['flash']=['type'=>'danger','message'=>'Vous ne pouvez pas vous supprimer vous-même.']; redirect('index.php?page=admin&action=users'); }
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            redirect('index.php?page=admin&action=users');
+            return;
+        }
+        if (empty($_POST['csrf_token']) ||
+            !hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'])) {
+            $_SESSION['flash'] = ['type' => 'danger', 'message' => 'Token invalide.'];
+            redirect('index.php?page=admin&action=users');
+            return;
+        }
+        $id = (int)($_POST['id'] ?? 0);
+        if ($id === (int)$_SESSION['user_id']) {
+            $_SESSION['flash'] = ['type' => 'danger',
+                'message' => 'Vous ne pouvez pas vous supprimer vous-même.'];
+            redirect('index.php?page=admin&action=users');
+            return;
+        }
         $this->pdo->prepare("DELETE FROM users WHERE id=?")->execute([$id]);
-        $_SESSION['flash']=['type'=>'success','message'=>'Utilisateur supprimé.'];
+        $_SESSION['flash'] = ['type' => 'success', 'message' => 'Utilisateur supprimé.'];
         redirect('index.php?page=admin&action=users');
     }
 

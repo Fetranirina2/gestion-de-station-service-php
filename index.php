@@ -11,7 +11,7 @@ $page = isset($_GET['page']) ? trim($_GET['page']) : (isLoggedIn() ? 'dashboard'
 
 $page = preg_replace('/[^a-zA-Z0-9_]/', '', $page);
 
-$publicRoutes = ['landing', 'login', 'logout', 'register'];
+$publicRoutes = ['landing', 'login', 'logout', 'register', 'visitor_chatbot'];
 
 if (!in_array($page, $publicRoutes)) {
     requireAuth();
@@ -94,8 +94,27 @@ switch ($page) {
         break;
 
     case 'notifications':
+        $action = trim($_POST['_action'] ?? $_GET['action'] ?? 'index');
         require_once __DIR__ . '/controllers/NotificationController.php';
         $controller = new NotificationController();
+        match($action) {
+            'delete'     => $controller->delete(),
+            'delete_all' => $controller->deleteAll(),
+            'mark_read'  => $controller->markRead(),
+            'mark_all_read'=> $controller->markAllRead(),
+            default      => $controller->index(),
+        };
+        break;
+
+    case 'closing':
+        require_once __DIR__ . '/controllers/ClosingController.php';
+        $controller = new ClosingController();
+        $controller->index();
+        break;
+
+    case 'settings':
+        require_once __DIR__ . '/controllers/SettingsController.php';
+        $controller = new SettingsController();
         $controller->index();
         break;
 
@@ -120,6 +139,12 @@ switch ($page) {
     case 'chatbot':
         require_once __DIR__ . '/controllers/ChatbotController.php';
         $controller = new ChatbotController();
+        $controller->index();
+        break;
+
+    case 'visitor_chatbot':
+        require_once __DIR__ . '/controllers/VisitorChatbotController.php';
+        $controller = new VisitorChatbotController();
         $controller->index();
         break;
 

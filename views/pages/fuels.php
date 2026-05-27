@@ -145,7 +145,7 @@ if ($action === 'list'):
                                     <input type="hidden" name="id" value="<?= (int)$fuel['id'] ?>">
                                     <button type="submit" class="btn-icon <?= $fuel['is_active'] ? 'text-warning' : 'text-success' ?>"
                                        title="<?= $fuel['is_active'] ? e(__('Désactiver')) : e(__('Activer')) ?>"
-                                       onclick="return confirm('<?= $fuel['is_active'] ? e(__('Désactiver ce carburant ?')) : e(__('Activer ce carburant ?')) ?>')">
+                                       data-confirm="<?= $fuel['is_active'] ? e(__('Désactiver ce carburant ?')) : e(__('Activer ce carburant ?')) ?>">
                                         <i class="fa-solid fa-<?= $fuel['is_active'] ? 'toggle-on' : 'toggle-off' ?>"></i>
                                     </button>
                                 </form>
@@ -153,7 +153,7 @@ if ($action === 'list'):
                                     <input type="hidden" name="csrf_token" value="<?= e($_SESSION['csrf_token']??'') ?>">
                                     <input type="hidden" name="id" value="<?= (int)$fuel['id'] ?>">
                                     <button type="submit" class="btn-icon text-danger" title="<?= e(__('Supprimer')) ?>"
-                                       onclick="return confirm('<?= e(__('Supprimer définitivement « ')) ?><?= e($fuel['name']) ?><?= e(__(' » ?')) ?>')">
+                                       data-confirm="<?= e(__('Supprimer définitivement « ')) ?><?= e($fuel['name']) ?><?= e(__(' » ?')) ?>">
                                         <i class="fa-solid fa-trash"></i>
                                     </button>
                                 </form>
@@ -262,6 +262,8 @@ elseif ($action === 'create' || $action === 'edit'):
         'unit'       => $old['unit']       ?? 'L',
         'color'      => $old['color_hex']      ?? '#4880FF',
         'is_active'  => isset($old['is_active']) ? (int)$old['is_active'] : 1,
+        'max_capacity' => $old['max_capacity'] ?? '',
+        'min_threshold' => $old['min_threshold'] ?? '',
     ];
 
     $units = ['L' => 'Litre (L)', 'kg' => 'Kilogramme (kg)', 'm3' => 'Mètre cube (m³)'];
@@ -294,6 +296,7 @@ elseif ($action === 'create' || $action === 'edit'):
     <div class="card form-card">
         <div class="card-body">
             <form method="POST" action="<?= $formAction ?>" novalidate>
+                <input type="hidden" name="csrf_token" value="<?= e($_SESSION['csrf_token']??'') ?>">
 
                 <!-- Nom + Code -->
                 <div class="form-row">
@@ -433,6 +436,36 @@ elseif ($action === 'create' || $action === 'edit'):
                         <small class="form-hint"><?= __('Un carburant inactif n\'apparaît pas dans les ventes.') ?></small>
                     </div>
                 </div>
+
+                <!-- Capacité cuve (création uniquement) -->
+                <?php if ($action === 'create'): ?>
+                <div class="form-row">
+                    <div class="form-group form-col-2">
+                        <label class="form-label" for="max_capacity">
+                            <?= __('Capacité maximale de la cuve (L)') ?> <span class="required">*</span>
+                        </label>
+                        <input type="number" id="max_capacity" name="max_capacity"
+                               class="form-control <?= isset($errors['max_capacity']) ? 'is-invalid' : '' ?>"
+                               value="<?= e($v['max_capacity']) ?>"
+                               min="1" step="0.01" placeholder="Ex : 30000" required>
+                        <?php if (isset($errors['max_capacity'])): ?>
+                            <div class="invalid-feedback"><?= e($errors['max_capacity']) ?></div>
+                        <?php endif; ?>
+                    </div>
+                    <div class="form-group form-col-2">
+                        <label class="form-label" for="min_threshold">
+                            <?= __('Seuil d\'alerte minimum (L)') ?> <span class="required">*</span>
+                        </label>
+                        <input type="number" id="min_threshold" name="min_threshold"
+                               class="form-control <?= isset($errors['min_threshold']) ? 'is-invalid' : '' ?>"
+                               value="<?= e($v['min_threshold']) ?>"
+                               min="0" step="0.01" placeholder="Ex : 1000" required>
+                        <?php if (isset($errors['min_threshold'])): ?>
+                            <div class="invalid-feedback"><?= e($errors['min_threshold']) ?></div>
+                        <?php endif; ?>
+                    </div>
+                </div>
+                <?php endif; ?>
 
                 <!-- Boutons -->
                 <div class="form-actions">

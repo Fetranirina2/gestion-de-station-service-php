@@ -13,7 +13,10 @@ class ChatbotController {
     private AIService $ai;
 
     public function __construct() {
-        requireAuth();
+        $action = $_GET['action'] ?? '';
+        if (!in_array($action, ['visitor_ask', 'visitor_suggest'], true)) {
+            requireAuth();
+        }
         $this->chatbot = new Chatbot();
         $this->ai = new AIService();
     }
@@ -21,11 +24,13 @@ class ChatbotController {
     public function index(): void {
         $action = $_GET['action'] ?? 'chat';
         match ($action) {
-            'clear'     => $this->clear(),
-            'clearAjax' => $this->clearAjax(),
-            'ask'       => $this->ask(),
-            'suggest'   => $this->suggest(),
-            default     => $this->chatView(),
+            'clear'          => $this->clear(),
+            'clearAjax'      => $this->clearAjax(),
+            'ask'            => $this->ask(),
+            'suggest'        => $this->suggest(),
+            'visitor_ask'    => $this->visitorAsk(),
+            'visitor_suggest'=> $this->visitorSuggest(),
+            default          => $this->chatView(),
         };
     }
 
@@ -95,6 +100,41 @@ class ChatbotController {
             $_SESSION['chatbot_session'] = bin2hex(random_bytes(16));
         }
         return $_SESSION['chatbot_session'];
+    }
+
+    private function visitorAsk(): void {
+        header('Content-Type: application/json');
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            echo json_encode(['success' => false, 'message' => 'Méthode non autorisée.']);
+            exit;
+        }
+
+        $message = trim($_POST['message'] ?? '');
+        if ($message === '') {
+            echo json_encode(['success' => false, 'message' => 'Message vide.']);
+            exit;
+        }
+
+        $response = $this->ai->visitorAsk($message);
+        $content = $response['content'] ?? "🤖 Je n'ai pas pu générer de réponse.";
+
+        echo json_encode(['success' => true, 'response' => $content]);
+        exit;
+    }
+
+    private function visitorSuggest(): void {
+        header('Content-Type: application/json');
+        echo json_encode([
+            'success' => true,
+            'suggestions' => [
+                '💡 Qu\'est-ce que FuelMind AI ?',
+                '💰 Combien ça coûte ?',
+                '⚙️ Quelles fonctionnalités ?',
+                '🚀 Comment démarrer ?'
+            ]
+        ]);
+        exit;
     }
 
     private function getSuggestionsForPage(string $page): array {

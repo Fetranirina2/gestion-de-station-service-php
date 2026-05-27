@@ -1,11 +1,3 @@
-<?php
-if (!isset($_SESSION['user_id'])) return;
-
-$userName = htmlspecialchars($_SESSION['user_name'] ?? '', ENT_QUOTES, 'UTF-8');
-$userRole = htmlspecialchars($_SESSION['user_role'] ?? 'employé', ENT_QUOTES, 'UTF-8');
-?>
-
-<body data-user-name="<?= $userName ?>">
 
 <button id="cw-toggle" aria-label="<?= e(__("Ouvrir l'assistant IA")) ?>" title="<?= e(__('Assistant FuelMind AI')) ?>">
     <svg class="cw-icon-chat" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

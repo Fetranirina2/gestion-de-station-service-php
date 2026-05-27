@@ -1,6 +1,8 @@
 <?php
 // views/pages/pumps.php
 
+if (empty($_SESSION['csrf_token'])): $_SESSION['csrf_token'] = bin2hex(random_bytes(32)); endif;
+
 $flash = $_SESSION['flash'] ?? null;
 unset($_SESSION['flash']);
 
@@ -146,7 +148,7 @@ if ($action === 'list'):
                     <input type="hidden" name="csrf_token" value="<?= e($_SESSION['csrf_token']??'') ?>">
                     <input type="hidden" name="id" value="<?= (int)$pump['id'] ?>">
                     <button type="submit" class="btn btn-sm btn-danger-outline"
-                       onclick="return confirm('<?= e(__('Supprimer la pompe #')) ?><?= (int)$pump['number'] ?><?= e(__(' ?')) ?>')">
+                       data-confirm="<?= e(__('Supprimer la pompe #')) ?><?= (int)$pump['number'] ?><?= e(__(' ?')) ?>">
                         <i class="fa-solid fa-trash"></i>
                     </button>
                 </form>
@@ -160,14 +162,20 @@ if ($action === 'list'):
 
 <script>
 async function setStatus(id, status) {
-    const labels = { active: 'active', maintenance: 'maintenance', inactive: 'inactive' };
     const fd = new FormData();
     fd.append('id', id);
     fd.append('status', status);
-    fd.append('csrf_token', '<?= e($_SESSION['csrf_token']??'') ?>');
+    fd.append('csrf_token', '<?= e($_SESSION['csrf_token'] ?? '') ?>');
 
     try {
-        const res  = await fetch('index.php?page=pumps&action=toggle_status', { method: 'POST', body: fd });
+        const res = await fetch('index.php?page=pumps&action=toggle_status', {
+            method: 'POST',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: fd
+        });
+
         const data = await res.json();
         if (data.success) {
             window.location.reload();
@@ -224,6 +232,7 @@ elseif ($action === 'create' || $action === 'edit'):
 <div class="card form-card-single">
     <div class="card-body">
         <form method="POST" action="<?= $formAction ?>" novalidate>
+            <input type="hidden" name="csrf_token" value="<?= e($_SESSION['csrf_token']??'') ?>">
 
             <div class="form-row">
                 <div class="form-group form-col-sm">

@@ -20,14 +20,16 @@
     </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;">
         <?php if ($unread > 0): ?>
-        <form method="POST" action="index.php?page=notifications&action=mark_all_read">
+        <form method="POST" action="index.php?page=notifications">
+            <input type="hidden" name="_action" value="mark_all_read">
             <input type="hidden" name="csrf_token" value="<?= e($_SESSION['csrf_token']??'') ?>">
             <button type="submit" class="btn btn-outline"><i class="fa-solid fa-check-double"></i> <?= __('Tout marquer lu') ?></button>
         </form>
         <?php endif; ?>
         <?php if (!empty($notifications)): ?>
-        <form method="POST" action="index.php?page=notifications&action=delete_all"
-              onsubmit="return confirm('<?= e(__('Supprimer toutes les notifications ?')) ?>')">
+        <form method="POST" action="index.php?page=notifications"
+              data-confirm-form="<?= e(__('Supprimer toutes les notifications ?')) ?>">
+            <input type="hidden" name="_action" value="delete_all">
             <input type="hidden" name="csrf_token" value="<?= e($_SESSION['csrf_token']??'') ?>">
             <button type="submit" class="btn btn-danger"><i class="fa-solid fa-trash"></i> <?= __('Tout supprimer') ?></button>
         </form>
@@ -72,13 +74,15 @@
             </div>
             <div style="display:flex;gap:6px;flex-shrink:0;">
                 <?php if (!$n['is_read']): ?>
-                <form method="POST" action="index.php?page=notifications&action=mark_read">
+                <form method="POST" action="index.php?page=notifications">
+                    <input type="hidden" name="_action" value="mark_read">
                     <input type="hidden" name="csrf_token" value="<?= e($_SESSION['csrf_token']??'') ?>">
                     <input type="hidden" name="id" value="<?= $n['id'] ?>">
                     <button type="submit" class="btn btn-sm btn-outline" title="<?= e(__('Marquer lu')) ?>"><i class="fa-solid fa-check"></i></button>
                 </form>
                 <?php endif; ?>
-                <form method="POST" action="index.php?page=notifications&action=delete">
+                <form method="POST" action="index.php?page=notifications">
+                    <input type="hidden" name="_action" value="delete">
                     <input type="hidden" name="csrf_token" value="<?= e($_SESSION['csrf_token']??'') ?>">
                     <input type="hidden" name="id" value="<?= $n['id'] ?>">
                     <button type="submit" class="btn btn-sm btn-outline" title="<?= e(__('Supprimer')) ?>"><i class="fa-solid fa-xmark"></i></button>

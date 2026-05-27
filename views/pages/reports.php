@@ -13,13 +13,32 @@
     </div>
 </div>
 
+<!-- Pills période rapide -->
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+    <?php
+    $pills = [
+        'today'    => [__("Aujourd'hui"),  date('Y-m-d'), date('Y-m-d')],
+        'week'     => [__("Cette semaine"), date('Y-m-d', strtotime('monday this week')), date('Y-m-d')],
+        'month'    => [__("Ce mois"),       date('Y-m-01'), date('Y-m-d')],
+        'year'     => [__("Cette année"),   date('Y-01-01'), date('Y-m-d')],
+    ];
+    foreach ($pills as $key => [$label, $pillFrom, $pillTo]):
+        $active = $from === $pillFrom && $to === $pillTo;
+    ?>
+    <button type="button" class="btn quick-pill" data-from="<?= $pillFrom ?>" data-to="<?= $pillTo ?>"
+            style="background:<?= $active ? '#4880FF' : 'rgba(255,255,255,0.06)' ?>;color:<?= $active ? '#fff' : 'var(--txt)' ?>;border:none;border-radius:20px;padding:6px 16px;font-size:.82rem;font-weight:500;cursor:pointer;transition:.2s;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)">
+        <?= $label ?>
+    </button>
+    <?php endforeach; ?>
+</div>
+
 <!-- Filtre période -->
 <div class="card" style="margin-bottom:20px;">
     <div class="card-body" style="padding:16px 20px;">
-        <form method="GET" action="index.php" style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;">
+        <form method="GET" action="index.php" id="period-form" style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;">
             <input type="hidden" name="page" value="reports">
-            <div><label class="form-label">Début</label><input type="date" name="from" class="form-control" value="<?= e($from) ?>"></div>
-            <div><label class="form-label">Fin</label><input type="date" name="to" class="form-control" value="<?= e($to) ?>"></div>
+            <div><label class="form-label">Début</label><input type="date" name="from" id="input-from" class="form-control" value="<?= e($from) ?>"></div>
+            <div><label class="form-label">Fin</label><input type="date" name="to" id="input-to" class="form-control" value="<?= e($to) ?>"></div>
             <button type="submit" class="btn btn-primary"><i class="fa-solid fa-magnifying-glass"></i> <?= __('Appliquer') ?></button>
             <a href="index.php?page=reports" class="btn btn-outline"><i class="fa-solid fa-rotate-left"></i></a>
         </form>
@@ -27,18 +46,35 @@
 </div>
 
 <!-- Stats période -->
+<?php
+$prevC = (int)($prevStats['count'] ?? 0);
+$prevR = (float)($prevStats['revenue'] ?? 0);
+$prevV = (float)($prevStats['volume'] ?? 0);
+$curC  = (int)$periodStats['count'];
+$curR  = (float)$periodStats['revenue'];
+$curV  = (float)$periodStats['volume'];
+
+function trendLine(float $current, float $previous, string $unit = ''): string {
+    if ($previous <= 0) return '';
+    $pct = round(($current - $previous) / $previous * 100, 1);
+    $icon = $pct >= 0 ? '▲' : '▼';
+    $color = $pct >= 0 ? '#10B981' : '#ef4444';
+    $sign = $pct >= 0 ? '+' : '';
+    return sprintf('<span style="font-size:.78rem;font-weight:600;color:%s;margin-top:4px;display:block">%s %s%s%% vs période préc.</span>', $color, $icon, $sign, $pct);
+}
+?>
 <div class="stats-grid" style="margin-bottom:24px;">
     <div class="stat-card">
         <div class="stat-icon" style="background:rgba(59,130,246,.12);color:#4880FF"><i class="fa-solid fa-receipt"></i></div>
-        <div class="stat-info"><p class="stat-label"><?= __('Ventes (période)') ?></p><h3 class="stat-value"><?= number_format($periodStats['count']) ?></h3></div>
+        <div class="stat-info"><p class="stat-label"><?= __('Ventes (période)') ?></p><h3 class="stat-value"><?= number_format($curC) ?></h3><?= trendLine($curC, $prevC) ?></div>
     </div>
     <div class="stat-card">
         <div class="stat-icon" style="background:rgba(16,185,129,.12);color:#10B981"><i class="fa-solid fa-coins"></i></div>
-        <div class="stat-info"><p class="stat-label"><?= __('CA (période)') ?></p><h3 class="stat-value"><?= formatMoney($periodStats['revenue']) ?></h3></div>
+        <div class="stat-info"><p class="stat-label"><?= __('CA (période)') ?></p><h3 class="stat-value"><?= formatMoney($curR) ?></h3><?= trendLine($curR, $prevR) ?></div>
     </div>
     <div class="stat-card">
         <div class="stat-icon" style="background:rgba(139,92,246,.12);color:#8b5cf6"><i class="fa-solid fa-droplet"></i></div>
-        <div class="stat-info"><p class="stat-label"><?= __('Volume (période)') ?></p><h3 class="stat-value"><?= formatVolume($periodStats['volume']) ?></h3></div>
+        <div class="stat-info"><p class="stat-label"><?= __('Volume (période)') ?></p><h3 class="stat-value"><?= formatVolume($curV) ?></h3><?= trendLine($curV, $prevV) ?></div>
     </div>
     <div class="stat-card">
         <div class="stat-icon" style="background:rgba(255,167,86,.12);color:#f59e0b"><i class="fa-solid fa-receipt"></i></div>
@@ -144,6 +180,15 @@ new Chart(document.getElementById('chartStock'), {
         ]
     },
     options: { responsive:true, scales:{y:{beginAtZero:true}} }
+});
+
+// Pills période rapide
+document.querySelectorAll('.quick-pill').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+        document.getElementById('input-from').value = this.dataset.from;
+        document.getElementById('input-to').value   = this.dataset.to;
+        document.getElementById('period-form').submit();
+    });
 });
 </script>
 <script>

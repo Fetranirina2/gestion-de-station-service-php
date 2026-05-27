@@ -18,10 +18,17 @@ class PumpController {
     }
 
     private function verifyCsrf(): void {
-        if ($_SERVER['REQUEST_METHOD'] === 'POST' && (
-            empty($_POST['csrf_token']) ||
-            !hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'])
-        )) {
+        $tokenOk = !empty($_POST['csrf_token']) &&
+                   hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token']);
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$tokenOk) {
+            $isAjax = !empty($_SERVER['HTTP_X_REQUESTED_WITH']) ||
+                      !empty($_SERVER['HTTP_ACCEPT']) && str_contains($_SERVER['HTTP_ACCEPT'], 'application/json');
+            if ($isAjax) {
+                header('Content-Type: application/json');
+                echo json_encode(['success' => false, 'message' => 'Token invalide.']);
+                exit;
+            }
             $_SESSION['flash'] = ['type' => 'danger', 'message' => 'Token invalide.'];
             redirect('index.php?page=pumps');
         }

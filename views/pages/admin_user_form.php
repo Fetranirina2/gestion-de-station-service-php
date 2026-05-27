@@ -8,6 +8,7 @@
 <div class="card" style="max-width:600px;">
     <div class="card-body">
         <form method="POST" action="" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="<?= e($_SESSION['csrf_token']??'') ?>">
             <div style="display:flex;flex-direction:column;gap:16px;">
                 <div class="form-group"><label class="form-label"><?= __('Nom complet *') ?></label><input type="text" name="name" class="form-control <?= isset($errors['name'])?'is-invalid':'' ?>" value="<?= e($old['name']??'') ?>" required><?php if(isset($errors['name'])): ?><div class="invalid-feedback"><?= e($errors['name']) ?></div><?php endif; ?></div>
                 <div class="grid-2" style="gap:12px;">

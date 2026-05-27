@@ -1,0 +1,5 @@
+.env
+cache/*
+!cache/.gitkeep
+assets/uploads/*
+!assets/uploads/.gitkeep

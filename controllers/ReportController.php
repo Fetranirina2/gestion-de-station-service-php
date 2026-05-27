@@ -38,6 +38,20 @@ class ReportController {
         $stmt->execute([$from, $to]);
         $periodStats = $stmt->fetch();
 
+        $prevStats = ['count' => 0, 'revenue' => 0, 'volume' => 0];
+        $prevFrom = $prevTo = '';
+        if ($from && $to) {
+            $days = max(1, round((strtotime($to) - strtotime($from)) / 86400));
+            $prevTo   = date('Y-m-d', strtotime($from . ' -1 day'));
+            $prevFrom = date('Y-m-d', strtotime($prevTo . ' -' . $days . ' days'));
+            $st = $db->prepare("
+                SELECT COUNT(*) AS count, COALESCE(SUM(total_amount),0) AS revenue, COALESCE(SUM(volume_liters),0) AS volume
+                FROM sales WHERE DATE(sold_at) BETWEEN ? AND ?
+            ");
+            $st->execute([$prevFrom, $prevTo]);
+            $prevStats = $st->fetch();
+        }
+
         $fuels       = $this->fuel->getAllActive();
         $stockLevels = $this->stock->getAllLevels();
 

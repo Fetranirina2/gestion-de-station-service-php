@@ -60,7 +60,9 @@ class NotificationController {
     public function delete(): void {
         $this->verifyCsrf();
         $id = (int)($_POST['id'] ?? 0);
-        $this->notif->delete($id);
+        if ($id && $this->notif->delete($id)) {
+            $_SESSION['flash'] = ['type'=>'success','message'=>'Notification supprimée.'];
+        }
         redirect('index.php?page=notifications');
     }
 

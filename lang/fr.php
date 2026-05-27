@@ -461,4 +461,56 @@ return [
     'ou choisis un avatar' => 'ou choisis un avatar',
     'Création...' => 'Création...',
     'Vérification...' => 'Vérification...',
+
+    // Closing page
+    'Clôture journalière' => 'Clôture journalière',
+    'Récapitulatif et fermeture de la journée' => 'Récapitulatif et fermeture de la journée',
+    'Chiffre d\'affaires' => 'Chiffre d\'affaires',
+    'Volume distribué' => 'Volume distribué',
+    'Répartition par mode de paiement' => 'Répartition par mode de paiement',
+    'Journée déjà clôturée' => 'Journée déjà clôturée',
+    'Espèces attendues' => 'Espèces attendues',
+    'Espèces comptées' => 'Espèces comptées',
+    'Écart' => 'Écart',
+    'Clôturé par' => 'Clôturé par',
+    'Réouvrir la journée ? Les données de clôture seront supprimées.' => 'Réouvrir la journée ? Les données de clôture seront supprimées.',
+    'Réouvrir la journée' => 'Réouvrir la journée',
+    'Clôturer la journée' => 'Clôturer la journée',
+    'Aucune vente enregistrée aujourd\'hui. Vous pouvez tout de même clôturer.' => 'Aucune vente enregistrée aujourd\'hui. Vous pouvez tout de même clôturer.',
+    'Détails espèces' => 'Détails espèces',
+    'Montant espèces attendu (calculé)' => 'Montant espèces attendu (calculé)',
+    'Montant espèces compté physiquement' => 'Montant espèces compté physiquement',
+    'Informations complémentaires' => 'Informations complémentaires',
+    'Confirmer la clôture de la journée ?' => 'Confirmer la clôture de la journée ?',
+    'Dernières clôtures' => 'Dernières clôtures',
+    'Écart caisse' => 'Écart caisse',
+
+    // Sales page
+    'Exporter CSV' => 'Exporter CSV',
+    'Tous carburants' => 'Tous carburants',
+    'Ticket de caisse' => 'Ticket de caisse',
+
+    // New sale page
+    'Pompe & Volume' => 'Pompe & Volume',
+    'Choix du carburant' => 'Choix du carburant',
+    'Client (optionnel)' => 'Client (optionnel)',
+    'Suivant' => 'Suivant',
+    'Résumé' => 'Résumé',
+
+    // Settings page
+    'Configuration' => 'Configuration',
+    '?' => '?',
+    'Paramètres généraux de la station' => 'Paramètres généraux de la station',
+    'Informations de la station' => 'Informations de la station',
+    'Nom de la station' => 'Nom de la station',
+    'Préférences' => 'Préférences',
+    'Devise' => 'Devise',
+    'Nom sur les tickets' => 'Nom sur les tickets',
+
+    // Stock page
+    'Critique' => 'Critique',
+
+    // Fuels page
+    'Capacité maximale de la cuve (L)' => 'Capacité maximale de la cuve (L)',
+    'Seuil d\'alerte minimum (L)' => 'Seuil d\'alerte minimum (L)',
 ];

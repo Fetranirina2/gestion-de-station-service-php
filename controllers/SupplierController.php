@@ -108,11 +108,19 @@ class SupplierController {
             $_SESSION['flash']=['type'=>'danger','message'=>'Données invalides.'];
             redirect('index.php?page=suppliers&action=view&id='.$data['supplier_id']);
         }
-        $id = $this->supplier->createDelivery($data);
-        $_SESSION['flash']=$id
-            ? ['type'=>'success','message'=>'Livraison enregistrée avec succès.']
-            : ['type'=>'danger','message'=>'Erreur lors de l\'enregistrement.'];
-        if ($id) logAction('supplier_delivery', 'supplier', "Livraison #{$id} — {$data['quantity_liters']}L");
+        $result = $this->supplier->createDelivery($data);
+        if (is_string($result) && str_starts_with($result, 'capacity_exceeded:')) {
+            $parts = explode(':', $result);
+            $disponible = number_format((float)($parts[1] ?? 0), 2, '.', ' ');
+            $maxCap     = number_format((float)($parts[2] ?? 0), 2, '.', ' ');
+            $_SESSION['flash'] = ['type'=>'danger','message'=>
+                "Capacité maximale dépassée ! Espace disponible : {$disponible} L (capacité max : {$maxCap} L). Réduisez la quantité livrée."];
+        } elseif ($result) {
+            $_SESSION['flash'] = ['type'=>'success','message'=>'Livraison enregistrée avec succès.'];
+            logAction('supplier_delivery', 'supplier', "Livraison #{$result} — {$data['quantity_liters']}L");
+        } else {
+            $_SESSION['flash'] = ['type'=>'danger','message'=>'Erreur lors de l\'enregistrement.'];
+        }
         redirect('index.php?page=suppliers&action=view&id='.$data['supplier_id']);
     }
 

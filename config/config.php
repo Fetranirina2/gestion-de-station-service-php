@@ -17,7 +17,22 @@ define('ITEMS_PER_PAGE', 15);
 
 define('STOCK_LOW_THRESHOLD', 500);
 
-define('AI_API_KEY',   getenv('GROQ_API_KEY') ?: die('Clé API Groq manquante. Définissez GROQ_API_KEY dans .htaccess ou les variables d\'environnement.'));
+// Charger le fichier .env s'il existe (hors web root / sécurisé)
+$envFile = APP_ROOT . '/.env';
+if (file_exists($envFile)) {
+    $lines = file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+    foreach ($lines as $line) {
+        if (str_starts_with(trim($line), '#')) continue;
+        if (str_contains($line, '=')) {
+            [$key, $value] = explode('=', $line, 2);
+            $key = trim($key); $value = trim($value);
+            putenv("$key=$value");
+            $_ENV[$key] = $value;
+        }
+    }
+}
+
+define('AI_API_KEY',   getenv('GROQ_API_KEY') ?: die('Clé API Groq manquante. Créez un fichier .env (copie de .env.example) avec votre clé GROQ_API_KEY.'));
 define('AI_API_URL',   'https://api.groq.com/openai/v1/chat/completions');
 define('AI_MODEL',     'llama-3.3-70b-versatile');
 define('AI_MAX_TOKENS', 2048);
@@ -104,7 +119,10 @@ function requireRole(string $role): void {
     }
 }
 
-function formatMoney(float $amount, string $currency = 'Ar'): string {
+function formatMoney(float $amount, ?string $currency = null): string {
+    if ($currency === null) {
+        $currency = getSetting('currency', 'Ar');
+    }
     return number_format($amount, 2, ',', ' ') . ' ' . $currency;
 }
 
@@ -154,6 +172,23 @@ function handleAvatarUpload(): ?string {
         }
     }
     return null;
+}
+
+function getSetting(string $key, string $default = ''): string {
+    if (isset($_SESSION['_settings_cache'][$key])) {
+        return $_SESSION['_settings_cache'][$key];
+    }
+    try {
+        $pdo  = Database::getInstance();
+        $stmt = $pdo->prepare("SELECT value FROM settings WHERE key_name = :k");
+        $stmt->execute([':k' => $key]);
+        $val = (string)$stmt->fetchColumn();
+        $_SESSION['_settings_cache'][$key] = $val;
+        return $val !== '' ? $val : $default;
+    } catch (PDOException $e) {
+        error_log('[Settings] getSetting error: ' . $e->getMessage());
+        return $default;
+    }
 }
 
 function logAction(string $action, string $module, string $description = '', $before = null, $after = null): void {

@@ -99,9 +99,6 @@ class Client {
     }
 
     public function delete(int $id): bool|string {
-        $stmt = $this->db->prepare("SELECT COUNT(*) FROM sales WHERE client_id=?");
-        $stmt->execute([$id]);
-        if ((int)$stmt->fetchColumn() > 0) return 'linked';
         $stmt = $this->db->prepare("SELECT COUNT(*) FROM client_debts WHERE client_id=? AND status!='paid'");
         $stmt->execute([$id]);
         if ((int)$stmt->fetchColumn() > 0) return 'has_debt';

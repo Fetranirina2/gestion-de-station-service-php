@@ -23,7 +23,8 @@ class SaleController {
 
     public function index(): void {
         $action = trim($_GET['action'] ?? '');
-        if ($action === 'cancel') { $this->cancel(); return; }
+        if ($action === 'cancel')     { $this->cancel();     return; }
+        if ($action === 'export_csv') { $this->exportCsv(); return; }
 
         $page    = max(1, (int)($_GET['p'] ?? 1));
         $perPage = 20;
@@ -69,6 +70,7 @@ class SaleController {
                 'unit_price'       => (float)str_replace(',', '.', $_POST['unit_price']    ?? ''),
                 'payment_method'   => trim($_POST['payment_method'] ?? ''),
                 'notes'            => trim($_POST['notes']           ?? ''),
+                'client_name'      => trim($_POST['client_name']      ?? ''),
                 'user_id'          => $_SESSION['user_id'],
             ];
 
@@ -187,6 +189,56 @@ class SaleController {
             'by_fuel'       => $byFuel,
             'by_payment'    => $byPayment,
         ]);
+        exit;
+    }
+
+    private function exportCsv(): void {
+        $filters = [
+            'ref'            => trim($_GET['search']         ?? ''),
+            'fuel_product_id'=> (int)($_GET['fuel_product_id'] ?? 0),
+            'payment_method' => trim($_GET['payment_method'] ?? ''),
+            'status'         => trim($_GET['status']         ?? ''),
+            'date_from'      => trim($_GET['date_from']      ?? ''),
+            'date_to'        => trim($_GET['date_to']        ?? ''),
+        ];
+
+        $rows = $this->sale->getAllForExport($filters);
+
+        $dateLabel = date('Y-m-d');
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename="ventes_' . $dateLabel . '.csv"');
+
+        $out = fopen('php://output', 'w');
+        fprintf($out, "\xEF\xBB\xBF"); // BOM UTF-8
+
+        fputcsv($out, ['Référence', 'Date', 'Heure', 'Carburant', 'Pompe',
+                        'Volume (L)', 'Prix unitaire', 'Montant total',
+                        'Mode de paiement', 'Client']);
+
+        $pmLabels = [
+            'cash'     => 'Espèces',
+            'card'     => 'Carte',
+            'transfer' => 'Virement',
+            'credit'   => 'Crédit',
+        ];
+
+        foreach ($rows as $r) {
+            $dt = new DateTime($r['sold_at']);
+            fputcsv($out, [
+                $r['reference'],
+                $dt->format('d/m/Y'),
+                $dt->format('H:i'),
+                $r['fuel_name'],
+                $r['pump_label'],
+                number_format((float)$r['volume_liters'], 2, ',', ' '),
+                number_format((float)$r['unit_price'], 2, ',', ' ') . ' Ar',
+                number_format((float)$r['total_amount'], 2, ',', ' ') . ' Ar',
+                $pmLabels[$r['payment_method']] ?? $r['payment_method'],
+                $r['client_name'],
+            ]);
+        }
+
+        fclose($out);
         exit;
     }
 

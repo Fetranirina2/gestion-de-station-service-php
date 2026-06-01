@@ -4,8 +4,9 @@ header('Pragma: no-cache');
 header('Expires: Thu, 01 Jan 1970 00:00:00 GMT');
 ?>
 <!DOCTYPE html>
-<html lang="<?= $_SESSION['lang'] ?? 'fr' ?>" data-theme="dark">
+<html lang="<?= $_SESSION['lang'] ?? 'fr' ?>">
 <head>
+<script>(function(){var t=localStorage.getItem('fuelmind_theme')||'dark';document.documentElement.setAttribute('data-theme',t);})();</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= e(isset($pageTitle) ? __($pageTitle) : __('Dashboard')) ?> — FuelMind AI</title>

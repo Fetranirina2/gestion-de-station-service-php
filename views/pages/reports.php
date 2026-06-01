@@ -127,6 +127,16 @@ function trendLine(float $current, float $previous, string $unit = ''): string {
     </div>
 </div>
 
+<style>
+@media(max-width:768px){
+  .grid-2{grid-template-columns:1fr !important}
+  div[style*="grid-template-columns:"][style*="1fr 1fr"]{grid-template-columns:1fr !important}
+  .stats-grid{grid-template-columns:repeat(2,1fr) !important}
+}
+@media(max-width:480px){
+  .stats-grid{grid-template-columns:1fr !important}
+}
+</style>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script>
 const dailyData = <?= json_encode($dailyRevenue) ?>;

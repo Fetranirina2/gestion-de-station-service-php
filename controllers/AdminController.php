@@ -114,6 +114,10 @@ class AdminController {
             if (!$isEdit && empty($_POST['password'])) $errors['password'] = 'Le mot de passe est obligatoire.';
             if (!empty($_POST['password']) && strlen($_POST['password']) < 6) $errors['password'] = '6 caractères minimum.';
 
+            $stmt = $this->pdo->prepare("SELECT id FROM users WHERE email = ?" . ($isEdit ? " AND id != ?" : ""));
+            $stmt->execute($isEdit ? [$data['email'], $id] : [$data['email']]);
+            if ($stmt->fetch()) $errors['email'] = 'Cet email est déjà utilisé.';
+
             if (empty($errors)) {
                 $avatar = handleAvatarUpload();
                 if ($isEdit) {
@@ -163,8 +167,19 @@ class AdminController {
             redirect('index.php?page=admin&action=users');
             return;
         }
-        $this->pdo->prepare("DELETE FROM users WHERE id=?")->execute([$id]);
-        $_SESSION['flash'] = ['type' => 'success', 'message' => 'Utilisateur supprimé.'];
+        try {
+            $this->pdo->prepare("DELETE FROM users WHERE id=?")->execute([$id]);
+            $_SESSION['flash'] = ['type' => 'success', 'message' => 'Utilisateur supprimé.'];
+        } catch (PDOException $e) {
+            if ($e->getCode() == 23000) {
+                $_SESSION['flash'] = [
+                    'type' => 'danger',
+                    'message' => 'Impossible de supprimer cet utilisateur : il possède des ventes, mouvements de stock ou rapports liés. Désactivez-le plutôt ou réaffectez ses enregistrements avant de réessayer.'
+                ];
+            } else {
+                $_SESSION['flash'] = ['type' => 'danger', 'message' => 'Erreur lors de la suppression.'];
+            }
+        }
         redirect('index.php?page=admin&action=users');
     }
 

@@ -162,11 +162,13 @@ class AIService {
             $parts[] = "Adapte ton langage et tes suggestions à ce contexte.";
         }
 
+        $currency = getSetting('currency', 'Ar');
+
         $parts[] = "\n## État actuel de la station";
 
         try {
             $r = $pdo->query("SELECT COUNT(*) as cnt, COALESCE(SUM(total_amount),0) as rev, COALESCE(SUM(volume_liters),0) as vol FROM sales WHERE DATE(sold_at) = CURDATE() AND status='completed'")->fetch();
-            $parts[] = "- Ventes aujourd'hui : {$r['cnt']} transactions, " . number_format((float)$r['rev'], 0, ',', ' ') . " FCFA, " . number_format((float)$r['vol'], 1, ',', ' ') . " L";
+            $parts[] = "- Ventes aujourd'hui : {$r['cnt']} transactions, " . number_format((float)$r['rev'], 0, ',', ' ') . " {$currency}, " . number_format((float)$r['vol'], 1, ',', ' ') . " L";
         } catch (\Exception $e) {}
 
         try {
@@ -282,7 +284,7 @@ class AIService {
         $parts[] = "- **Création :** formulaire (nom, contact, téléphone, email, N° fiscal, adresse)";
         $parts[] = "- **Livraison :**";
         $parts[] = "  1. Cliquer sur un fournisseur → onglet **Nouvelle livraison** (sur la droite)";
-        $parts[] = "  2. Remplir : carburant, quantité (L), prix revient (Ar/L), référence, date, N° facture";
+        $parts[] = "  2. Remplir : carburant, quantité (L), prix revient ({$currency}/L), référence, date, N° facture";
         $parts[] = "  3. Cliquer **Enregistrer la livraison**";
         $parts[] = "  4. Le stock est mis à jour automatiquement (+ quantity_liters)";
         $parts[] = "  5. Si la capacité max est dépassée → message d'erreur avec espace disponible";
@@ -308,7 +310,7 @@ class AIService {
         $parts[] = "### ⚙️ Configuration (page=settings, admin uniquement)";
         $parts[] = "- **Emplacement :** Sidebar → **Configuration** (visible seulement pour admin)";
         $parts[] = "- **Infos station :** nom, adresse, téléphone, email";
-        $parts[] = "- **Préférences :** devise (Ar/EUR/USD), nom sur les tickets";
+        $parts[] = "- **Préférences :** devise ({$currency}), nom sur les tickets";
         $parts[] = "- **Sauvegarde :** les valeurs sont lues partout via `getSetting('key')`";
         $parts[] = "";
         $parts[] = "### 🔔 Notifications (page=notifications)";
@@ -359,6 +361,7 @@ class AIService {
     }
 
     private function fallbackResponse(string $message, array $errorInfo = []): string {
+        $cur_fb = getSetting('currency', 'Ar');
         $lower = mb_strtolower(trim($message));
         $pdo = Database::getInstance();
 
@@ -375,12 +378,14 @@ class AIService {
 
         if (preg_match('/(vente|transaction|ca|chiffre).*(jour|aujourd)/i', $lower)) {
             $r = $pdo->query("SELECT COUNT(*) as cnt, COALESCE(SUM(total_amount),0) as rev, COALESCE(SUM(volume_liters),0) as vol FROM sales WHERE DATE(sold_at) = CURDATE() AND status='completed'")->fetch();
-            return $errBanner . "📊 **Ventes du jour**\n- Transactions : **{$r['cnt']}**\n- CA : **" . number_format((float)$r['rev'], 0, ',', ' ') . " FCFA**\n- Volume : **" . number_format((float)$r['vol'], 1, ',', ' ') . " L**";
+            $cur1 = getSetting('currency', 'Ar');
+            return $errBanner . "📊 **Ventes du jour**\n- Transactions : **{$r['cnt']}**\n- CA : **" . number_format((float)$r['rev'], 0, ',', ' ') . " {$cur1}**\n- Volume : **" . number_format((float)$r['vol'], 1, ',', ' ') . " L**";
         }
 
         if (preg_match('/(vente|revenu|ca|chiffre).*mois/i', $lower) || preg_match('/mois.*(vente|revenu|ca)/i', $lower)) {
             $r = $pdo->query("SELECT COUNT(*) as cnt, COALESCE(SUM(total_amount),0) as rev FROM sales WHERE YEAR(sold_at) = YEAR(CURDATE()) AND MONTH(sold_at) = MONTH(CURDATE()) AND status='completed'")->fetch();
-            return $errBanner . "📆 **Ventes du mois**\n- Transactions : **{$r['cnt']}**\n- CA : **" . number_format((float)$r['rev'], 0, ',', ' ') . " FCFA**";
+            $cur2 = getSetting('currency', 'Ar');
+            return $errBanner . "📆 **Ventes du mois**\n- Transactions : **{$r['cnt']}**\n- CA : **" . number_format((float)$r['rev'], 0, ',', ' ') . " {$cur2}**";
         }
 
         if (preg_match('/(stock|niveau|approvisionnement)/i', $lower)) {
@@ -415,13 +420,13 @@ class AIService {
             return $errBanner . "💳 **Enregistrer une vente :**\n\n1. Sidebar → **Nouvelle Vente**\n2. **Étape 1 :** Choisis le **carburant** (le prix s'affiche)\n3. **Étape 2 :** Choisis la **pompe** et saisis le **volume** en litres\n4. **Étape 3 :** Choisis le **mode de paiement** (Espèces/Carte/Virement/Crédit)\n5. Optionnel : saisis le **nom du client** et des **notes**\n6. Clique **Valider** → le reçu est généré\n\n💡 **Raccourci :** Bouton \"Nouvelle vente\" en haut de la page Ventes\n💡 **Crédit client :** la dette est créée automatiquement dans la fiche client";
         }
         if (preg_match('/(comment|aide).*(carburant|produit|cuve|créer.*carburant|ajouter.*carburant|nouveau.*carburant)/i', $lower)) {
-            return $errBanner . "🛢️ **Ajouter un carburant :**\n\n1. Sidebar → **Carburants**\n2. Bouton **Nouveau carburant**\n3. Remplis :\n   - **Nom** (ex: Sans Plomb 95)\n   - **Code** (ex: SP95) — unique\n   - **Prix de vente** (Ar/L)\n   - **Prix de revient** (optionnel)\n   - **Unité** (L, kg, m³)\n   - **Couleur** (identification visuelle)\n4. ⚠️ **Capacité maximale de la cuve** (ex: 30000 L)\n5. ⚠️ **Seuil d'alerte minimum** (ex: 1000 L)\n6. Clique **Créer le carburant**\n\n✅ La cuve est créée automatiquement avec stock=0\n💡 Le seuil d'alerte déclenche une notification quand le stock passe en dessous";
+            return $errBanner . "🛢️ **Ajouter un carburant :**\n\n1. Sidebar → **Carburants**\n2. Bouton **Nouveau carburant**\n3. Remplis :\n   - **Nom** (ex: Sans Plomb 95)\n   - **Code** (ex: SP95) — unique\n   - **Prix de vente** ({$cur_fb}/L)\n   - **Prix de revient** (optionnel)\n   - **Unité** (L, kg, m³)\n   - **Couleur** (identification visuelle)\n4. ⚠️ **Capacité maximale de la cuve** (ex: 30000 L)\n5. ⚠️ **Seuil d'alerte minimum** (ex: 1000 L)\n6. Clique **Créer le carburant**\n\n✅ La cuve est créée automatiquement avec stock=0\n💡 Le seuil d'alerte déclenche une notification quand le stock passe en dessous";
         }
         if (preg_match('/(comment|aide).*(caisse|clôture|cloture|fermer.*journée|clôturer)/i', $lower)) {
             return $errBanner . "💰 **Clôture journalière :**\n\n1. Sidebar → **Clôture journalière**\n2. Consulte les **stats du jour** (ventes, CA, volume)\n3. Regarde la **répartition par paiement**\n4. Saisis le **montant compté en caisse** (cash_counted)\n5. L'**écart** se calcule en temps réel\n6. Ajoute des **notes** si nécessaire\n7. Clique **Fermer la journée**\n\n✅ **Réouverture :** bouton pour rouvrir si besoin\n💡 Clôture recommandée chaque soir avant de quitter";
         }
         if (preg_match('/(comment|aide).*(livraison|approvisionner|réapprovisionner|réception)/i', $lower)) {
-            return $errBanner . "🚚 **Enregistrer une livraison :**\n\n1. Sidebar → **Fournisseurs**\n2. Clique sur le **fournisseur** concerné\n3. Dans la carte **Nouvelle livraison** (à droite), remplis :\n   - **Carburant** (choisir dans la liste)\n   - **Quantité** en litres\n   - **Prix de revient** (Ar/L)\n   - **Référence** (N° bon de livraison)\n   - **Date de livraison** (aujourd'hui par défaut)\n   - **N° Facture** (optionnel)\n4. Clique **Enregistrer la livraison**\n\n✅ Le stock est mis à jour automatiquement\n⚠️ Si la capacité max de la cuve est dépassée, un message d'erreur indique l'espace disponible";
+            return $errBanner . "🚚 **Enregistrer une livraison :**\n\n1. Sidebar → **Fournisseurs**\n2. Clique sur le **fournisseur** concerné\n3. Dans la carte **Nouvelle livraison** (à droite), remplis :\n   - **Carburant** (choisir dans la liste)\n   - **Quantité** en litres\n   - **Prix de revient** ({$cur_fb}/L)\n   - **Référence** (N° bon de livraison)\n   - **Date de livraison** (aujourd'hui par défaut)\n   - **N° Facture** (optionnel)\n4. Clique **Enregistrer la livraison**\n\n✅ Le stock est mis à jour automatiquement\n⚠️ Si la capacité max de la cuve est dépassée, un message d'erreur indique l'espace disponible";
         }
         if (preg_match('/(comment|aide).*(rapport|analyse|chiffre|performance)/i', $lower)) {
             return $errBanner . "📊 **Consulter les rapports :**\n\n1. Sidebar → **Rapports**\n2. Choisis une **période rapide** : Aujourd'hui / Cette semaine / Ce mois / Cette année\n3. Les **indicateurs** s'affichent : Ventes, CA, Volume\n4. Les ▲/▼ comparent avec la **période précédente**\n5. Tu peux aussi **filtrer par date personnalisée**\n\n💡 Utilise aussi l'**Assistant IA** pour des analyses en langage naturel !";

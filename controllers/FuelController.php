@@ -52,7 +52,7 @@ switch ($action) {
                 'unit_price' => $_POST['unit_price'] ?? '',
                 'cost_price' => $_POST['cost_price'] ?? '',
                 'unit'       => $_POST['unit']       ?? 'L',
-                'color'      => $_POST['color']      ?? '#4880FF',
+                'color'      => $_POST['color_hex'] ?? '#4880FF',
                 'is_active'  => isset($_POST['is_active']) ? 1 : 0,
                 'max_capacity' => $_POST['max_capacity'] ?? '',
                 'min_threshold'=> $_POST['min_threshold'] ?? '',
@@ -137,7 +137,7 @@ switch ($action) {
                 'unit_price' => $_POST['unit_price'] ?? '',
                 'cost_price' => $_POST['cost_price'] ?? '',
                 'unit'       => $_POST['unit']       ?? 'L',
-                'color'      => $_POST['color']      ?? '#4880FF',
+                'color'      => $_POST['color_hex'] ?? '#4880FF',
                 'is_active'  => isset($_POST['is_active']) ? 1 : 0,
             ];
 

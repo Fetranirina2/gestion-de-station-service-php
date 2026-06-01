@@ -2,6 +2,12 @@
 // views/pages/profile.php
 // Variable : $user (array depuis AuthController::profile())
 ?>
+<style>
+@media(max-width:768px){
+  .profile-grid{grid-template-columns:1fr!important}
+  .profile-grid .card-body form>div[style*="grid-template-columns"]{grid-template-columns:1fr!important}
+}
+</style>
 <?php if (!empty($_SESSION['flash'])): $flash=$_SESSION['flash']; unset($_SESSION['flash']); ?>
 <div class="alert alert-<?= e($flash['type']) ?> alert-dismissible" id="flash-alert">
     <i class="fa-solid <?= $flash['type']==='success'?'fa-circle-check':'fa-circle-exclamation' ?>"></i>

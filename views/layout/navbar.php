@@ -15,7 +15,7 @@ $initials = strtoupper(substr($_SESSION['user_name'] ?? 'U', 0, 1));
 
 <header class="navbar">
 
-    <button class="navbar-btn" id="sidebarToggle">
+    <button class="navbar-btn" id="sidebarCompactBtn">
         <i class="fa fa-bars"></i>
     </button>
 
@@ -26,7 +26,7 @@ $initials = strtoupper(substr($_SESSION['user_name'] ?? 'U', 0, 1));
                 <svg class="lang-flag" viewBox="0 0 3 2" xmlns="http://www.w3.org/2000/svg"><rect width="1" height="2" fill="#002395"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ED2939"/></svg>
             </a>
             <a href="?page=<?= $_GET['page'] ?? 'dashboard' ?>&amp;lang=en" class="lang-option <?= ($_SESSION['lang'] ?? '') === 'en' ? 'active' : '' ?>" data-lang="en" aria-label="English">
-                <svg class="lang-flag" viewBox="0 0 3 2" xmlns="http://www.w3.org/2000/svg"><rect width="3" height="2" fill="#fff"/><rect width="3" height="0.4" y="0.8" fill="#B22234"/><rect width="3" height="0.4" y="1.6" fill="#B22234"/><rect width="3" height="0.4" y="0" fill="#B22234"/><rect width="1.2" height="2" fill="#3C3B6E"/><g fill="#fff"><rect width="0.2" height="0.15" x="0.1" y="0.1"/><rect width="0.2" height="0.15" x="0.45" y="0.1"/><rect width="0.2" height="0.15" x="0.8" y="0.1"/><rect width="0.2" height="0.15" x="0.1" y="0.35"/><rect width="0.2" height="0.15" x="0.45" y="0.35"/><rect width="0.2" height="0.15" x="0.8" y="0.35"/><rect width="0.2" height="0.15" x="0.1" y="0.6"/><rect width="0.2" height="0.15" x="0.45" y="0.6"/><rect width="0.2" height="0.15" x="0.8" y="0.6"/><rect width="0.2" height="0.15" x="0.1" y="0.85"/><rect width="0.2" height="0.15" x="0.45" y="0.85"/><rect width="0.2" height="0.15" x="0.8" y="0.85"/><rect width="0.2" height="0.15" x="0.1" y="1.1"/><rect width="0.2" height="0.15" x="0.45" y="1.1"/><rect width="0.2" height="0.15" x="0.8" y="1.1"/><rect width="0.2" height="0.15" x="0.1" y="1.35"/><rect width="0.2" height="0.15" x="0.45" y="1.35"/><rect width="0.2" height="0.15" x="0.8" y="1.35"/><rect width="0.2" height="0.15" x="0.1" y="1.6"/><rect width="0.2" height="0.15" x="0.45" y="1.6"/><rect width="0.2" height="0.15" x="0.8" y="1.6"/></g></svg>
+                <svg class="lang-flag" viewBox="0 0 3 2"><rect width="3" height="2" fill="#012169"/><path d="M0,0 L3,2 M3,0 L0,2" stroke="#fff" stroke-width=".4"/><path d="M0,0 L3,2 M3,0 L0,2" stroke="#C8102E" stroke-width=".25"/><path d="M1.5,0 V2 M0,1 H3" stroke="#fff" stroke-width=".6"/><path d="M1.5,0 V2 M0,1 H3" stroke="#C8102E" stroke-width=".35"/></svg>
             </a>
             <div class="lang-slider"></div>
         </div>

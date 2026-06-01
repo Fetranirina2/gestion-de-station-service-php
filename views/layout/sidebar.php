@@ -16,10 +16,6 @@ try {
         <span class="logo-compact" style="font-size:28px;font-weight:800;color:var(--primary);letter-spacing:-1px">F</span>
     </div>
 
-    <button class="sidebar-toggle" id="sidebarCompactBtn" title="<?= e(__('Réduire le menu')) ?>">
-        <i class="fa-solid fa-chevron-left toggle-icon"></i>
-    </button>
-
     <nav class="sidebar-nav">
 
         <div class="nav-section-label"><?= __('Principal') ?></div>

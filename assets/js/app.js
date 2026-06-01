@@ -7,9 +7,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // --- Sidebar state management ---
     const sidebar       = document.getElementById('sidebar');
-    const sidebarToggle = document.getElementById('sidebarToggle');
-    const backdrop      = document.getElementById('sidebarBackdrop');
     const compactBtn    = document.getElementById('sidebarCompactBtn');
+    const backdrop      = document.getElementById('sidebarBackdrop');
 
     // Restore saved compact state on desktop
     function restoreSidebarState() {
@@ -24,21 +23,21 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     restoreSidebarState();
 
-    // Toggle compact/expanded on desktop
-    function toggleCompact() {
-        if (window.innerWidth <= 900) return;
-        sidebar.classList.toggle('compact');
-        var isCompact = sidebar.classList.contains('compact');
-        localStorage.setItem('fuelmind_sidebar_compact', isCompact);
-        document.body.classList.toggle('sidebar-compact', isCompact);
-    }
-
-    // --- Mobile sidebar toggle ---
-    if (sidebarToggle && sidebar) {
-        sidebarToggle.addEventListener('click', function () {
+    // Unified toggle: mobile → open/close, desktop → compact
+    function handleSidebarToggle() {
+        if (window.innerWidth <= 900) {
             sidebar.classList.toggle('open');
             if (backdrop) backdrop.classList.toggle('show');
-        });
+        } else {
+            sidebar.classList.toggle('compact');
+            var isCompact = sidebar.classList.contains('compact');
+            localStorage.setItem('fuelmind_sidebar_compact', isCompact);
+            document.body.classList.toggle('sidebar-compact', isCompact);
+        }
+    }
+
+    if (compactBtn && sidebar) {
+        compactBtn.addEventListener('click', handleSidebarToggle);
         if (backdrop) {
             backdrop.addEventListener('click', function () {
                 sidebar.classList.remove('open');
@@ -53,15 +52,8 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    if (compactBtn) {
-        compactBtn.addEventListener('click', toggleCompact);
-    }
-
     // --- Handle responsive ---
     function checkMobile() {
-        if (sidebarToggle) {
-            sidebarToggle.style.display = window.innerWidth <= 900 ? 'flex' : 'none';
-        }
         if (window.innerWidth <= 900) {
             document.body.classList.remove('sidebar-compact');
             if (sidebar) sidebar.classList.remove('compact');

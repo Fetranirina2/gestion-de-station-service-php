@@ -279,6 +279,26 @@
 .step-line.done {
     background: #10B981 !important;
 }
+@media(max-width:768px){
+  .sale-form-grid{grid-template-columns:1fr !important}
+  .stepper{gap:4px !important;flex-wrap:wrap}
+  .step-line{width:24px !important;margin:0 4px !important}
+  .step-label{font-size:.75rem !important;margin-left:4px !important}
+  .step-circle{width:28px !important;height:28px !important;font-size:.75rem !important}
+  #payment-grid{grid-template-columns:1fr 1fr !important}
+  .payment-option{padding:8px 10px !important;font-size:.8rem}
+  .recap-row{font-size:.85rem !important}
+  #recap-card{margin-top:16px}
+  .card-body{padding:12px !important}
+  #step3-total{font-size:1.3rem !important}
+  #recap-total{font-size:1.3rem !important}
+}
+@media(max-width:480px){
+  .sale-form-grid{grid-template-columns:1fr !important}
+  #payment-grid{grid-template-columns:1fr !important}
+  .stepper{gap:2px !important}
+  .step-line{width:16px !important;margin:0 2px !important}
+}
 </style>
 
 <script>
